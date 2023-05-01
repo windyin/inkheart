@@ -1,0 +1,23 @@
+<style>
+  @import '../media-queries.css';
+  main {
+    max-width: calc(100vw - 5rem);
+    padding: 2rem;
+  }
+
+  @media (--small-viewport) {
+    main {
+      width: 100vw;
+    }
+  }
+</style>
+
+<script lang="ts">
+  import Library from '../ui/components/content/Library.svelte'
+
+  export let directory = ''
+</script>
+
+<main>
+  <Library directory="{directory}" />
+</main>

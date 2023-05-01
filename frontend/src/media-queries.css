@@ -1,0 +1,5 @@
+:root {
+  --small-viewport: 45rem;
+}
+
+@custom-media --small-viewport (max-width: 45rem);
