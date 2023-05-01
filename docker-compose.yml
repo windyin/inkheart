@@ -1,14 +1,14 @@
 version: '3.7'
 services:
   ddns-updater:
-    image: inkheart:0.1.3
+    image: inkheart:0.1.0
     container_name: inkheart
     network_mode: bridge
     ports:
       - 8080:8080/tcp
     volumes:
-      - G:\My Drive\D&D\Books:/media
-      - D:\covers:/covers
+      - /path/to/media:/media
+      - /path/to/store/images:/covers
     environment:
       - MEDIA_DIR=/media
       - IMAGE_DIR=/covers

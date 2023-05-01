@@ -60,6 +60,7 @@
   const checkAuth = () => {
     return authStore.subscribe((user: any) => {
       if (!user) {
+        logged_in = false
         router.goto('/login')
       } else {
         logged_in = true
