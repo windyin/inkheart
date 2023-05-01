@@ -32,6 +32,10 @@
     color: var(--text-color-light);
   }
 
+  .toolbar > a {
+    cursor: pointer;
+  }
+
   @media (--small-viewport) {
     main {
       width: 100vw;
@@ -42,9 +46,14 @@
 <script lang="ts">
   import { router } from 'tinro'
 
+  import { toast } from '@zerodevx/svelte-toast'
+
+  import IframePdf from '../ui/components/pdf/IframePdf.svelte'
+  import { copyTextToClipboard } from '../lib/copy-to-clipboard'
+
   export let file = ''
 
-  console.log('file', file)
+  //console.log('file', file)
 
   const getHashValue = (key: string) => {
     var matches = router.location.hash.get().match(new RegExp(key + '=([^&]*)'))
@@ -53,17 +62,23 @@
 
   let page: string = (router.location.query.get('page') as string) || getHashValue('page') || ''
   //let file: string = router.location.query.get('file') as string
-  console.log(page)
-  import IframePdf from '../ui/components/pdf/IframePdf.svelte'
+  //console.log(page)
+
+  const handleEmbedClick = () => {
+    copyTextToClipboard(`${window.location.origin}/pdfjs/web/viewer.html?file=/file/${file}#page=${page}`)
+
+    toast.push('Link copied!')
+  }
 </script>
 
 <main>
   <IframePdf file="{`/file/${file}`}" page="{parseInt(page)}" />
   <div class="toolbar">
-    <a href="/pdfjs/web/viewer.html?file={file}#page={page}" data-tinro-ignore
+    <a href="/pdfjs/web/viewer.html?file={`/file/${file}`}#page={page}" data-tinro-ignore
       ><div class="openMozviewer">Fullscreen</div></a
     >
 
-    <a href="/pdfjs/web/viewer.html?file={file}#page={page}"><div class="copyEmbedLink">Embed</div></a>
+    <!-- svelte-ignore a11y-missing-attribute -->
+    <a on:click="{handleEmbedClick}" on:keydown="{handleEmbedClick}"><div class="copyEmbedLink">Embed</div></a>
   </div>
 </main>

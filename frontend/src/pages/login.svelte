@@ -3,6 +3,12 @@
   main {
     max-width: calc(100vw - 5rem);
     padding: 2rem;
+    width: 100%;
+    height: 80vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
 
   .card-container {
@@ -55,7 +61,11 @@
   onMount(() => {
     return authStore.subscribe((user) => {
       if (user) {
-        router.goto('/')
+        user.getIdToken().then(function (idToken) {
+          //console.log('idtoken', idToken)
+          setToken(idToken)
+          router.goto('/')
+        })
       }
     })
   })
@@ -72,7 +82,7 @@
         const token = credential.accessToken
         // The signed-in user info.
         const user = result.user
-        console.log(user, token)
+        //console.log(user, token)
         // IdP data available using getAdditionalUserInfo(result)
         // ...
       })

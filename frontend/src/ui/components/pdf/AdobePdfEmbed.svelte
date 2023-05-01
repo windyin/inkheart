@@ -32,7 +32,7 @@
 
       let page = window.location.hash.substring(1)
 
-      console.log(page.split('=')[1])
+      //console.log(page.split('=')[1])
 
       setTimeout(() => {
         if (page) {

@@ -25,19 +25,23 @@
   import { Route, router, active } from 'tinro'
 
   import { Jumper } from 'svelte-loading-spinners'
+  import { SvelteToast } from '@zerodevx/svelte-toast'
 
   import Main from './pages/main.svelte'
   import Info from './pages/info.svelte'
   import SideNav from './ui/nav/SideNav.svelte'
   import NavItem from './ui/nav/NavItem.svelte'
   import PdfReader from './pages/pdfreader.svelte'
+  import Login from './pages/login.svelte'
 
   import { onMount } from 'svelte'
   import { initFirebase } from './lib/firebase'
   import { auth as authStore } from './stores/auth'
-  import Login from './pages/login.svelte'
+  import { setToken } from './lib/localstorage'
 
   $: auth_wait_done = false
+
+  $: logged_in = false
 
   onMount(() => {
     const { auth, onAuthStateChanged } = initFirebase()
@@ -54,9 +58,15 @@
   }
 
   const checkAuth = () => {
-    return authStore.subscribe((user) => {
+    return authStore.subscribe((user: any) => {
       if (!user) {
         router.goto('/login')
+      } else {
+        logged_in = true
+        user.getIdToken().then(function (idToken) {
+          //console.log('idtoken', idToken)
+          setToken(idToken)
+        })
       }
     })
   }
@@ -64,12 +74,14 @@
 
 <div class="container">
   {#if auth_wait_done}
-    <div class="sidebar">
-      <SideNav>
-        <NavItem path="{'/'}">Files</NavItem>
-        <NavItem path="{'/collections'}">Collections</NavItem>
-      </SideNav>
-    </div>
+    {#if logged_in}
+      <div class="sidebar">
+        <SideNav>
+          <NavItem path="{'/'}">Files</NavItem>
+          <NavItem path="{'/collections'}">Collections</NavItem>
+        </SideNav>
+      </div>
+    {/if}
     <div class="content">
       <Route path="/" let:meta><Main /></Route>
       <Route path="/login" let:meta><Login /></Route>
@@ -84,4 +96,5 @@
       </div>
     </div>
   {/if}
+  <SvelteToast />
 </div>

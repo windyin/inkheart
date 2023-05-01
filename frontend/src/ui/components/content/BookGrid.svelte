@@ -38,7 +38,7 @@
 
   export let items = []
 
-  console.log(items)
+  //console.log(items)
 </script>
 
 <div class="grid">

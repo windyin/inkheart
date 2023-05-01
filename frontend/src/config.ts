@@ -3,7 +3,7 @@ interface AppConfig {
 }
 
 const config = {
-  api_base_url: '/',
+  api_base_url: window.location.origin,
 }
 
 export { config }

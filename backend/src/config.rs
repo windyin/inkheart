@@ -8,6 +8,8 @@ pub struct Config {
     pub bind_port: u16,
     pub pdfium_dir: String,
     pub scan_interval: u64,
+    pub firebase_project_id: String,
+    pub whitelisted_id: String,
 }
 
 impl Config {
@@ -30,6 +32,12 @@ impl Config {
         let scan_interval = env::var_os("SCAN_INTERVAL")
             .map(|s| s.to_string_lossy().to_string().parse().unwrap_or(600))
             .unwrap_or(600);
+        let firebase_project_id = env::var_os("FIREBASE_PROJECT_ID")
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or("".to_string());
+        let whitelisted_id = env::var_os("WHITELISTED_ID")
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or("".to_string());
 
         Config {
             media_root,
@@ -38,6 +46,8 @@ impl Config {
             bind_port,
             pdfium_dir,
             scan_interval,
+            firebase_project_id,
+            whitelisted_id,
         }
     }
 }
