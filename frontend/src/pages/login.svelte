@@ -57,9 +57,10 @@
   import { initFirebase } from '../lib/firebase'
   import { auth as authStore } from '../stores/auth'
   import Card from '../ui/components/card/Card.svelte'
+  import { setToken } from '../lib/localstorage'
 
   onMount(() => {
-    return authStore.subscribe((user) => {
+    return authStore.subscribe((user: any) => {
       if (user) {
         user.getIdToken().then(function (idToken) {
           //console.log('idtoken', idToken)
