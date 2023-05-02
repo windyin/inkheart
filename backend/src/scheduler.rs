@@ -23,7 +23,6 @@ pub fn start_schedule(state: Arc<Mutex<AppData>>, config: Config) -> () {
         let s = state.clone();
         let lib_path = config.pdfium_dir.clone();
         async {
-            println!("running indexer");
             match index_library(s, lib_path) {
                 Ok(_) => (),
                 Err(e) => println!("{}", e),
@@ -42,6 +41,7 @@ pub fn start_schedule(state: Arc<Mutex<AppData>>, config: Config) -> () {
 }
 
 fn index_library(state: Arc<Mutex<AppData>>, lib_path: String) -> Result<(), String> {
+    println!("Running indexer...");
     if let Ok(data) = state.lock() {
         let mut lookup_table = LookupMap::fromDir(Path::new(&data.media_root));
 
@@ -62,6 +62,7 @@ fn index_library(state: Arc<Mutex<AppData>>, lib_path: String) -> Result<(), Str
             }
         }
     }
+    println!("Indexer finished.");
     Ok(())
 }
 
@@ -71,15 +72,17 @@ pub fn extract_pdf_cover(
     file_path: &String,
     pdfium: &Pdfium,
 ) -> Result<(), String> {
+    println!("Extracting page from {}", file_path);
     // Check if the cover image already exists in the root dir for covers
     let cover_file = std::path::Path::new(cover_path).join(cover_name);
     if cover_file.exists() {
+        println!("{} already exists. Skipping...", cover_name);
         return Ok(()); // Cover image already exists, nothing to do
     }
 
     let document = pdfium
         .load_pdf_from_file(Path::new(file_path), None)
-        .map_err(|_| "pdf err load")?;
+        .map_err(|e| e.to_string())?;
 
     // ... set rendering options that will be applied to all pages...
 
@@ -88,17 +91,17 @@ pub fn extract_pdf_cover(
         .set_maximum_height(2000)
         .rotate_if_landscape(PdfBitmapRotation::Degrees90, true);
 
-    let cover = document.pages().first().map_err(|_| "pdf err page first")?;
+    let cover = document.pages().first().map_err(|e| e.to_string())?;
 
     cover
         .render_with_config(&render_config)
-        .map_err(|_| "config err 1")?
+        .map_err(|e| e.to_string())?
         .as_image() // Renders this page to an image::DynamicImage...
         .as_rgba8() // ... then converts it to an image::Image...
         .ok_or(PdfiumError::ImageError)
-        .map_err(|_| "config err 2")?
+        .map_err(|e| e.to_string())?
         .save_with_format(cover_file, image::ImageFormat::Jpeg) // ... and saves it to a file.
-        .map_err(|_| "config err save")?;
+        .map_err(|e| e.to_string())?;
 
     Ok(())
 }
