@@ -38,10 +38,15 @@
   import { initFirebase } from './lib/firebase'
   import { auth as authStore } from './stores/auth'
   import { setToken } from './lib/localstorage'
+  import FullscreenReader from './pages/fullscreen-reader.svelte'
 
   $: auth_wait_done = false
 
   $: logged_in = false
+
+  $: show_sidebar = !(
+    window.location.pathname.startsWith('/fullscreen') || window.location.pathname.startsWith('/embed')
+  )
 
   onMount(() => {
     const { auth, onAuthStateChanged } = initFirebase()
@@ -75,7 +80,7 @@
 
 <div class="container">
   {#if auth_wait_done}
-    {#if logged_in}
+    {#if logged_in && show_sidebar}
       <div class="sidebar">
         <SideNav>
           <NavItem path="{'/'}">Files</NavItem>
@@ -87,6 +92,19 @@
       <Route path="/" let:meta><Main /></Route>
       <Route path="/login" let:meta><Login /></Route>
       <Route path="/collections"><Info /></Route>
+
+      <Route path="/fullscreen/:file/:filename" let:meta
+        ><FullscreenReader file="{meta.params.file}" filename="{meta.params.file}" /></Route
+      >
+      <Route path="/embed/:file/:filename" let:meta
+        ><FullscreenReader file="{meta.params.file}" filename="{meta.params.file}" /></Route
+      >
+      <Route path="/reader/:file/:filename" let:meta
+        ><PdfReader file="{meta.params.file}" filename="{meta.params.file}" /></Route
+      >
+
+      <Route path="/fullscreen/:file" let:meta><FullscreenReader file="{meta.params.file}" /></Route>
+      <Route path="/embed/:file" let:meta><FullscreenReader file="{meta.params.file}" /></Route>
       <Route path="/reader/:file" let:meta><PdfReader file="{meta.params.file}" /></Route>
       <Route path="/library/:item" let:meta><Main directory="{meta.params.item}" /></Route>
     </div>

@@ -50,7 +50,7 @@
 
 <Card padding="{false}">
   <div class="container">
-    <img src="{src}" alt="cover" />
+    <img src="{src}" alt="{title}" />
   </div>
   {#if title}
     <div class="details"><span class="title">{title}</span></div>

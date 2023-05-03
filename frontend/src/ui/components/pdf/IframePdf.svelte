@@ -8,12 +8,13 @@
   .viewer {
     width: 100%;
     height: 100%;
+    border: none;
   }
 
   @media (--small-viewport) {
     .container {
-      width: 100vw;
-      height: calc(100vh - 10rem);
+      width: calc(100% - 0.25rem);
+      height: 100%;
     }
   }
 </style>

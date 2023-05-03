@@ -41,9 +41,14 @@ pub fn start_schedule(state: Arc<Mutex<AppData>>, config: Config) -> () {
 }
 
 fn index_library(state: Arc<Mutex<AppData>>, lib_path: String) -> Result<(), String> {
+    let mut lookup = None;
+    let mut cover_root = "".to_string();
     println!("Running indexer...");
     if let Ok(data) = state.lock() {
+        println!("Update lookup table...");
         let mut lookup_table = LookupMap::fromDir(Path::new(&data.media_root));
+        lookup.insert(lookup_table.clone());
+        cover_root = data.cover_root.clone();
 
         /*let path = Path::new(&lib_path)
             .join(Pdfium::pdfium_platform_library_name_at_path(""))
@@ -52,15 +57,19 @@ fn index_library(state: Arc<Mutex<AppData>>, lib_path: String) -> Result<(), Str
         println!("pdfium path: {}", path);
         let lib = Pdfium::bind_to_library(path)
             .or_else(|_| Pdfium::bind_to_system_library())
-            .map_err(|e| e.to_string())?;*/
+            .map_err(|e| e.to_string())?;
 
-        let pdfium =
-            Pdfium::new(Pdfium::bind_to_statically_linked_library().map_err(|e| e.to_string())?);
-        for (_, item) in lookup_table.get_map() {
-            if !item.is_dir {
-                extract_pdf_cover(&data.cover_root, &item.cover_name, &item.file_path, &pdfium)?;
+        if let Some(mut lookup) = lookup {
+            let pdfium = Pdfium::new(lib);
+            for (_, item) in lookup.get_map() {
+                if !item.is_dir {
+                    extract_pdf_cover(&cover_root, &item.cover_name, &item.file_path, &pdfium)?;
+                }
             }
-        }
+        }*/
+
+        drop(data);
+        println!("Lookup table updated...");
     }
     println!("Indexer finished.");
     Ok(())

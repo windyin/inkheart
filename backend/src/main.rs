@@ -208,6 +208,38 @@ async fn mediaroot(
     Ok(web::Json(SafeItemRecord::from_item_record(record.clone())))
 }
 
+async fn index(data: web::Data<Arc<Mutex<AppData>>>) -> io::Result<impl Responder> {
+    let html = "<!DOCTYPE html>
+<html lang=\"en\">
+  <head>
+    <meta charset=\"UTF-8\" />
+    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bookmark.svg\" />
+    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />
+    <meta property=\"og:title\" content=\"Inkheart\" />
+    <meta property=\"og:image\" content=\"/meta.jpg\" />
+    <title>Inkheart</title>
+  </head>
+  <body>
+    <div id=\"app\"></div>
+    <script type=\"module\" src=\"/src/main.ts\"></script>
+  </body>
+</html>";
+
+    let data = data.clone();
+    let mut data = data.lock().map_err(|e| io::ErrorKind::Other)?;
+    let id = hash_string(&data.media_root);
+    let record = data
+        .lookup_table
+        .get_map()
+        .get(&id)
+        .ok_or(io::ErrorKind::NotFound)?;
+
+    // response
+    Ok(HttpResponse::build(StatusCode::OK)
+        .content_type("text/html; charset=utf-8")
+        .body(html))
+}
+
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
     let config = Config::from_env();
@@ -234,20 +266,10 @@ async fn main() -> std::io::Result<()> {
             .service(file_with_name)
             .service(image)
             .service(
-                actix_files::Files::new("/", "./public")
-                    .show_files_listing()
-                    .index_file("index.html")
-                    .default_handler(|req: ServiceRequest| {
-                        let (http_req, _payload) = req.into_parts();
-
-                        async {
-                            let response = actix_files::NamedFile::open("./public/index.html")
-                                .unwrap()
-                                .into_response(&http_req);
-                            Ok(ServiceResponse::new(http_req, response))
-                        }
-                    }),
+                actix_files::Files::new("/public", "./public")
+                    .default_handler(web::get().to(index)),
             )
+            .route("/", web::get().to(index))
     })
     .bind((config.bind_addr.clone(), config.bind_port.clone()))?
     .run()

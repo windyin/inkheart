@@ -48,7 +48,7 @@
         <FolderCard title="{item.title}" />
       </a>
     {:else}
-      <a class="module" href="{`/reader/${item.id}`}">
+      <a class="module" href="{`/reader/${item.id}/${item.title}`}">
         <CoverCard src="{`/cover/${item.cover_name}`}" title="{item.title}" />
       </a>
     {/if}

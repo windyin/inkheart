@@ -2,12 +2,13 @@
   @import '../media-queries.css';
   main {
     max-width: calc(100vw - 5rem);
-    height: calc(100% - 0.5rem);
+    height: 100%;
 
-    display: flex;
-    justify-content: center;
-    padding: 0.5rem;
+    border-left: 3px solid var(--separator-1);
+
+    //padding: 0.5rem;
     box-sizing: border-box;
+    overflow-y: hidden;
   }
 
   .toolbar {
@@ -38,7 +39,9 @@
 
   @media (--small-viewport) {
     main {
+      max-width: 100vw;
       width: 100vw;
+      height: calc(100vh - 85px);
     }
   }
 </style>
@@ -52,6 +55,7 @@
   import { copyTextToClipboard } from '../lib/copy-to-clipboard'
 
   export let file = ''
+  export let filename = 'Inkheart'
 
   //console.log('file', file)
 
@@ -65,16 +69,19 @@
   //console.log(page)
 
   const handleEmbedClick = () => {
-    copyTextToClipboard(`${window.location.origin}/pdfjs/web/viewer.html?file=/file/${file}#page=${page}`)
+    copyTextToClipboard(`${window.location.origin}/embed/${file}#page=${page}`)
 
     toast.push('Link copied!')
   }
 </script>
 
+<svelte:head>
+  <title>{filename}</title>
+</svelte:head>
 <main>
   <IframePdf file="{`/file/${file}`}" page="{parseInt(page)}" />
   <div class="toolbar">
-    <a href="/pdfjs/web/viewer.html?file={`/file/${file}`}#page={page}" data-tinro-ignore
+    <a href="/fullscreen/{file}#page={page}" data-tinro-ignore target="_blank"
       ><div class="openMozviewer">Fullscreen</div></a
     >
 

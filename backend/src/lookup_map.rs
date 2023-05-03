@@ -80,7 +80,7 @@ impl ItemRecord {
     }
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 pub struct LookupMap(HashMap<String, ItemRecord>);
 
 impl LookupMap {
