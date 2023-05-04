@@ -57,19 +57,20 @@ fn index_library(state: Arc<Mutex<AppData>>, lib_path: String) -> Result<(), Str
         println!("pdfium path: {}", path);
         let lib = Pdfium::bind_to_library(path)
             .or_else(|_| Pdfium::bind_to_system_library())
-            .map_err(|e| e.to_string())?;
-
-        if let Some(mut lookup) = lookup {
-            let pdfium = Pdfium::new(lib);
-            for (_, item) in lookup.get_map() {
-                if !item.is_dir {
-                    extract_pdf_cover(&cover_root, &item.cover_name, &item.file_path, &pdfium)?;
-                }
-            }
-        }*/
+            .map_err(|e| e.to_string())?;*/
 
         drop(data);
         println!("Lookup table updated...");
+    }
+
+    if let Some(mut lookup) = lookup {
+        let pdfium =
+            Pdfium::new(Pdfium::bind_to_statically_linked_library().map_err(|e| e.to_string())?);
+        for (_, item) in lookup.get_map() {
+            if !item.is_dir {
+                extract_pdf_cover(&cover_root, &item.cover_name, &item.file_path, &pdfium)?;
+            }
+        }
     }
     println!("Indexer finished.");
     Ok(())
