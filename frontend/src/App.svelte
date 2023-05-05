@@ -40,7 +40,7 @@
   import { setToken } from './lib/localstorage'
   import FullscreenReader from './pages/fullscreen-reader.svelte'
 
-  $: auth_wait_done = false
+  $: loading = true
 
   $: logged_in = false
 
@@ -51,26 +51,23 @@
   onMount(() => {
     const { auth, onAuthStateChanged } = initFirebase()
     onAuthStateChanged(auth, authStore.set)
+    onAuthStateChanged(auth, checkAuth)
   })
 
-  $: {
-    if (auth_wait_done) {
-      checkAuth()
-    }
-  }
-
   const checkAuth = () => {
+    console.log('check auth')
     return authStore.subscribe((user: any) => {
+      console.log('authlog subscribe change', user)
       if (!user) {
         logged_in = false
-        auth_wait_done = true
+        loading = false
         router.goto('/login')
       } else {
         logged_in = true
         user.getIdToken().then(function (idToken) {
           //console.log('idtoken', idToken)
           setToken(idToken)
-          auth_wait_done = true
+          loading = false
         })
       }
     })
@@ -78,7 +75,7 @@
 </script>
 
 <div class="container">
-  {#if auth_wait_done}
+  {#if !loading}
     {#if logged_in && show_sidebar}
       <div class="sidebar">
         <SideNav>

@@ -3,7 +3,7 @@ mod lookup_map;
 mod scheduler;
 
 use std::{
-    fs::{self, DirEntry},
+    fs::{self, read_to_string, DirEntry},
     io,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
@@ -210,21 +210,23 @@ async fn mediaroot(
 }
 
 async fn index(data: web::Data<Arc<Mutex<AppData>>>) -> io::Result<impl Responder> {
-    let html = "<!DOCTYPE html>
-<html lang=\"en\">
-  <head>
-    <meta charset=\"UTF-8\" />
-    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bookmark.svg\" />
-    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />
-    <meta property=\"og:title\" content=\"Inkheart\" />
-    <meta property=\"og:image\" content=\"/meta.jpg\" />
-    <title>Inkheart</title>
-  </head>
-  <body>
-    <div id=\"app\"></div>
-    <script type=\"module\" src=\"/src/main.ts\"></script>
-  </body>
-</html>";
+    /*let html = "<!DOCTYPE html>
+    <html lang=\"en\">
+      <head>
+        <meta charset=\"UTF-8\" />
+        <link rel=\"icon\" type=\"image/svg+xml\" href=\"/bookmark.svg\" />
+        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />
+        <meta property=\"og:title\" content=\"Inkheart\" />
+        <meta property=\"og:image\" content=\"/meta.jpg\" />
+        <title>Inkheart</title>
+      </head>
+      <body>
+        <div id=\"app\"></div>
+        <script type=\"module\" src=\"/src/main.ts\"></script>
+      </body>
+    </html>";*/
+
+    let html = read_to_string("./public/index.html")?;
 
     let data = data.clone();
     let mut data = data.lock().map_err(|e| io::ErrorKind::Other)?;
@@ -267,7 +269,7 @@ async fn main() -> std::io::Result<()> {
             .service(file_with_name)
             .service(image)
             .service(
-                actix_files::Files::new("/public", "./public")
+                actix_files::Files::new("/assets", "./public/assets")
                     .default_handler(web::get().to(index)),
             )
             .route("/", web::get().to(index))

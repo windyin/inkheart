@@ -61,6 +61,7 @@
 
   onMount(() => {
     return authStore.subscribe((user: any) => {
+      console.log('in log in subscribe')
       if (user) {
         user.getIdToken().then(function (idToken) {
           //console.log('idtoken', idToken)
