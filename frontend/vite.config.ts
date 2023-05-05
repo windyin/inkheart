@@ -8,5 +8,4 @@ export default defineConfig({
     postcss,
   },
   plugins: [svelte()],
-  publicDir: 'public',
 })

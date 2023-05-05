@@ -51,9 +51,6 @@
   onMount(() => {
     const { auth, onAuthStateChanged } = initFirebase()
     onAuthStateChanged(auth, authStore.set)
-    setTimeout(() => {
-      auth_wait_done = true
-    }, 1000)
   })
 
   $: {
@@ -66,12 +63,14 @@
     return authStore.subscribe((user: any) => {
       if (!user) {
         logged_in = false
+        auth_wait_done = true
         router.goto('/login')
       } else {
         logged_in = true
         user.getIdToken().then(function (idToken) {
           //console.log('idtoken', idToken)
           setToken(idToken)
+          auth_wait_done = true
         })
       }
     })

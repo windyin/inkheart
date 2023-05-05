@@ -1,0 +1,85 @@
+####################################################################################################
+## Rust Builder
+####################################################################################################
+FROM rust:latest AS rust_builder
+
+RUN rustup target add x86_64-unknown-linux-musl
+RUN apt update && apt install -y musl-tools musl-dev
+RUN update-ca-certificates
+
+# Create appuser
+ENV USER=inkheart
+ENV UID=10001
+
+RUN adduser \
+    --disabled-password \
+    --gecos "" \
+    --home "/nonexistent" \
+    --shell "/sbin/nologin" \
+    --no-create-home \
+    --uid "${UID}" \
+    "${USER}"
+
+
+WORKDIR /inkheart
+
+COPY ./lib/libpdfium.a .
+
+#COPY --from=pdfium_builder /pdfium/pdfium/pdfium/out/Default/obj/libpdfium.a ./
+
+# Run dummy build to cache dependencies
+RUN echo 'fn main() {panic!("Dummy Image Called!")}' > ./src/main.rs
+COPY ["backend/Cargo.toml", "backend/Cargo.lock", "./"]
+RUN cargo build --target x86_64-unknown-linux-musl --release
+
+COPY ./backend .
+#Break cache
+RUN touch ./src/main.rs
+
+RUN PDFIUM_STATIC_LIB_PATH="/inkheart/" cargo build --target x86_64-unknown-linux-musl --release
+
+#RUN curl -L https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F5692/pdfium-linux-x64.tgz --output pdfium-linux-x64.tgz
+#RUN mkdir temp
+#RUN tar -zxvf pdfium-linux-x64.tgz -C temp
+#RUN mv temp/lib/libpdfium.so libpdfium.so
+
+
+####################################################################################################
+## Vite Builder
+####################################################################################################
+FROM node:16 AS node_builder
+
+
+WORKDIR /inkheart
+
+COPY ./frontend .
+
+RUN npm install
+RUN npm run build
+
+####################################################################################################
+## Final image
+####################################################################################################
+FROM alpine:latest
+
+RUN apk update
+RUN apk upgrade
+RUN apk add curl
+
+# Import from builder.
+COPY --from=rust_builder /etc/passwd /etc/passwd
+COPY --from=rust_builder /etc/group /etc/group
+
+WORKDIR /inkheart
+
+# Copy our build
+COPY --from=rust_builder /inkheart/target/x86_64-unknown-linux-musl/release/inkheart ./
+#COPY --from=rust_builder /inkheart/libpdfium.so ./
+
+COPY --from=node_builder /inkheart/dist ./public
+
+# Use an unprivileged user.
+USER inkheart:inkheart
+
+CMD ["/inkheart/inkheart"]
+EXPOSE 8080/tcp
