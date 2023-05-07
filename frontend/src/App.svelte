@@ -22,13 +22,12 @@
 </style>
 
 <script lang="ts">
-  import { Route, router, active } from 'tinro'
+  import { Route, router } from 'tinro'
 
   import { Jumper } from 'svelte-loading-spinners'
   import { SvelteToast } from '@zerodevx/svelte-toast'
 
   import Main from './pages/main.svelte'
-  import Info from './pages/info.svelte'
   import SideNav from './ui/nav/SideNav.svelte'
   import NavItem from './ui/nav/NavItem.svelte'
   import PdfReader from './pages/pdfreader.svelte'
@@ -40,6 +39,8 @@
   import { setToken } from './lib/localstorage'
   import FullscreenReader from './pages/fullscreen-reader.svelte'
 
+  export let useAuth = false
+
   $: loading = true
 
   $: logged_in = false
@@ -49,15 +50,18 @@
   )
 
   onMount(() => {
-    const { auth, onAuthStateChanged } = initFirebase()
-    onAuthStateChanged(auth, authStore.set)
-    onAuthStateChanged(auth, checkAuth)
+    if (useAuth) {
+      const { auth, onAuthStateChanged } = initFirebase()
+      onAuthStateChanged(auth, authStore.set)
+      onAuthStateChanged(auth, checkAuth)
+    } else {
+      loading = false
+      logged_in = true
+    }
   })
 
   const checkAuth = () => {
-    console.log('check auth')
     return authStore.subscribe((user: any) => {
-      console.log('authlog subscribe change', user)
       if (!user) {
         logged_in = false
         loading = false
@@ -65,7 +69,6 @@
       } else {
         logged_in = true
         user.getIdToken().then(function (idToken) {
-          //console.log('idtoken', idToken)
           setToken(idToken)
           loading = false
         })
@@ -80,24 +83,12 @@
       <div class="sidebar">
         <SideNav>
           <NavItem path="{'/'}">Files</NavItem>
-          <NavItem path="{'/collections'}">Collections</NavItem>
         </SideNav>
       </div>
     {/if}
     <div class="content">
       <Route path="/" let:meta><Main /></Route>
       <Route path="/login" let:meta><Login /></Route>
-      <Route path="/collections"><Info /></Route>
-
-      <Route path="/fullscreen/:file/:filename" let:meta
-        ><FullscreenReader file="{meta.params.file}" filename="{meta.params.file}" /></Route
-      >
-      <Route path="/embed/:file/:filename" let:meta
-        ><FullscreenReader file="{meta.params.file}" filename="{meta.params.file}" /></Route
-      >
-      <Route path="/reader/:file/:filename" let:meta
-        ><PdfReader file="{meta.params.file}" filename="{meta.params.file}" /></Route
-      >
 
       <Route path="/fullscreen/:file" let:meta><FullscreenReader file="{meta.params.file}" /></Route>
       <Route path="/embed/:file" let:meta><FullscreenReader file="{meta.params.file}" /></Route>

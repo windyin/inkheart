@@ -25,5 +25,5 @@
 </script>
 
 <div class="container">
-  <iframe class="viewer" src="/pdfjs/web/viewer.html?file={file}#page={page}" title="viewer"> </iframe>
+  <iframe class="viewer" src="/static/pdfjs/web/viewer.html?file={file}#page={page}" title="viewer"> </iframe>
 </div>

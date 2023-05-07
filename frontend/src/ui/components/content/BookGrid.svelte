@@ -34,21 +34,46 @@
 <script>
   import CoverCard from '../card/CoverCard.svelte'
   import FolderCard from '../card/FolderCard.svelte'
-  import QuadCoverCard from '../card/QuadCoverCard.svelte'
 
   export let items = []
 
-  //console.log(items)
+  $: sorted = (() => {
+    let dirs = items
+      .filter((d) => d.is_dir)
+      .sort((a, b) => {
+        if (a.title < b.title) {
+          return -1
+        }
+        if (a.title > b.title) {
+          return 1
+        }
+        return 0
+      })
+
+    let books = items
+      .filter((d) => !d.is_dir)
+      .sort((a, b) => {
+        if (a.title < b.title) {
+          return -1
+        }
+        if (a.title > b.title) {
+          return 1
+        }
+        return 0
+      })
+
+    return [...dirs, ...books]
+  })()
 </script>
 
 <div class="grid">
-  {#each items as item}
+  {#each sorted as item}
     {#if item.is_dir}
       <a class="module" href="{`/library/${item.id}`}">
         <FolderCard title="{item.title}" />
       </a>
     {:else}
-      <a class="module" href="{`/reader/${item.id}/${item.title}`}">
+      <a class="module" href="{`/reader/${item.id}`}">
         <CoverCard src="{`/cover/${item.cover_name}`}" title="{item.title}" />
       </a>
     {/if}

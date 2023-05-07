@@ -1,9 +1,5 @@
 <style>
   @import '../../../media-queries.css';
-  .container {
-    width: 100%;
-    height: 100%;
-  }
 
   @media (--small-viewport) {
   }
@@ -15,27 +11,32 @@
   import BookGrid from './BookGrid.svelte'
   import { config } from '../../../config'
   import { getToken } from '../../../lib/localstorage'
+  import ErrorMessage from '../error/ErrorMessage.svelte'
   let { api_base_url } = config
 
   export let directory: string = ''
 
-  let items = []
+  let unauthorized = false
 
-  let token = ''
+  let items = []
 
   const loadDirectory = async (dir: string) => {
     const endpoint = directory ? `${api_base_url}/item/${directory}` : `${api_base_url}/mediaroot`
-    //console.log('endpoint', endpoint)
 
-    const response = await fetch(endpoint, {
-      method: 'get',
-      headers: new Headers({
-        Authorization: 'Bearer ' + getToken(),
-      }),
-    })
-    const data = await response.json()
-    //console.log(data)
-    items = data.children
+    try {
+      const response = await fetch(endpoint, {
+        method: 'get',
+        headers: new Headers({
+          Authorization: 'Bearer ' + getToken(),
+        }),
+      })
+      const data = await response.json()
+
+      unauthorized = false
+      items = data.children
+    } catch (e) {
+      unauthorized = true
+    }
   }
 
   $: loadDirectory(directory)
@@ -46,5 +47,9 @@
 </script>
 
 <main>
-  <BookGrid items="{items}" />
+  {#if unauthorized}
+    <ErrorMessage message="User not whitelisted" />
+  {:else}
+    <BookGrid items="{items}" />
+  {/if}
 </main>

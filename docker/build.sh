@@ -7,7 +7,7 @@ FILE="./lib/libpdfium.a"
 
 if [ ! -f $FILE ]
 then
-    docker build $PWD -f docker/dockerfile.pdfium-static -o lib
+    docker build $PWD -f docker/dockerfile.pdfium-static -o lib -m 2g
 fi
 
 PACKAGE_VERSION=$(cat ./frontend/package.json \
@@ -17,4 +17,4 @@ PACKAGE_VERSION=$(cat ./frontend/package.json \
   | sed 's/[",]//g')
 
 
-docker build $PWD -f docker/dockerfile.precompiled-lib -t "inkheart:${PACKAGE_VERSION:1}"
+docker build $PWD -f docker/dockerfile.precompiled-lib -t "inkheart:${PACKAGE_VERSION:1}" -m 2g

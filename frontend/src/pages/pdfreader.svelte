@@ -6,7 +6,6 @@
 
     border-left: 3px solid var(--separator-1);
 
-    //padding: 0.5rem;
     box-sizing: border-box;
     overflow-y: hidden;
   }
@@ -55,9 +54,6 @@
   import { copyTextToClipboard } from '../lib/copy-to-clipboard'
 
   export let file = ''
-  export let filename = 'Inkheart'
-
-  //console.log('file', file)
 
   const getHashValue = (key: string) => {
     var matches = router.location.hash.get().match(new RegExp(key + '=([^&]*)'))
@@ -65,8 +61,6 @@
   }
 
   let page: string = (router.location.query.get('page') as string) || getHashValue('page') || ''
-  //let file: string = router.location.query.get('file') as string
-  //console.log(page)
 
   const handleEmbedClick = () => {
     copyTextToClipboard(`${window.location.origin}/embed/${file}#page=${page}`)
@@ -75,9 +69,6 @@
   }
 </script>
 
-<svelte:head>
-  <title>{filename}</title>
-</svelte:head>
 <main>
   <IframePdf file="{`/file/${file}`}" page="{parseInt(page)}" />
   <div class="toolbar">

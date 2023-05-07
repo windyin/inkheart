@@ -8,7 +8,7 @@ export default defineConfig({
     postcss,
   },
   plugins: [svelte()],
-  publicDir: 'static',
+  publicDir: 'public',
   build: {
     rollupOptions: {
       output: {
@@ -17,10 +17,10 @@ export default defineConfig({
           if (/png|jpe?g|svg|gif|tiff|bmp|ico/i.test(extType)) {
             extType = 'img'
           }
-          return `public/assets/${extType}/[name]-[hash][extname]`
+          return `static/assets/${extType}/[name]-[hash][extname]`
         },
-        chunkFileNames: 'public/assets/js/[name]-[hash].js',
-        entryFileNames: 'public/assets/js/[name]-[hash].js',
+        chunkFileNames: 'static/assets/js/[name]-[hash].js',
+        entryFileNames: 'static/assets/js/[name]-[hash].js',
       },
     },
   },

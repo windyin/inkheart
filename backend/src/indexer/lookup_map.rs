@@ -2,6 +2,8 @@ use std::{collections::HashMap, fs, path::Path};
 
 use serde::Serialize;
 
+use super::utils::hash_string;
+
 #[derive(Clone, Serialize)]
 pub struct ItemRecord {
     pub id: String,
@@ -32,7 +34,7 @@ impl SafeItemRecord {
             filename,
             title,
             cover_name,
-            file_path,
+            file_path: _,
             is_dir,
             dir_previews,
             children,
@@ -51,7 +53,7 @@ impl SafeItemRecord {
 }
 
 impl ItemRecord {
-    pub fn fromPath(path: &Path) -> ItemRecord {
+    pub fn from_path(path: &Path) -> ItemRecord {
         let file_path = path.to_string_lossy().to_string();
         let hash = hash_string(&file_path);
         let title = path
@@ -84,7 +86,7 @@ impl ItemRecord {
 pub struct LookupMap(HashMap<String, ItemRecord>);
 
 impl LookupMap {
-    pub fn fromDir(dir: &Path) -> LookupMap {
+    pub fn from_dir(dir: &Path) -> LookupMap {
         let mut map: HashMap<String, ItemRecord> = HashMap::new();
         build_map(dir, &mut map);
 
@@ -98,13 +100,13 @@ impl LookupMap {
 
 fn build_map(dir: &Path, mut map: &mut HashMap<String, ItemRecord>) -> () {
     if dir.is_dir() {
-        let mut dir_record = ItemRecord::fromPath(dir);
+        let mut dir_record = ItemRecord::from_path(dir);
         if let Ok(entries) = fs::read_dir(dir) {
             for entry in entries {
                 if let Ok(entry) = entry {
                     let path = entry.path();
                     if path.is_dir() {
-                        let record = ItemRecord::fromPath(&path);
+                        let record = ItemRecord::from_path(&path);
                         dir_record
                             .children
                             .push(SafeItemRecord::from_item_record(record.clone()));
@@ -113,7 +115,7 @@ fn build_map(dir: &Path, mut map: &mut HashMap<String, ItemRecord>) -> () {
                         if let Some(extension) = path.extension() {
                             if extension.to_ascii_lowercase().to_string_lossy().to_string() == "pdf"
                             {
-                                let record = ItemRecord::fromPath(&path);
+                                let record = ItemRecord::from_path(&path);
                                 dir_record
                                     .children
                                     .push(SafeItemRecord::from_item_record(record.clone()));
@@ -126,9 +128,4 @@ fn build_map(dir: &Path, mut map: &mut HashMap<String, ItemRecord>) -> () {
         }
         map.insert(dir_record.id.clone(), dir_record);
     }
-}
-
-pub fn hash_string(input: &String) -> String {
-    let digest = md5::compute(input.as_bytes());
-    format!("{:x}", digest)
 }

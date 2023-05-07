@@ -1,7 +1,7 @@
 version: '3.7'
 services:
-  ddns-updater:
-    image: inkheart:0.1.0
+  inkheart:
+    image: inkheart:latest
     container_name: inkheart
     network_mode: bridge
     ports:
@@ -9,6 +9,7 @@ services:
     volumes:
       - /path/to/media:/media
       - /path/to/store/images:/covers
+      - /path/to/config:/config
     environment:
       - MEDIA_DIR=/media
       - IMAGE_DIR=/covers
