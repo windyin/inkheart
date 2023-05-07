@@ -4,47 +4,46 @@
   --default-font: Lato, Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
 
   --light-1: white;
-  --light-2: #f8f8fa;
-  --light-3: #ececf1;
-  --light-4: #ececf1;
+  --light-2: #e4e5f1;
+  --light-3: #d2d3db;
+  --light-4: #9394a5;
+  --light-5: #484b6a;
 
-  --gray-1: #9ca8b3;
-  --gray-2: #6a6e74;
+  --dark-1: #1a1625;
+  --dark-2: #2f2b3a;
+  --dark-3: #46424f;
+  --dark-4: #5e5a66;
+  --dark-5: #76737e;
+  --dark-6: #908d96;
 
-  --separator-1: var(--gray-1);
+  --color-primary-100: #382bf0;
+  --color-primary-200: #5e43f3;
+  --color-primary-300: #7a5af5;
+  --color-primary-400: #9171f8;
+  --color-primary-500: #a688fa;
+  --color-primary-600: #ba9ffb;
 
-  --text-color-light: var(--gray-1);
-  --text-color-default: var(--gray-2);
+  --separator-1: var(--light-4);
+
+  --text-color-light: var(--light-5);
+  --text-color-default: var(--light-5);
   --text-color-contrast: white;
 
-  --primary-green: #39b54a;
-  --primary-red: #f24333;
-  --primary-blue: #507dbc;
+  --button-secondary: var(--dark-4);
+  --button-primary: var(--color-primary-400);
+  --button-primary-glow: var(--color-primary-600);
 
   --background: var(--light-2);
-  --foreground: var(--light-3);
-  --card-color: white;
+  --foreground: var(--light-1);
+  --card-color: var(--light-1);
+  --card-contrast: var(--light-4);
 
-  --elevation-1: 0px 5px 15px -3px rgba(0, 0, 0, 0.1);
-  --elevation-2: 0px 5px 15px -3px rgba(0, 0, 0, 0.2);
+  --elevation-1: 0px 5px 15px -3px rgba(0, 0, 0, 0.15);
+  --elevation-2: 0px 5px 15px -3px rgba(0, 0, 0, 0.25);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --dark-1: #1a1625;
-    --dark-2: #2f2b3a;
-    --dark-3: #46424f;
-    --dark-4: #5e5a66;
-    --dark-5: #76737e;
-    --dark-6: #908d96;
-
-    --color-primary-100: #382bf0;
-    --color-primary-200: #5e43f3;
-    --color-primary-300: #7a5af5;
-    --color-primary-400: #9171f8;
-    --color-primary-500: #a688fa;
-    --color-primary-600: #ba9ffb;
-
     --text-color-light: var(--light-4);
     --text-color-default: var(--light-2);
     --text-color-contrast: var(--dark-1);
@@ -66,5 +65,27 @@
 
     --elevation-1: 0px 5px 15px -3px rgba(0, 0, 0, 0.2);
     --elevation-2: 0px 5px 15px -3px rgba(0, 0, 0, 0.3);
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --separator-1: var(--light-4);
+
+    --text-color-light: var(--light-5);
+    --text-color-default: var(--light-5);
+    --text-color-contrast: white;
+
+    --button-secondary: var(--dark-4);
+    --button-primary: var(--color-primary-400);
+    --button-primary-glow: var(--color-primary-600);
+
+    --background: var(--light-2);
+    --foreground: var(--light-1);
+    --card-color: var(--light-1);
+    --card-contrast: var(--light-4);
+
+    --elevation-1: 0px 5px 15px -3px rgba(0, 0, 0, 0.15);
+    --elevation-2: 0px 5px 15px -3px rgba(0, 0, 0, 0.25);
   }
 }
