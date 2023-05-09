@@ -25,11 +25,9 @@ pub fn scan_library(state: Arc<Mutex<AppData>>) -> Result<(), String> {
     }
 
     if let Some(mut lookup) = lookup {
-        let pdfium =
-            Pdfium::new(Pdfium::bind_to_statically_linked_library().map_err(|e| e.to_string())?);
         for (_, item) in lookup.get_map() {
             if !item.is_dir {
-                extract_pdf_cover(&cover_root, &item.cover_name, &item.file_path, &pdfium)?;
+                extract_pdf_cover(&cover_root, &item.cover_name, &item.file_path)?;
             }
         }
     }

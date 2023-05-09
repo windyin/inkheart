@@ -1,4 +1,5 @@
 use std::{
+    cmp,
     fs::{self},
     io,
     path::Path,
@@ -6,8 +7,18 @@ use std::{
 };
 
 use actix_web::{http::StatusCode, routes, web, HttpResponse, Responder};
+use serde::Deserialize;
 
-use crate::{indexer::LookupMap, server::state::AppData};
+use crate::{
+    indexer::{extract_pdf_thumbnail, LookupMap},
+    server::state::AppData,
+};
+
+#[derive(Deserialize)]
+pub struct Info {
+    preview: Option<String>,
+    page: Option<u16>,
+}
 
 #[routes]
 #[get("/reader/{id}")]
@@ -16,6 +27,7 @@ use crate::{indexer::LookupMap, server::state::AppData};
 pub async fn multihandler(
     data: web::Data<Arc<Mutex<AppData>>>,
     path: web::Path<String>,
+    info: web::Query<Info>,
 ) -> io::Result<impl Responder> {
     let id = path.into_inner();
     let html = fs::read_to_string("./public/index.html")?;
@@ -23,11 +35,11 @@ pub async fn multihandler(
     //let data = data.clone();
 
     let mut lookup = None;
-    let mut cover_root = String::new();
+    let mut thumbnail_root = String::new();
     if let Ok(data) = data.lock() {
         let lookup_table = LookupMap::from_dir(Path::new(&data.config.media_root));
         lookup = Some(lookup_table.clone());
-        cover_root = data.config.cover_root.clone();
+        thumbnail_root = data.config.thumbnail_root.clone();
 
         drop(data);
     }
@@ -38,14 +50,24 @@ pub async fn multihandler(
         let record = lookup.get_map().get(&id).ok_or(io::ErrorKind::NotFound)?;
         title = record.title.clone();
 
-        let cover_file = std::path::Path::new(&cover_root).join(&record.cover_name);
-        img = match cover_file.exists() {
-            true => Path::new("/cover") // has to be same as endpoint for covers.
-                .join(&record.cover_name)
-                .to_string_lossy()
-                .to_string(),
-            false => "/static/inkheart.png".to_string(),
+        //let cover_file = std::path::Path::new(&thumbnail_root).join(&record.cover_name);
+
+        let page = info.page.map(|n| cmp::max(n - 1, 0)).unwrap_or(0);
+
+        let filename = extract_pdf_thumbnail(&thumbnail_root, &id, page, &record.file_path)
+            .await
+            .ok();
+
+        img = match filename {
+            Some(f) => {
+                format!("/thumbnail/{}", f)
+            }
+            None => "/static/inkheart.png".to_string(),
         }
+    }
+
+    if let Some(preview) = info.preview.clone() {
+        title = preview
     }
 
     let hydrated = html.replace("$OGTITLE", &title).replace("$OGIMAGE", &img);

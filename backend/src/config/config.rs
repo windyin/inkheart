@@ -4,6 +4,7 @@ use std::env;
 pub struct Config {
     pub media_root: String,
     pub cover_root: String,
+    pub thumbnail_root: String,
     pub bind_addr: String,
     pub bind_port: u16,
     pub pdfium_dir: String,
@@ -18,6 +19,9 @@ impl Config {
             .map(|s| s.to_string_lossy().to_string())
             .unwrap_or("/media".to_string());
         let cover_root = env::var_os("IMAGE_DIR")
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or("/covers".to_string());
+        let thumbnail_root = env::var_os("THUMBNAIL_DIR")
             .map(|s| s.to_string_lossy().to_string())
             .unwrap_or("/covers".to_string());
         let bind_addr = env::var_os("BIND_ADDR")
@@ -39,6 +43,7 @@ impl Config {
         Config {
             media_root,
             cover_root,
+            thumbnail_root,
             bind_addr,
             bind_port,
             pdfium_dir,

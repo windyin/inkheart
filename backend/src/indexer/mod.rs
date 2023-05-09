@@ -6,4 +6,5 @@ pub mod utils;
 
 pub use index_library::*;
 pub use lookup_map::*;
+pub use pdf_extract::*;
 pub use scheduler::*;
