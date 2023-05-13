@@ -11,7 +11,7 @@ use serde::Deserialize;
 
 use crate::{
     indexer::{extract_pdf_thumbnail, LookupMap},
-    server::state::AppData,
+    server::state::{get_config, AppData},
 };
 
 #[derive(Deserialize)]
@@ -34,18 +34,19 @@ pub async fn multihandler(
 
     //let data = data.clone();
 
+    let config = get_config(&data)?;
+
     let mut lookup = None;
-    let mut thumbnail_root = String::new();
     if let Ok(data) = data.lock() {
         let lookup_table = LookupMap::from_dir(Path::new(&data.config.media_root));
         lookup = Some(lookup_table.clone());
-        thumbnail_root = data.config.thumbnail_root.clone();
 
         drop(data);
     }
 
     let mut title = String::new();
     let mut img = String::new();
+
     if let Some(mut lookup) = lookup {
         let record = lookup.get_map().get(&id).ok_or(io::ErrorKind::NotFound)?;
         title = record.title.clone();
@@ -54,9 +55,10 @@ pub async fn multihandler(
 
         let page = info.page.map(|n| cmp::max(n - 1, 0)).unwrap_or(0);
 
-        let filename = extract_pdf_thumbnail(&thumbnail_root, &id, page, &record.file_path)
-            .await
-            .ok();
+        let filename =
+            extract_pdf_thumbnail(&config.thumbnail_root.clone(), &id, page, &record.file_path)
+                .await
+                .ok();
 
         img = match filename {
             Some(f) => {
@@ -70,7 +72,15 @@ pub async fn multihandler(
         title = preview
     }
 
-    let hydrated = html.replace("$OGTITLE", &title).replace("$OGIMAGE", &img);
+    let use_auth = match config.firebase_project_id.is_some() {
+        true => "true",
+        false => "false",
+    };
+
+    let hydrated = html
+        .replace("$OGTITLE", &title)
+        .replace("$OGIMAGE", &img)
+        .replace("$INK:USEAUTH", &use_auth);
 
     // response
     Ok(HttpResponse::build(StatusCode::OK)
