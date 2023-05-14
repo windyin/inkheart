@@ -52,8 +52,12 @@
 
   import IframePdf from '../ui/components/pdf/IframePdf.svelte'
   import { copyTextToClipboard } from '../lib/copy-to-clipboard'
+  import Modal from '../ui/components/modal/Modal.svelte'
+  import EmbedModal from '../ui/components/modal/EmbedModal.svelte'
 
   export let file = ''
+
+  let modalOpen = false
 
   const getHashValue = (key: string) => {
     var matches = router.location.hash.get().match(new RegExp(key + '=([^&]*)'))
@@ -62,21 +66,30 @@
 
   let page: string = (router.location.query.get('page') as string) || getHashValue('page') || ''
 
-  const handleEmbedClick = () => {
-    copyTextToClipboard(`${window.location.origin}/embed/${file}#page=${page}`)
+  let currentPage = parseInt(page) || 1
+  let previewTitle
 
-    toast.push('Link copied!')
+  const handleEmbedClick = () => {
+    //copyTextToClipboard(`${window.location.origin}/embed/${file}#page=${page}`)
+    modalOpen = !modalOpen
+    //toast.push('Link copied!')
   }
 </script>
 
 <main>
-  <IframePdf file="{`/file/${file}`}" page="{parseInt(page)}" />
+  <IframePdf file="{`/file/${file}`}" bind:page="{currentPage}" bind:previewTitle="{previewTitle}" />
   <div class="toolbar">
-    <a href="/fullscreen/{file}#page={page}" data-tinro-ignore target="_blank"
+    <a href="/fullscreen/{file}?page={currentPage}" data-tinro-ignore target="_blank"
       ><div class="openMozviewer">Fullscreen</div></a
     >
 
     <!-- svelte-ignore a11y-missing-attribute -->
     <a on:click="{handleEmbedClick}" on:keydown="{handleEmbedClick}"><div class="copyEmbedLink">Embed</div></a>
   </div>
+  <EmbedModal
+    bind:open="{modalOpen}"
+    baseUrl="{`${window.location.origin}/embed/${file}`}"
+    pageNumber="{currentPage}"
+    previewText="{previewTitle}"
+  />
 </main>
