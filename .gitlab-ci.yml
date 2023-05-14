@@ -19,10 +19,6 @@ build-job: # Build docker image and push to gitlab registry
   stage: build
   script:
     - docker pull $CI_REGISTRY_IMAGE:latest || true
-    - chmod +x ./lib/build_pdfium.sh
-    - chmod +x ./docker/build.cicd.sh
-    - ls ./docker
-    - ls docker
     - ./docker/build.cicd.sh
   only:
     - main
