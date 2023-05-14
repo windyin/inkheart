@@ -20,9 +20,8 @@ build-job: # Build docker image and push to gitlab registry
   script:
     - docker pull $CI_REGISTRY_IMAGE:latest || true
     - chmod +x ./lib/build_pdfium.sh
-    - PACKAGE_VERSION=$(cat ./frontend/package.json | grep version | head -1 | awk -F: '{ print $2 }' | sed 's/[",]//g')
-    - docker build . -f docker/dockerfile.full --tag "nobbe/inkheart:${PACKAGE_VERSION:1}" --tag "nobbe/inkheart:latest"  --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA --tag $CI_REGISTRY_IMAGE:latest -m 2g
-    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-    - docker push $CI_REGISTRY_IMAGE:latest
+    - ls ./docker
+    - ls docker
+    - docker/build.cicd.sh
   only:
     - main
