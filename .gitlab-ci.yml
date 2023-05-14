@@ -23,6 +23,6 @@ build-job: # Build docker image and push to gitlab registry
     - chmod +x ./docker/build.cicd.sh
     - ls ./docker
     - ls docker
-    - bash ./docker/build.cicd.sh
+    - ./docker/build.cicd.sh
   only:
     - main
