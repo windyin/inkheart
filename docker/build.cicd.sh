@@ -15,14 +15,16 @@ PACKAGE_VERSION=$(cat ./frontend/package.json \
   | awk -F: '{ print $2 }' \
   | sed 's/[",]//g')
 
+docker pull $CI_REGISTRY_IMAGE/cargo:latest || true
 docker build $PWD -f docker/dockerfile.precompiled-lib --target rust_builder --cache-from $CI_REGISTRY_IMAGE/cargo:latest --tag $CI_REGISTRY_IMAGE/cargo:latest --build-arg BUILDKIT_INLINE_CACHE=1
 docker push $CI_REGISTRY_IMAGE/cargo:latest
 
+docker pull $CI_REGISTRY_IMAGE/npm:latest || true
 docker build $PWD -f docker/dockerfile.precompiled-lib --target node_builder --cache-from $CI_REGISTRY_IMAGE/npm:latest --tag $CI_REGISTRY_IMAGE/npm:latest --build-arg BUILDKIT_INLINE_CACHE=1
 docker push $CI_REGISTRY_IMAGE/npm:latest
 
-
-docker build $PWD -f docker/dockerfile.precompiled-lib --cache-from $CI_REGISTRY_IMAGE/pdfium:latest --cache-from $CI_REGISTRY_IMAGE/cargo:latest --cache-from $CI_REGISTRY_IMAGE/npm:latest --cache-from $CI_REGISTRY_IMAGE:latest --tag "nobbe/inkheart:${PACKAGE_VERSION:1}" --tag "nobbe/inkheart:latest"  --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA --tag $CI_REGISTRY_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1
+docker pull $CI_REGISTRY_IMAGE:latest || true
+docker build $PWD -f docker/dockerfile.precompiled-lib --cache-from ${FINAL_IMAGE} --cache-from $CI_REGISTRY_IMAGE/cargo:latest --cache-from $CI_REGISTRY_IMAGE/npm:latest --tag "nobbe/inkheart:${PACKAGE_VERSION:1}" --tag "nobbe/inkheart:latest"  --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA --tag $CI_REGISTRY_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1
 
 docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
 docker push $CI_REGISTRY_IMAGE:${PACKAGE_VERSION:1}
