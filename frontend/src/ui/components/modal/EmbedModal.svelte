@@ -107,11 +107,11 @@
   <div class="body">
     <div class="form-field">
       <label for="embed-page-number">Page Number</label>
-      <input id="embed-page-number" type="number" value="{pageNumber}" />
+      <input id="embed-page-number" type="number" min="1" bind:value="{pageNumber}" />
     </div>
     <div class="form-field">
       <label for="embed-page-number">Preview Text</label>
-      <input id="embed-page-number" value="{previewText}" />
+      <input id="embed-page-number" bind:value="{previewText}" />
     </div>
     <div class="form-field">
       <label for="embed-page-number">Url</label>
