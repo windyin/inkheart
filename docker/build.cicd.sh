@@ -24,7 +24,7 @@ docker build $PWD -f docker/dockerfile.precompiled-lib --target node_builder --c
 docker push $CI_REGISTRY_IMAGE/npm:latest
 
 docker pull $CI_REGISTRY_IMAGE:latest || true
-docker build $PWD -f docker/dockerfile.precompiled-lib --cache-from $CI_REGISTRY_IMAGE:latest --cache-from $CI_REGISTRY_IMAGE/cargo:latest --cache-from $CI_REGISTRY_IMAGE/npm:latest --tag "nobbe/inkheart:${PACKAGE_VERSION:1}" --tag "nobbe/inkheart:latest"  --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA --tag $CI_REGISTRY_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1
+docker build $PWD -f docker/dockerfile.precompiled-lib --cache-from $CI_REGISTRY_IMAGE:latest --cache-from $CI_REGISTRY_IMAGE/cargo:latest --cache-from $CI_REGISTRY_IMAGE/npm:latest --tag "nobbe/inkheart:${PACKAGE_VERSION:1}" --tag "nobbe/inkheart:latest"  --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA --tag $CI_REGISTRY_IMAGE:${PACKAGE_VERSION:1} --tag $CI_REGISTRY_IMAGE:latest --build-arg BUILDKIT_INLINE_CACHE=1
 
 docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
 docker push $CI_REGISTRY_IMAGE:${PACKAGE_VERSION:1}
