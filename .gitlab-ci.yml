@@ -1,33 +1,30 @@
-image: docker:23.0.5
+image: docker:20.10.16
 
 services:
-  - docker:23.0.5-dind
+  - docker:20.10.16-dind
 
 variables:
   # Use TLS https://docs.gitlab.com/ee/ci/docker/using_docker_build.html#tls-enabled
   DOCKER_HOST: tcp://docker:2376
-  DOCKER_TLS_CERTDIR: "/certs"
+  DOCKER_TLS_CERTDIR: '/certs'
 
 before_script:
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
-stages:          # List of stages for jobs, and their order of execution
+stages: # List of stages for jobs, and their order of execution
   - build
   - push
 
-build-job:       # Build docker image and push to gitlab registry
+build-job: # Build docker image and push to gitlab registry
   stage: build
   script:
-    #- docker pull $CI_REGISTRY_IMAGE:latest || true
-    #--cache-from $CI_REGISTRY_IMAGE:latest
-    - docker build . --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA --tag $CI_REGISTRY_IMAGE:latest -f docker/dockerfile.full
-    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-    - docker push $CI_REGISTRY_IMAGE:latest
+    - docker pull $CI_REGISTRY_IMAGE:latest || true
+    - ./docker/build.cicd.sh
   only:
     - main
 
-deploy-job:      # This job runs in the deploy stage.
-  stage: push  # It only runs when *both* jobs in the test stage complete successfully.
+deploy-job: # This job runs in the deploy stage.
+  stage: push # It only runs when *both* jobs in the test stage complete successfully.
   environment: production
   script:
     - echo "Deploying application..."
