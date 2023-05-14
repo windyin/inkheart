@@ -22,5 +22,5 @@ Considering the amount of other self-hosted PDF/E-book applications with more fe
 
 - set up build procedure for running without Docker
 - add search
-- dynamic OpenGraph image preview, using the actual page linked instead of cover
+- ~~dynamic OpenGraph image preview, using the actual page linked instead of cover~~ Done!
 - add support for custom collections or favourites
