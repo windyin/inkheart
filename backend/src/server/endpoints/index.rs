@@ -28,5 +28,6 @@ pub async fn index(data: web::Data<Arc<Mutex<AppData>>>) -> io::Result<impl Resp
     // response
     Ok(HttpResponse::build(StatusCode::OK)
         .content_type("text/html; charset=utf-8")
+        .insert_header(("X-Clacks-Overhead", "GNU Terry Pratchet"))
         .body(hydrated))
 }
