@@ -7,9 +7,9 @@ pub fn extract_pdf_cover(
     cover_name: &String,
     file_path: &String,
 ) -> Result<(), String> {
-    println!("Extracting page from {}", file_path);
     // Check if the cover image already exists in the root dir for covers
     let cover_file = std::path::Path::new(cover_path).join(cover_name);
+    println!("Extracting page from {}", file_path);
 
     extract_pdf_page(file_path, &cover_file, 0, 900, 2000)?;
 
@@ -22,10 +22,10 @@ pub async fn extract_pdf_thumbnail(
     page_index: u16,
     file_path: &String,
 ) -> Result<String, String> {
-    println!("Extracting thumbnail");
     // Check if the cover image already exists in the root dir for covers
     let filename = format!("{id}-{page_index}.jpg");
     let cover_file = std::path::Path::new(thumbnail_path).join(&filename);
+    println!("Extracting thumbnail");
 
     extract_pdf_page(file_path, &cover_file, page_index, 300, 600)?;
 

@@ -14,14 +14,19 @@ pub fn scan_library(state: Arc<Mutex<AppData>>) -> Result<(), String> {
     let mut lookup = None;
     let mut cover_root = String::new();
     println!("Running indexer...");
-    if let Ok(data) = state.lock() {
-        println!("Update lookup table...");
-        let lookup_table = LookupMap::from_dir(Path::new(&data.config.media_root));
-        lookup = Some(lookup_table.clone());
-        cover_root = data.config.cover_root.clone();
+    match state.lock() {
+        Ok(mut data) => {
+            println!("Update lookup table...");
+            let lookup_table = LookupMap::from_dir(Path::new(&data.config.media_root));
+            lookup = Some(lookup_table.clone());
+            cover_root = data.config.cover_root.clone();
 
-        drop(data);
-        println!("Lookup table updated...");
+            data.lookup_table = lookup_table;
+
+            drop(data);
+            println!("Lookup table updated...");
+        }
+        Err(e) => println!("{}", e),
     }
 
     if let Some(mut lookup) = lookup {
