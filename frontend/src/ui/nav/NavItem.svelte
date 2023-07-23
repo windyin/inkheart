@@ -12,7 +12,7 @@
 
   .content {
     position: absolute;
-    width: 100%;
+    width: calc(100% - 3rem);
     height: 100%;
     padding-left: 2rem;
 

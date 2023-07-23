@@ -4,7 +4,8 @@ use serde::Serialize;
 
 use super::utils::hash_string;
 
-#[derive(Clone)]
+//implements serialize so it can be sent as json response
+#[derive(Clone, Serialize)]
 pub struct ItemRecord {
     pub id: String,
     pub filename: String,
@@ -16,7 +17,8 @@ pub struct ItemRecord {
     pub children: Vec<SafeItemRecord>,
 }
 
-#[derive(Clone)]
+//implements serialize so it can be sent as json response
+#[derive(Clone, Serialize)]
 pub struct SafeItemRecord {
     pub id: String,
     pub filename: String,
@@ -82,7 +84,8 @@ impl ItemRecord {
     }
 }
 
-#[derive(Clone)]
+//implements serialize so it can be sent as json response
+#[derive(Clone, Serialize)]
 pub struct LookupMap(HashMap<String, ItemRecord>);
 
 impl LookupMap {
