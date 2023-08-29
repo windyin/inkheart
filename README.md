@@ -27,7 +27,7 @@ Considering the amount of other self-hosted PDF/E-book applications with more fe
 
 ## Screenshots
 
-![Folders](screenshots/folders.png){width=25%}
-![Files](screenshots/files.png){width=25%}
-![Reader](screenshots/reader.png){width=25%}
-![OpenGraph](screenshots/opengraph-preview.png){width=25%}
+![Folders](screenshots/folders.png 'Folders'){width=25%}
+![Files](screenshots/files.png 'Files'){width=25%}
+![Reader](screenshots/reader.png 'Reader'){width=25%}
+![OpenGraph](screenshots/opengraph-preview.png 'Link Preview'){width=25%}
