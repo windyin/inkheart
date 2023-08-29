@@ -24,3 +24,10 @@ Considering the amount of other self-hosted PDF/E-book applications with more fe
 - add search
 - ~~dynamic OpenGraph image preview, using the actual page linked instead of cover~~ Done!
 - add support for custom collections or favourites
+
+## Screenshots
+
+![Folders](screenshots/folders.png){width=25%}
+![Files](screenshots/files.png){width=25%}
+![Reader](screenshots/reader.png){width=25%}
+![OpenGraph](screenshots/opengraph-preview.png){width=25%}
