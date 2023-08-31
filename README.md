@@ -58,7 +58,7 @@ The application scans the given media directory immediately on startup and then 
 
 The application extracts the first page of each file found in the media directory to use as a high-res cover thumbnail. This extraction is done when a file is first indexed. As for thumbnails, these are extracted on demand as a link specifying a page number is either visited or linked to from a site that supports OpenGraph image previews. Thumbnails are extracted at a lower resolution.
 
-_(note: files are indexed based on their path. If a file is moved to a different folder, the indexing id will not match and the cover will be extraced again.)_
+_(note: files are indexed based on their path. If a file is moved to a different folder, the indexing hash will not match and the cover will be extraced again.)_
 
 ### Firebase Authentication
 
