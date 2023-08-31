@@ -17,8 +17,7 @@ services:
       - THUMBNAIL_DIR=/thumbnails
       - BIND_ADDR=0.0.0.0
       - BIND_PORT=8080
-      - PDFIUM_LIB_DIR=/inkheart/
       - SCAN_INTERVAL=600
       - FIREBASE_PROJECT_ID=
-      - USER_WHITELIST=
+      - USER_WHITELIST=/config/whitelist.cfg
     restart: always
