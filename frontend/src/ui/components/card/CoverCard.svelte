@@ -9,6 +9,7 @@
   img {
     width: 100%;
     height: 100%;
+    object-position: 100% 0;
     object-fit: cover;
   }
 
