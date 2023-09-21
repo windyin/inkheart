@@ -36,9 +36,12 @@ impl Config {
         let scan_interval = env::var_os("SCAN_INTERVAL")
             .map(|s| s.to_string_lossy().to_string().parse().unwrap_or(600))
             .unwrap_or(600);
-        let firebase_project_id =
-            env::var_os("FIREBASE_PROJECT_ID").map(|s| s.to_string_lossy().to_string());
-        let whitelist = env::var_os("USER_WHITELIST").map(|s| s.to_string_lossy().to_string());
+        let firebase_project_id = env::var_os("FIREBASE_PROJECT_ID")
+            .map(|s| s.to_string_lossy().to_string())
+            .filter(|s| !s.is_empty());
+        let whitelist = env::var_os("USER_WHITELIST")
+            .map(|s| s.to_string_lossy().to_string())
+            .filter(|s| !s.is_empty());
 
         Config {
             media_root,
