@@ -10,7 +10,6 @@ const createRequest = (
 ): [string, RequestInit] => {
   let { api_base_url } = config
 
-  // Using ternary operators to create the headerObject
   const authHeader = get(usingAuth) ? { Authorization: 'Bearer ' + getToken() } : {}
   const headerObject = headers ? { ...headers, ...authHeader } : authHeader
 
