@@ -18,7 +18,8 @@ const createRequest = (
       ? { method, headers: new Headers({ ...headerObject, ...authHeader }) }
       : { method }
 
-  const resource = `${api_base_url}/${endpoint}`
+  const slashPrefix = endpoint.startsWith('/') ? '' : '/'
+  const resource = `${api_base_url}${slashPrefix}${endpoint}`
 
   return [resource, options]
 }
