@@ -722,7 +722,10 @@
             canvasMaxAreaInBytes: this.externalServices.canvasMaxAreaInBytes,
             ...apiParams,
             ...args,
-            httpHeaders: { Authorization: `Bearer ${localStorage.getItem('google_id')}` },
+            httpHeaders:
+              localStorage.getItem('using_auth') && JSON.parse(localStorage.getItem('using_auth'))
+                ? { Authorization: `Bearer ${localStorage.getItem('google_id')}` }
+                : {},
             withCredentials: true,
           }
           const loadingTask = (0, _pdfjsLib.getDocument)(params)

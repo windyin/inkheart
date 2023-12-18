@@ -12,7 +12,7 @@
   import { config } from '../../../config'
   import { getToken } from '../../../lib/localstorage'
   import ErrorMessage from '../error/ErrorMessage.svelte'
-  let { api_base_url } = config
+  import { createGetRequest } from '../../../lib/create-request'
 
   export let directory: string = ''
 
@@ -21,20 +21,16 @@
   let items = []
 
   const loadDirectory = async (dir: string) => {
-    const endpoint = directory ? `${api_base_url}/item/${directory}` : `${api_base_url}/mediaroot`
+    const endpoint = directory ? `/item/${directory}` : `/mediaroot`
 
     try {
-      const response = await fetch(endpoint, {
-        method: 'get',
-        headers: new Headers({
-          Authorization: 'Bearer ' + getToken(),
-        }),
-      })
+      const response = await fetch(...createGetRequest(endpoint))
       const data = await response.json()
 
       unauthorized = false
       items = data.children
     } catch (e) {
+      //console.log(e)
       unauthorized = true
     }
   }
