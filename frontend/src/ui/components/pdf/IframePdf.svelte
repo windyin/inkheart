@@ -40,7 +40,7 @@
       pdfApp = (iframe.contentWindow as any).PDFViewerApplication
       pdfApp.initializedPromise.then(function () {
         pdfApp.eventBus.on('pagesinit', (e) => {
-          buildOutline()
+          //buildOutline()
         })
 
         pdfApp.eventBus.on('pagechanging', (e) => {
@@ -56,7 +56,7 @@
   const getPreviewTitle = () => {
     const metaTags = getMeta()
 
-    console.log(metaTags)
+    //console.log(metaTags)
 
     return metaTags['inkheart:preview-title'] === '$OGTITLE' ? 'Inkheart' : metaTags['inkheart:preview-title']
   }
@@ -85,7 +85,7 @@
     }
     outline = map
 
-    console.log(outline)
+    //console.log(outline)
   }
 
   const walkOutline = async (item: OutlineItem, acc: any) => {
