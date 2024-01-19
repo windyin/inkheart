@@ -30,6 +30,7 @@ pub async fn start_server(state: &Arc<Mutex<AppData>>) -> std::io::Result<()> {
                     .default_handler(web::get().to(index)),
             )
             .route("/", web::get().to(index))
+            .default_service(web::get().to(index))
     })
     .bind((config.bind_addr.clone(), config.bind_port.clone()))?
     .run()
