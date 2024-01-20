@@ -3,9 +3,8 @@
   import App from './App.svelte'
 
   export let useAuth = false
-  let url = window.location.origin
 </script>
 
-<Router url="{url}">
+<Router>
   <App useAuth="{useAuth}"></App>
 </Router>
