@@ -1,14 +1,14 @@
 import './theme.css'
 import './fonts.css'
 import './app.css'
-import App from './App.svelte'
 import { getMeta } from './utils/meta'
+import AppRouter from './AppRouter.svelte'
 
 const metaTags = getMeta()
 
 const useAuth = metaTags['inkheart:use-auth'] === '$INK:USEAUTH' ? false : metaTags['inkheart:use-auth'] === 'true'
 
-const app = new App({
+const app = new AppRouter({
   target: document.getElementById('app'),
   props: { useAuth },
 })

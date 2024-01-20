@@ -9,6 +9,7 @@ export default defineConfig({
   },
   plugins: [svelte()],
   publicDir: 'public',
+  optimizeDeps: { exclude: ['svelte-navigator'] },
   build: {
     rollupOptions: {
       output: {

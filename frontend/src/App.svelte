@@ -22,7 +22,7 @@
 </style>
 
 <script lang="ts">
-  import { Route, router } from 'tinro'
+  import { Router, Link, Route, useNavigate } from 'svelte-navigator'
 
   import { Jumper } from 'svelte-loading-spinners'
   import { SvelteToast } from '@zerodevx/svelte-toast'
@@ -41,6 +41,8 @@
   import { get } from 'svelte/store'
 
   export let useAuth = false
+
+  const navigate = useNavigate()
 
   $: loading = true
 
@@ -69,7 +71,7 @@
       if (!user) {
         logged_in = false
         loading = false
-        router.goto('/login')
+        navigate('/login')
       } else {
         logged_in = true
         user.getIdToken().then(function (idToken) {
@@ -91,13 +93,19 @@
       </div>
     {/if}
     <div class="content">
-      <Route path="/" let:meta><Main /></Route>
-      <Route path="/login" let:meta><Login /></Route>
+      <Route path="/"><Main /></Route>
+      <Route path="/login"><Login /></Route>
 
-      <Route path="/fullscreen/:file" let:meta><FullscreenReader file="{meta.params.file}" /></Route>
-      <Route path="/embed/:file" let:meta><FullscreenReader file="{meta.params.file}" /></Route>
-      <Route path="/reader/:file" let:meta><PdfReader file="{meta.params.file}" /></Route>
-      <Route path="/library/:item" let:meta><Main directory="{meta.params.item}" /></Route>
+      <Route path="/fullscreen/:file" let:params>
+        <FullscreenReader file="{params.file}" /></Route
+      >
+      <Route path="/embed/:file" let:params><FullscreenReader file="{params.file}" /></Route>
+      <Route path="/reader/:file" let:params>
+        <PdfReader file="{params.file}" />
+      </Route>
+      <Route path="/library/:item" let:params>
+        <Main directory="{params.item}" />
+      </Route>
     </div>
   {:else}
     <div class="loader-container">

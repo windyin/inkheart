@@ -27,6 +27,7 @@
     "vite": "^4.1.0"
   },
   "dependencies": {
-    "svelte-media-queries": "^1.5.4"
+    "svelte-media-queries": "^1.5.4",
+    "svelte-navigator": "^3.2.2"
   }
 }
