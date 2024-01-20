@@ -54,6 +54,7 @@
   import { copyTextToClipboard } from '../lib/copy-to-clipboard'
   import Modal from '../ui/components/modal/Modal.svelte'
   import EmbedModal from '../ui/components/modal/EmbedModal.svelte'
+  import { link } from 'svelte-navigator'
 
   export let file = ''
 
@@ -79,7 +80,7 @@
 <main>
   <IframePdf file="{`/file/${file}`}" bind:page="{currentPage}" bind:previewTitle="{previewTitle}" />
   <div class="toolbar">
-    <a href="/fullscreen/{file}?page={currentPage}" data-tinro-ignore target="_blank"
+    <a use:link href="/fullscreen/{file}?page={currentPage}" target="_blank"
       ><div class="openMozviewer">Fullscreen</div></a
     >
 

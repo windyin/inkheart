@@ -32,6 +32,7 @@
 </style>
 
 <script>
+  import { link } from 'svelte-navigator'
   import CoverCard from '../card/CoverCard.svelte'
   import FolderCard from '../card/FolderCard.svelte'
 
@@ -69,11 +70,11 @@
 <div class="grid">
   {#each sorted as item}
     {#if item.is_dir}
-      <a class="module" href="{`/library/${item.id}`}">
+      <a class="module" href="{`/library/${item.id}`}" use:link>
         <FolderCard title="{item.title}" />
       </a>
     {:else}
-      <a class="module" href="{`/reader/${item.id}`}">
+      <a class="module" href="{`/reader/${item.id}`}" use:link>
         <CoverCard src="{`/cover/${item.cover_name}`}" title="{item.title}" />
       </a>
     {/if}

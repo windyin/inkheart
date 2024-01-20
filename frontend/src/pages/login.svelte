@@ -58,13 +58,16 @@
   import { auth as authStore } from '../stores/auth'
   import Card from '../ui/components/card/Card.svelte'
   import { setToken } from '../lib/localstorage'
+  import { useNavigate } from 'svelte-navigator'
+
+  const navigate = useNavigate()
 
   onMount(() => {
     return authStore.subscribe((user: any) => {
       if (user) {
         user.getIdToken().then(function (idToken) {
           setToken(idToken)
-          router.goto('/')
+          navigate('/')
         })
       }
     })
