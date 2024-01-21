@@ -52,7 +52,6 @@
 </style>
 
 <script lang="ts">
-  import { router } from 'tinro'
   import { onMount } from 'svelte'
   import { initFirebase } from '../lib/firebase'
   import { auth as authStore } from '../stores/auth'

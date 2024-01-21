@@ -28,6 +28,8 @@
 
   export let previewTitle = 'Inkheart'
 
+  let page_internal = page
+
   let iframe: HTMLIFrameElement
 
   let pdfApp: any
@@ -106,7 +108,7 @@
   <iframe
     bind:this="{iframe}"
     class="viewer"
-    src="/static/pdfjs/web/viewer.html?file={file}#page={page}"
+    src="/static/pdfjs/web/viewer.html?file={file}#page={page_internal}"
     title="viewer"
   >
   </iframe>
