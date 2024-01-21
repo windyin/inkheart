@@ -1,3 +1,4 @@
+ARG FIREBASE_PROJECT_ID
 # Use the official Node.js slim image as a base
 FROM node:slim
 
@@ -9,6 +10,10 @@ COPY ./frontend /app
 WORKDIR /app
 
 RUN rm -rf node_modules dist
+
+# if we're using firebase make sure dev server uses auth
+ARG FIREBASE_PROJECT_ID
+RUN if [ -n "$FIREBASE_PROJECT_ID" ]; then sed -i 's/\$INK:USEAUTH/true/g' /app/index.html; fi
 
 RUN npm install
 
