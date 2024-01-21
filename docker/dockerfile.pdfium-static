@@ -8,9 +8,9 @@ RUN apt install -y git curl python3 python3-pip pkg-config lsb-release
 
 WORKDIR /pdfium
 
-COPY ./lib/build_pdfium.sh .
+COPY ./lib/pdfium-build.sh .
 
-RUN ./build_pdfium.sh
+RUN ./pdfium-build.sh
 
 ####################################################################################################
 ## Exporter
