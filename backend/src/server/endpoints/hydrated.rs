@@ -85,6 +85,6 @@ pub async fn multihandler(
     // response
     Ok(HttpResponse::build(StatusCode::OK)
         .content_type("text/html; charset=utf-8")
-        .insert_header(("X-Clacks-Overhead", "GNU Terry Pratchet"))
+        .insert_header(("X-Clacks-Overhead", config.clacks_overhead_msg.clone()))
         .body(hydrated))
 }

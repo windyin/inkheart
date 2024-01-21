@@ -11,6 +11,7 @@ pub struct Config {
     pub scan_interval: u64,
     pub firebase_project_id: Option<String>,
     pub whitelist: Option<String>,
+    pub clacks_overhead_msg: String,
 }
 
 impl Config {
@@ -43,6 +44,10 @@ impl Config {
             .map(|s| s.to_string_lossy().to_string())
             .filter(|s| !s.is_empty());
 
+        let clacks_overhead_msg = env::var_os("CLACKS_OVERHEAD")
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or("GNU Terry Pratchet".to_string());
+
         Config {
             media_root,
             cover_root,
@@ -53,6 +58,7 @@ impl Config {
             scan_interval,
             firebase_project_id,
             whitelist,
+            clacks_overhead_msg,
         }
     }
 }

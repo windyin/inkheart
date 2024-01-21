@@ -57,7 +57,7 @@ fn extract_pdf_page(
     let render_config = PdfRenderConfig::new()
         .set_target_width(width)
         .set_maximum_height(height)
-        .rotate_if_landscape(PdfBitmapRotation::Degrees90, true);
+        .rotate_if_landscape(PdfPageRenderRotation::Degrees90, true);
 
     let page = document
         .pages()
