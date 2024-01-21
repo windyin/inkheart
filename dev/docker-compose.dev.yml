@@ -1,0 +1,57 @@
+version: '3.7'
+
+networks:
+  inknet:
+
+services:
+  inkheart:
+    build:
+      context: ../
+      dockerfile: ./dev/dockerfile.backend
+    develop:
+      watch:
+        - action: rebuild
+          path: ../backend
+    container_name: inkheart
+    networks:
+      - inknet
+    volumes:
+      - ${HOST_MEDIA_DIR}:/media
+      - ${HOST_COVERS_DIR}:/covers
+      - ${HOST_THUMBNAILS_DIR}:/thumbnails
+      - ${HOST_CONFIG_DIR}:/config
+    env_file:
+      - .env
+      - .env.firebase
+    restart: always
+
+  frontend:
+    container_name: frontend
+    working_dir: /app
+    build:
+      context: ../
+      dockerfile: ./dev/dockerfile.frontend
+    develop:
+      watch:
+        - action: sync
+          path: ../frontend
+          target: /app
+    command: npm run dev
+    networks:
+      - inknet
+    depends_on:
+      - inkheart
+
+  nginx-container:
+    image: nginx
+    volumes:
+      - ${NGINX_CONFIG}:/etc/nginx/nginx.conf:ro
+      - ./nginx/.htpasswd:/etc/nginx/.htpasswd
+    env_file:
+      - .env
+    ports:
+      - 80:80/tcp
+    networks:
+      - inknet
+    depends_on:
+      - inkheart

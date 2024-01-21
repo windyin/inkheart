@@ -10,9 +10,10 @@
 
   import BookGrid from './BookGrid.svelte'
   import { config } from '../../../config'
-  import { getToken } from '../../../lib/localstorage'
+  import { getToken, setUsingAuth } from '../../../lib/localstorage'
   import ErrorMessage from '../error/ErrorMessage.svelte'
   import { createGetRequest } from '../../../lib/create-request'
+  import { usingAuth } from '../../../stores/auth'
 
   export let directory: string = ''
 
@@ -31,6 +32,8 @@
       items = data.children
     } catch (e) {
       //console.log(e)
+      setUsingAuth(true)
+      usingAuth.set(true)
       unauthorized = true
     }
   }
@@ -44,7 +47,7 @@
 
 <main>
   {#if unauthorized}
-    <ErrorMessage message="User not whitelisted" />
+    <ErrorMessage message="Unauthorized" />
   {:else}
     <BookGrid items="{items}" />
   {/if}

@@ -1,0 +1,17 @@
+# Use the official Node.js slim image as a base
+FROM node:slim
+
+# Set the working directory inside the container
+WORKDIR /app
+
+COPY ./frontend /app
+
+WORKDIR /app
+
+RUN rm -rf node_modules dist
+
+RUN npm install
+
+
+# Command to start the dev server
+CMD ["npm", "run", "dev"]
