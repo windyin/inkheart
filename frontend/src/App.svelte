@@ -53,18 +53,17 @@
   )
 
   onMount(() => {
-    usingAuth.subscribe(() => {
-      if (get(usingAuth)) {
-        const { auth, onAuthStateChanged } = initFirebase()
-        onAuthStateChanged(auth, authStore.set)
-        onAuthStateChanged(auth, checkAuth)
-      } else {
-        loading = false
-        logged_in = true
-      }
-    })
     usingAuth.set(useAuth)
     setUsingAuth(get(usingAuth))
+
+    if (get(usingAuth)) {
+      const { auth, onAuthStateChanged } = initFirebase()
+      onAuthStateChanged(auth, authStore.set)
+      onAuthStateChanged(auth, checkAuth)
+    } else {
+      loading = false
+      logged_in = true
+    }
   })
 
   const checkAuth = () => {

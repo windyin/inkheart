@@ -1,5 +1,6 @@
 param(
     [switch]$basicauth,
+    [switch]$firebase,
     [string]$credentials = "user:password"
 )
 
@@ -10,7 +11,13 @@ if (-not (Test-Path $file -PathType leaf)) {
     exit
 }
 
-$dockerComposeCommand = "docker-compose -f dev/docker-compose.dev.yml"
+# Validate exclusive switches
+if ($basicauth -and $firebase) {
+    Write-Host "-basicauth and -firebase are exclusive switches. Please provide only one of them."
+    exit
+}
+
+$dockerComposeCommand = "docker compose -f dev/docker-compose.dev.yml"
 
 if ($basicauth) {
     $username, $password = $credentials -split ":", 2
@@ -20,14 +27,6 @@ if ($basicauth) {
     $sha1 = [System.Security.Cryptography.SHA1]::Create()
     $hash = $sha1.ComputeHash($passwordBytes)
 
-    # Had we at this point converted $hash to a hex string with, say:
-    #
-    #   [BitConverter]::ToString($hash).ToLower() -replace '-'
-    #
-    # ... we would have gotten "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3"
-
-
-    # Convert resulting bytes to base64
     $hashedpasswd = [convert]::ToBase64String($hash)
 
     $htpasswdEntry = "${username}:{SHA}${hashedpasswd}"
@@ -35,8 +34,13 @@ if ($basicauth) {
 
     $htpasswdEntry | Out-File -FilePath $htpasswdFile -Encoding ASCII
 
-    # Add NGINX_CONFIG environment variable for Basic Auth
+    # use basic auth env
     $dockerComposeCommand += " --env-file dev/.env.basicauth"
+}
+
+if ($firebase) {
+    # use firebase env
+    $dockerComposeCommand += " --env-file dev/.env.firebase"
 }
 
 $dockerComposeCommand += " watch"
