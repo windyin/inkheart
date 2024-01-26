@@ -2,18 +2,18 @@
   @import '../media-queries.css';
   main {
     max-width: calc(100vw - 5rem);
-    padding: 2rem;
   }
 
   @media (--small-viewport) {
     main {
       width: 100vw;
+      max-width: 100vw;
     }
   }
 </style>
 
 <script lang="ts">
-  import Library from '../ui/components/content/Library.svelte'
+  import Library from '../ui/components/content/library/Library.svelte'
 
   export let directory = ''
 </script>

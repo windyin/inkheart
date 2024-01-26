@@ -1,11 +1,16 @@
-use std::{collections::HashMap, fs, path::Path};
+use std::{
+    collections::HashMap,
+    fs,
+    path::Path,
+    time::{Duration, UNIX_EPOCH},
+};
 
 use serde::Serialize;
 
 use super::utils::hash_string;
 
 //implements serialize so it can be sent as json response
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, Debug)]
 pub struct ItemRecord {
     pub id: String,
     pub filename: String,
@@ -15,10 +20,12 @@ pub struct ItemRecord {
     pub is_dir: bool,
     pub dir_previews: Vec<String>,
     pub children: Vec<SafeItemRecord>,
+    pub last_modified: u64,
+    pub created: u64,
 }
 
 //implements serialize so it can be sent as json response
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, Debug)]
 pub struct SafeItemRecord {
     pub id: String,
     pub filename: String,
@@ -27,10 +34,12 @@ pub struct SafeItemRecord {
     pub is_dir: bool,
     pub dir_previews: Vec<String>,
     pub children: Vec<SafeItemRecord>,
+    pub last_modified: u64,
+    pub created: u64,
 }
 
-impl SafeItemRecord {
-    pub fn from_item_record(item: ItemRecord) -> SafeItemRecord {
+impl From<ItemRecord> for SafeItemRecord {
+    fn from(item: ItemRecord) -> Self {
         let ItemRecord {
             id,
             filename,
@@ -40,6 +49,8 @@ impl SafeItemRecord {
             is_dir,
             dir_previews,
             children,
+            last_modified,
+            created,
         } = item;
 
         SafeItemRecord {
@@ -50,6 +61,37 @@ impl SafeItemRecord {
             is_dir,
             dir_previews,
             children,
+            last_modified,
+            created,
+        }
+    }
+}
+
+impl From<&ItemRecord> for SafeItemRecord {
+    fn from(item: &ItemRecord) -> Self {
+        let ItemRecord {
+            id,
+            filename,
+            title,
+            cover_name,
+            file_path: _,
+            is_dir,
+            dir_previews,
+            children,
+            last_modified,
+            created,
+        } = item.clone();
+
+        SafeItemRecord {
+            id,
+            filename,
+            title,
+            cover_name,
+            is_dir,
+            dir_previews,
+            children,
+            last_modified,
+            created,
         }
     }
 }
@@ -71,6 +113,32 @@ impl ItemRecord {
 
         let cover_name = cover_file;
 
+        let (last_modified, created) = {
+            let meta = fs::metadata(&file_path);
+            match meta {
+                Ok(meta) => {
+                    let last_modified: u64 = meta
+                        .modified()
+                        .map(|st| {
+                            st.duration_since(UNIX_EPOCH)
+                                .unwrap_or(Duration::from_secs(0))
+                                .as_secs()
+                        })
+                        .unwrap_or(0);
+                    let created = meta
+                        .created()
+                        .map(|st| {
+                            st.duration_since(UNIX_EPOCH)
+                                .unwrap_or(Duration::from_secs(0))
+                                .as_secs()
+                        })
+                        .unwrap_or(0);
+                    (last_modified, created)
+                }
+                Err(_) => (0, 0),
+            }
+        };
+
         ItemRecord {
             id: hash,
             filename,
@@ -80,6 +148,8 @@ impl ItemRecord {
             is_dir: path.is_dir(),
             dir_previews: vec![],
             children: vec![],
+            last_modified,
+            created,
         }
     }
 }
@@ -112,7 +182,7 @@ fn build_map(dir: &Path, mut map: &mut HashMap<String, ItemRecord>) -> () {
                         let record = ItemRecord::from_path(&path);
                         dir_record
                             .children
-                            .push(SafeItemRecord::from_item_record(record.clone()));
+                            .push(SafeItemRecord::from(record.clone()));
                         build_map(&path, &mut map);
                     } else {
                         if let Some(extension) = path.extension() {
@@ -121,7 +191,7 @@ fn build_map(dir: &Path, mut map: &mut HashMap<String, ItemRecord>) -> () {
                                 let record = ItemRecord::from_path(&path);
                                 dir_record
                                     .children
-                                    .push(SafeItemRecord::from_item_record(record.clone()));
+                                    .push(SafeItemRecord::from(record.clone()));
                                 map.insert(record.id.clone(), record);
                             }
                         }
