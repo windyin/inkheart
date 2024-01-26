@@ -46,14 +46,9 @@
 </style>
 
 <script lang="ts">
-  import { toast } from '@zerodevx/svelte-toast'
-
   import IframePdf from '../ui/components/pdf/IframePdf.svelte'
-  import { copyTextToClipboard } from '../lib/copy-to-clipboard'
-  import Modal from '../ui/components/modal/Modal.svelte'
   import EmbedModal from '../ui/components/modal/EmbedModal.svelte'
   import { link, useLocation } from 'svelte-navigator'
-  import { get } from 'svelte/store'
   import queryString from 'query-string'
 
   export let file = ''
@@ -63,11 +58,11 @@
   let location = useLocation()
 
   const getHashValue = (key: string) => {
-    var matches = get(location).hash.match(new RegExp(key + '=([^&]*)'))
+    var matches = $location.hash.match(new RegExp(key + '=([^&]*)'))
     return matches ? matches[1] : null
   }
 
-  let page: string = (queryString.parse(get(location).search)['page'] as string) || getHashValue('page') || ''
+  let page: string = (queryString.parse($location.search)['page'] as string) || getHashValue('page') || ''
 
   let currentPage = parseInt(page) || 1
   let previewTitle
