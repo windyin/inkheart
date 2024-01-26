@@ -22,7 +22,6 @@ services:
       - ${HOST_CONFIG_DIR}:/config
     env_file:
       - .env
-      - .env.firebase
     restart: always
 
   frontend:

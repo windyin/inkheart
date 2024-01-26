@@ -15,7 +15,7 @@ use server::{start_server, state::AppData};
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    let config = Config::from_env();
+    let config = Config::load_config();
 
     let auth = match config.firebase_project_id.clone() {
         Some(project_id) => Some(JwkAuth::new(project_id).await),
