@@ -38,7 +38,6 @@
   import { auth as authStore, usingAuth } from './stores/auth'
   import { setToken, setUsingAuth } from './lib/localstorage'
   import FullscreenReader from './pages/fullscreen-reader.svelte'
-  import { get } from 'svelte/store'
 
   export let useAuth = false
 
@@ -54,9 +53,9 @@
 
   onMount(() => {
     usingAuth.set(useAuth)
-    setUsingAuth(get(usingAuth))
+    setUsingAuth($usingAuth)
 
-    if (get(usingAuth)) {
+    if ($usingAuth) {
       const { auth, onAuthStateChanged } = initFirebase()
       onAuthStateChanged(auth, authStore.set)
       onAuthStateChanged(auth, checkAuth)
