@@ -34,5 +34,5 @@ pub async fn library_path(
         .get(&id)
         .ok_or(io::ErrorKind::NotFound)?;
 
-    Ok(web::Json(SafeItemRecord::from_item_record(record.clone())))
+    Ok(web::Json(SafeItemRecord::from(record.clone())))
 }

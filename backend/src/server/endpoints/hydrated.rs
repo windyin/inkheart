@@ -20,6 +20,10 @@ pub struct Info {
     page: Option<u16>,
 }
 
+// TODO: add setting to make this a secure route
+// this route deliberately leaks the title and thumbnail paths
+// in order for OpenGraph previews to work
+// future improvment would use a setting to block this behaviour
 #[routes]
 #[get("/reader/{id}")]
 #[get("/fullscreen/{id}")]
