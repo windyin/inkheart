@@ -1,5 +1,4 @@
 <style>
-  @import '../../../media-queries.css';
   .container {
     padding: 2rem;
   }

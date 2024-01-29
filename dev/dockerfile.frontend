@@ -1,19 +1,19 @@
 ARG FIREBASE_PROJECT_ID
 # Use the official Node.js slim image as a base
-FROM node:slim
+FROM node:20.11-slim
 
 # Set the working directory inside the container
 WORKDIR /app
 
-COPY ./frontend /app
+COPY ["VERSION", "frontend", "./"]
 
-WORKDIR /app
+RUN version=$(grep ^version= VERSION | cut -d'=' -f2 | tr -d '[:space:]') && sed -i "s/0.0.0-placeholder/$version/" package.json
 
-RUN rm -rf node_modules dist
+RUN codename=$(grep ^codename= VERSION | cut -d'=' -f2 | tr -d '[:space:]') && sed -i "s/#codename#/$codename/" package.json
 
 # if we're using firebase make sure dev server uses auth
 ARG FIREBASE_PROJECT_ID
-RUN if [ -n "$FIREBASE_PROJECT_ID" ]; then sed -i 's/\$INK:USEAUTH/true/g' /app/index.html; fi
+RUN if [ -n "$FIREBASE_PROJECT_ID" ]; then sed -i 's/\$INK:USEAUTH/true/g' index.html; fi
 
 RUN npm install
 

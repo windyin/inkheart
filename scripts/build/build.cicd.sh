@@ -9,11 +9,7 @@ then
     docker build $PWD -f docker/dockerfile.pdfium-static -o lib
 fi
 
-PACKAGE_VERSION=$(cat ./frontend/package.json \
-  | grep version \
-  | head -1 \
-  | awk -F: '{ print $2 }' \
-  | sed 's/[",]//g')
+PACKAGE_VERSION=$(grep ^version= VERSION | cut -d'=' -f2 | tr -d '[:space:]')
 
 docker pull $CI_REGISTRY_IMAGE/cargo:latest || true
 docker build $PWD -f docker/dockerfile.precompiled-lib --target rust_builder --cache-from $CI_REGISTRY_IMAGE/cargo:latest --tag $CI_REGISTRY_IMAGE/cargo:latest --build-arg BUILDKIT_INLINE_CACHE=1
@@ -32,5 +28,5 @@ docker push $CI_REGISTRY_IMAGE:latest
 
 docker login -u $DOCKERHUB_USER -p $DOCKERHUB_PASSWORD $DOCKERHUB_REGISTRY
 
-docker push nobbe/inkheart:${PACKAGE_VERSION:1}
+docker push nobbe/inkheart:${PACKAGE_VERSION}
 docker push nobbe/inkheart:latest

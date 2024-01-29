@@ -58,36 +58,38 @@ impl Source for Config {
 
 impl Config {
     pub fn from_env() -> Config {
+        println!("Loading from environment...");
+
         let config_path = env::var_os("CONFIG_PATH")
-            .map(|s| s.to_string_lossy().to_string())
+            .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or(CONFIG_FILE_PATH.to_string());
         let media_root = env::var_os("MEDIA_DIR")
-            .map(|s| s.to_string_lossy().to_string())
+            .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or("./media".to_string());
         let cover_root = env::var_os("IMAGE_DIR")
-            .map(|s| s.to_string_lossy().to_string())
+            .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or("./covers".to_string());
         let thumbnail_root = env::var_os("THUMBNAIL_DIR")
-            .map(|s| s.to_string_lossy().to_string())
+            .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or("./covers".to_string());
         let bind_addr = env::var_os("BIND_ADDR")
-            .map(|s| s.to_string_lossy().to_string())
+            .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or("127.0.0.1".to_string());
         let bind_port = env::var_os("BIND_PORT")
-            .map(|s| s.to_string_lossy().to_string().parse().unwrap_or(8080))
+            .and_then(|s| s.to_string_lossy().parse().ok())
             .unwrap_or(8080);
         let scan_interval = env::var_os("SCAN_INTERVAL")
-            .map(|s| s.to_string_lossy().to_string().parse().unwrap_or(600))
+            .and_then(|s| s.to_string_lossy().parse().ok())
             .unwrap_or(600);
         let firebase_project_id = env::var_os("FIREBASE_PROJECT_ID")
-            .map(|s| s.to_string_lossy().to_string())
+            .map(|s| s.to_string_lossy().into_owned())
             .filter(|s| !s.is_empty());
         let whitelist = env::var_os("USER_WHITELIST")
-            .map(|s| s.to_string_lossy().to_string())
+            .map(|s| s.to_string_lossy().into_owned())
             .filter(|s| !s.is_empty());
 
         let clacks_overhead_msg = env::var_os("CLACKS_OVERHEAD")
-            .map(|s| s.to_string_lossy().to_string())
+            .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or("GNU Terry Pratchet".to_string());
 
         Config {
@@ -105,6 +107,7 @@ impl Config {
     }
 
     pub fn load_config() -> Config {
+        println!("Loading Config...");
         let base = Config::from_env();
         if !Path::new(&base.config_path).exists() {
             println!(
@@ -113,6 +116,8 @@ impl Config {
             );
             return base;
         }
+
+        println!("Loading from {}", &base.config_path);
 
         // there has to be a better way of doing this but for now this is how we're doing it.
         let conf = (|| {

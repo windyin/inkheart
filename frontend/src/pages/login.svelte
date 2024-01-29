@@ -1,5 +1,4 @@
 <style>
-  @import '../media-queries.css';
   main {
     max-width: calc(100vw - 5rem);
     padding: 2rem;
