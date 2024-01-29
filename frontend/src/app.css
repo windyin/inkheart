@@ -27,6 +27,8 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+
+  overflow: hidden !important;
 }
 
 h1 {
@@ -42,6 +44,7 @@ h1 {
 
 #app {
   text-align: center;
+  height: 100vh;
 }
 
 button {
@@ -57,4 +60,28 @@ button {
 }
 button:hover {
   border-color: #646cff;
+}
+
+/* Thin scrollbar track */
+::-webkit-scrollbar {
+  width: 0.5rem; /* Adjust as needed */
+}
+
+/* Thin scrollbar handle */
+::-webkit-scrollbar-thumb {
+  background-color: var(--card-subtle);
+  border-radius: 0.4rem; /* Adjust as needed */
+
+  box-shadow: var(--elvation-1);
+}
+
+/* Optional: Add border to the scrollbar handle */
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--card-color);
+}
+
+/* Optional: Thin scrollbar track when not hovering over the scrollbar */
+::-webkit-scrollbar-track {
+  background-color: var(--scrollbar);
+  opacity: 0.8;
 }

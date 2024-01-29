@@ -3,8 +3,6 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-use pdfium_render::prelude::Pdfium;
-
 use crate::{
     indexer::{pdf_extract::extract_pdf_cover, LookupMap},
     server::state::AppData,

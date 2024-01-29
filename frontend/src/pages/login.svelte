@@ -1,5 +1,4 @@
 <style>
-  @import '../media-queries.css';
   main {
     max-width: calc(100vw - 5rem);
     padding: 2rem;
@@ -52,19 +51,21 @@
 </style>
 
 <script lang="ts">
-  import { router } from 'tinro'
   import { onMount } from 'svelte'
   import { initFirebase } from '../lib/firebase'
   import { auth as authStore } from '../stores/auth'
   import Card from '../ui/components/card/Card.svelte'
   import { setToken } from '../lib/localstorage'
+  import { useNavigate } from 'svelte-navigator'
+
+  const navigate = useNavigate()
 
   onMount(() => {
     return authStore.subscribe((user: any) => {
       if (user) {
         user.getIdToken().then(function (idToken) {
           setToken(idToken)
-          router.goto('/')
+          navigate('/')
         })
       }
     })

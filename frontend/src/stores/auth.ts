@@ -5,5 +5,7 @@ type User = {
   email: string
 }
 
-export const auth = writable<User | null>(null)
-export const usingAuth = writable<boolean>(false)
+const auth = writable<User | null>(null)
+const usingAuth = writable<boolean>(false)
+
+export { auth, usingAuth }

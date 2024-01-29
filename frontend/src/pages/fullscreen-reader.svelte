@@ -1,5 +1,4 @@
 <style>
-  @import '../media-queries.css';
   main {
     width: 100vw;
     height: calc(100vh);
@@ -12,18 +11,20 @@
 </style>
 
 <script lang="ts">
-  import { router } from 'tinro'
-
+  import { useLocation } from 'svelte-navigator'
   import IframePdf from '../ui/components/pdf/IframePdf.svelte'
+  import queryString from 'query-string'
+
+  let location = useLocation()
 
   export let file = ''
 
   const getHashValue = (key: string) => {
-    var matches = router.location.hash.get().match(new RegExp(key + '=([^&]*)'))
+    var matches = $location.hash.match(new RegExp(key + '=([^&]*)'))
     return matches ? matches[1] : null
   }
 
-  let page: string = (router.location.query.get('page') as string) || getHashValue('page') || ''
+  let page: string = (queryString.parse($location.search)['page'] as string) || getHashValue('page') || ''
 </script>
 
 <main>

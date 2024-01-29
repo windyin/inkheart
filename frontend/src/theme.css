@@ -9,12 +9,20 @@
   --light-4: #9394a5;
   --light-5: #484b6a;
 
+  --light-2-2: #d7d8ea;
+
+  --light-2-alpha: rgba(215, 216, 234, 0.9);
+
   --dark-1: #1a1625;
+  --dark-1-1: #201b2d;
   --dark-2: #2f2b3a;
   --dark-3: #46424f;
   --dark-4: #5e5a66;
   --dark-5: #76737e;
   --dark-6: #908d96;
+
+  --dark-1-1-alpha: rgba(32, 27, 45, 0.9);
+  --dark-3-alpha: rgba(47, 43, 58, 0.5);
 
   --color-primary-100: #382bf0;
   --color-primary-200: #5e43f3;
@@ -42,6 +50,58 @@
   --elevation-2: 0px 5px 15px -3px rgba(0, 0, 0, 0.25);
 }
 
+:root.dark {
+  --text-color-light: var(--light-4);
+  --text-color-default: var(--light-2);
+  --text-color-contrast: var(--dark-1);
+
+  --button-secondary: var(--dark-4);
+  --button-primary: var(--color-primary-400);
+  --button-primary-glow: var(--color-primary-600);
+
+  --separator-1: var(--dark-5);
+
+  --primary-green: #39b54a;
+  --primary-red: #f24333;
+  --primary-blue: #507dbc;
+
+  --background: var(--dark-1);
+  --foreground: var(--dark-3);
+  --card-color: var(--dark-2);
+  --card-contrast: var(--dark-4);
+  --card-subtle: var(--dark-1-1);
+  --card-subtle-alpha: var(--dark-1-1-alpha);
+
+  --scrollbar: var(--dark-3-alpha);
+
+  --elevation-1: 0px 5px 15px -3px rgba(0, 0, 0, 0.2);
+  --elevation-2: 0px 5px 15px -3px rgba(0, 0, 0, 0.3);
+}
+
+:root.light {
+  --separator-1: var(--light-4);
+
+  --text-color-light: var(--light-5);
+  --text-color-default: var(--light-5);
+  --text-color-contrast: white;
+
+  --button-secondary: var(--dark-4);
+  --button-primary: var(--color-primary-400);
+  --button-primary-glow: var(--color-primary-600);
+
+  --background: var(--light-2);
+  --foreground: var(--light-1);
+  --card-color: var(--light-1);
+  --card-contrast: var(--light-4);
+  --card-subtle: var(--light-2-2);
+  --card-subtle-alpha: var(--light-2-alpha);
+
+  --scrollbar: var(--light-4);
+
+  --elevation-1: 0px 5px 15px -3px rgba(0, 0, 0, 0.15);
+  --elevation-2: 0px 5px 15px -3px rgba(0, 0, 0, 0.25);
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --text-color-light: var(--light-4);
@@ -62,6 +122,10 @@
     --foreground: var(--dark-3);
     --card-color: var(--dark-2);
     --card-contrast: var(--dark-4);
+    --card-subtle: var(--dark-1-1);
+    --card-subtle-alpha: var(--dark-1-1-alpha);
+
+    --scrollbar: var(--dark-3-alpha);
 
     --elevation-1: 0px 5px 15px -3px rgba(0, 0, 0, 0.2);
     --elevation-2: 0px 5px 15px -3px rgba(0, 0, 0, 0.3);
@@ -84,6 +148,10 @@
     --foreground: var(--light-1);
     --card-color: var(--light-1);
     --card-contrast: var(--light-4);
+    --card-subtle: var(--light-2-2);
+    --card-subtle-alpha: var(--light-2-alpha);
+
+    --scrollbar: var(--light-4);
 
     --elevation-1: 0px 5px 15px -3px rgba(0, 0, 0, 0.15);
     --elevation-2: 0px 5px 15px -3px rgba(0, 0, 0, 0.25);

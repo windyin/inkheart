@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 use actix_web::{web, App, HttpServer};
 
 use crate::server::{
-    endpoints::{file, image, index, item, mediaroot, multihandler, thumbnail},
+    endpoints::{file, image, index, item, mediaroot, multihandler, search, thumbnail},
     state::get_config,
 };
 
@@ -22,6 +22,7 @@ pub async fn start_server(state: &Arc<Mutex<AppData>>) -> std::io::Result<()> {
             .service(mediaroot)
             .service(item)
             .service(file)
+            .service(search)
             .service(image)
             .service(thumbnail)
             .service(multihandler)
@@ -30,6 +31,7 @@ pub async fn start_server(state: &Arc<Mutex<AppData>>) -> std::io::Result<()> {
                     .default_handler(web::get().to(index)),
             )
             .route("/", web::get().to(index))
+            .default_service(web::get().to(index))
     })
     .bind((config.bind_addr.clone(), config.bind_port.clone()))?
     .run()
