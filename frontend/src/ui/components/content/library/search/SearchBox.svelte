@@ -56,7 +56,7 @@
 
     font-size: 1.3rem;
 
-    //box-shadow: var(--elevation-1);
+    /*box-shadow: var(--elevation-1);*/
 
     transition: height 100ms ease-out 0ms;
   }
@@ -80,10 +80,10 @@
   export let onFocus = () => {}
   export let onBlur = () => {}
 
-  let value = ""
+  let value = ''
 
   const handleClear = () => {
-    value = ""
+    value = ''
     onClear()
   }
 </script>
@@ -92,8 +92,22 @@
   <div class="searchIcon">
     <SearchFilter></SearchFilter>
   </div>
-  <input bind:value="{value}" on:input="{onInput}" on:change="{onSearch}" on:focus="{onFocus}" on:blur="{onBlur}" class="searchBox" type="text" />
-  <div class="closeIcon {value.length > 0 ? "enabled" : ""}" on:click="{handleClear}" tabindex="-1" on:keyup="{handleClear}">
+  <input
+    bind:value="{value}"
+    on:input="{onInput}"
+    on:change="{onSearch}"
+    on:focus="{onFocus}"
+    on:blur="{onBlur}"
+    class="searchBox"
+    type="text"
+  />
+  <div
+    class="closeIcon {value.length > 0 ? 'enabled' : ''}"
+    on:click="{handleClear}"
+    role="button"
+    tabindex="-1"
+    on:keyup="{handleClear}"
+  >
     <Icon icon="ion:close" />
   </div>
 </div>

@@ -1,7 +1,7 @@
 <style>
   main {
     height: 100%;
-    //max-width: calc(100vw - 5rem);
+    /*max-width: calc(100vw - 5rem);*/
   }
 
   @media (--small-viewport) {
