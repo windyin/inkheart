@@ -10,9 +10,9 @@ type SearchMode = 'all' | 'file' | 'dir'
 
 const searchModeStore = persist<SearchMode>(writable('all'), createLocalStorage(), 'searchMode')
 
-type ActiveTheme = 'light' | 'dark' | 'system'
+type Theme = 'light' | 'dark' | 'system'
 
-const activeTheme = persist<ActiveTheme>(writable('system'), createLocalStorage(), 'theme')
+const selectedTheme = persist<Theme>(writable('system'), createLocalStorage(), 'theme')
 
-export type { SortMode, SearchMode }
-export { sortModeStore, sortPropStore, searchModeStore }
+export type { SortMode, SearchMode, Theme }
+export { sortModeStore, sortPropStore, searchModeStore, selectedTheme }

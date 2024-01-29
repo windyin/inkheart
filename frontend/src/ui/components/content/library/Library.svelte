@@ -1,13 +1,11 @@
 <style>
-  @import '../../../../media-queries.css';
-
   .library {
     width: 100%;
     height: 100vh;
 
     display: grid;
     grid-template-rows: auto 1fr;
-    grid-template-areas: "header" "content";
+    grid-template-areas: 'header' 'content';
   }
 
   .header {
@@ -28,7 +26,7 @@
   }
 
   .header-attached::-webkit-scrollbar {
-    display:none;
+    display: none;
   }
 
   .scrollbox {
@@ -41,7 +39,7 @@
 
     opacity: 0.6;
 
-    margin:2rem 0;
+    margin: 2rem 0;
 
     display: flex;
     justify-content: center;
@@ -49,7 +47,10 @@
   }
 
   .mobile-title {
-    display:none;
+    display: none;
+
+    position: relative;
+    z-index: 10;
 
     height: 1.5rem;
 
@@ -57,11 +58,19 @@
     padding: 1rem;
     margin-left: 1rem;
 
+    background: var(--background);
     border-bottom: 2px solid var(--card-color);
   }
 
   .mobile-title h4 {
     margin: 0;
+  }
+
+  .no-results {
+    padding: 3rem;
+    color: var(--text-color-light);
+    opacity: 0.6;
+    font-size: 1.3rem;
   }
 
   @media (--medium-viewport) {
@@ -72,7 +81,7 @@
 
   @media (--small-viewport) {
     .library {
-      height: calc(100vh - 5rem);
+      height: calc(100vh - 3.5rem);
     }
 
     .mobile-title {
@@ -82,7 +91,7 @@
 </style>
 
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onDestroy, onMount } from 'svelte'
   import { searchModeStore, sortModeStore, sortPropStore, type SearchMode } from '../../../../stores/options'
 
   import { SyncLoader } from 'svelte-loading-spinners'
@@ -102,7 +111,7 @@
   let title = ''
   let items: LibraryItem[] = []
 
-  let sortableProps = [
+  const sortableProps = [
     { key: 'title', display: 'name' },
     { key: 'last_modified', display: 'modified' },
     { key: 'created', display: 'created' },
@@ -114,10 +123,14 @@
   let searchResults: LibraryItem[] = []
 
   $: filteredResults = filterByType(searchResults, $searchModeStore).filter((item) => {
-    return item.title.toLowerCase().includes(searchFilter.toLowerCase())
+    return item.title
+      .toLowerCase()
+      .replace(/[^\w\s]/g, '')
+      .includes(searchFilter.toLowerCase().replace(/[^\w\s]/g, ''))
   })
-  
-  const filterByType = (items: LibraryItem[], mode: SearchMode) => items.filter(it => mode === "file" ? !it.is_dir : mode === "dir" ? it.is_dir : true)
+
+  const filterByType = (items: LibraryItem[], mode: SearchMode) =>
+    items.filter((it) => (mode === 'file' ? !it.is_dir : mode === 'dir' ? it.is_dir : true))
 
   const sortItems = (items: LibraryItem[], order: 'asc' | 'dsc', prop: string) => {
     items.sort((a, b) => {
@@ -133,13 +146,13 @@
   }
 
   $: sorted = (() => {
-    let dirs = sortItems(
+    const dirs = sortItems(
       items.filter((d) => d.is_dir),
       $sortModeStore,
       $sortPropStore,
     )
 
-    let books = sortItems(
+    const books = sortItems(
       items.filter((d) => !d.is_dir),
       $sortModeStore,
       $sortPropStore,
@@ -158,7 +171,7 @@
 
       unauthorized = false
       items = data.children
-      title = data.title === "media" ? '' : data.title
+      title = data.title === 'media' ? '' : data.title
       loadingLibrary = false
     } catch (e) {
       loadingLibrary = false
@@ -197,63 +210,97 @@
     searchFilter = query
   }
 
-  let onSearch = (e: Event) => {
-    let target = e.target as HTMLInputElement
-  }
-
-  let onSearchChange = (e: Event) => {
-    let target = e.target as HTMLInputElement
+  const onSearch = (e: Event) => {
+    const target = e.target as HTMLInputElement
     doSearch(target.value)
   }
 
-  let onClear = () => {
+  const onSearchChange = (e: Event) => {
+    const target = e.target as HTMLInputElement
+    doSearch(target.value)
+  }
+
+  const onClear = () => {
     searchResults = []
     searchActive = false
-    searchFilter = ""
+    searchFilter = ''
+  }
+
+  const scrollRevealDistance = 200
+  let lastScrollPosition = 0
+  let lowerScrollBound = 0
+  let showToolbar = true
+
+  let scrollbox: HTMLDivElement
+
+  const onScroll = (e) => {
+    let currentScrollposition = scrollbox.scrollTop
+    const scrollDistance = lowerScrollBound - currentScrollposition
+
+    if (currentScrollposition > lastScrollPosition) {
+      showToolbar = false
+      lowerScrollBound = currentScrollposition
+    } else if (scrollDistance > scrollRevealDistance || currentScrollposition === 0) {
+      showToolbar = true
+      lowerScrollBound = currentScrollposition
+    }
+    lastScrollPosition = currentScrollposition
+  }
+
+  const resetToolbar = () => {
+    if (scrollbox.scrollTop === scrollbox.scrollHeight - scrollbox.offsetHeight) {
+      scrollbox.scrollTop = scrollbox.scrollTop - 200
+    }
+    showToolbar = true
   }
 </script>
 
 <div class="library">
-    {#if unauthorized}
-      <ErrorMessage message="Unauthorized" />
-    {:else}
-      <!--<div class="toolbar">
+  {#if unauthorized}
+    <ErrorMessage message="Unauthorized" />
+  {:else}
+    <!--<div class="toolbar">
         <SortButton></SortButton>
       </div>-->
-      <div class="header">
-        {#if title}
-          <div class="mobile-title">
-            <h4>{title}</h4>
-          </div>
-        {/if}
-        <LibraryHeader
-          title="{title}"
-          sortableProps="{sortableProps}"
-          onSearch="{onSearch}"
-          onSearchChange="{onSearchChange}"
-          onClear={onClear}
-        >
-          <div class="header-attached">
-            {#if loadingSearch}
-              <div class="loader">
-                <SyncLoader size="5" color="var(--button-primary)" unit="rem" duration="1s" />
-              </div>
-            {:else}
-              <SearchResults results="{filteredResults}"></SearchResults>
-            {/if}
-          </div>
-        </LibraryHeader>
-      </div>
-      
-      <div class="scrollbox">
-        {#if loadingLibrary}
+    <div class="header">
+      {#if title}
+        <div class="mobile-title">
+          <h4>{title}</h4>
+        </div>
+      {/if}
+      <LibraryHeader
+        title="{title}"
+        sortableProps="{sortableProps}"
+        onSearch="{onSearch}"
+        onSearchChange="{onSearchChange}"
+        onClear="{onClear}"
+        onHandle="{resetToolbar}"
+        bind:showToolbar="{showToolbar}"
+      >
+        <div class="header-attached">
+          {#if loadingSearch}
+            <div class="loader">
+              <SyncLoader size="5" color="var(--button-primary)" unit="rem" duration="1s" />
+            </div>
+          {:else if searchActive && filteredResults.length === 0}
+            <div class="no-results">
+              <span>No results found</span>
+            </div>
+          {:else}
+            <SearchResults results="{filteredResults}"></SearchResults>
+          {/if}
+        </div>
+      </LibraryHeader>
+    </div>
+
+    <div bind:this="{scrollbox}" class="scrollbox" on:scroll="{onScroll}">
+      {#if loadingLibrary}
         <div class="loader">
           <SyncLoader size="5" color="var(--button-primary)" unit="rem" duration="1s" />
         </div>
-        {:else}
-          <BookGrid items="{sorted}" />
-        {/if}
-      </div>
-    {/if}
-  
+      {:else}
+        <BookGrid items="{sorted}" />
+      {/if}
+    </div>
+  {/if}
 </div>

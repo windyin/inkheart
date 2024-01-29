@@ -1,5 +1,4 @@
 <style>
-  @import '../../../../media-queries.css';
   .wrapper {
     position: sticky;
     top: 0;
@@ -11,10 +10,37 @@
 
     display: grid;
     grid-template-columns: 1fr 3fr;
-    grid-template-areas: 'title main';
+    grid-template-rows: 1fr auto;
+    grid-template-areas: 'title main' 'handle handle';
 
     background: var(--background);
     box-shadow: var(--elevation-1);
+
+    transition: height 100ms ease 0ms;
+  }
+
+  .toolbar-handle {
+    display: none;
+
+    max-height: 2rem;
+    font-size: 1.8rem;
+
+    height: 2rem;
+
+    background: var(--background);
+    box-shadow: var(--elevation-1);
+
+    cursor: pointer;
+
+    overflow: hidden;
+
+    transition: max-height 100ms ease 0ms;
+  }
+
+  .handle-icon {
+    opacity: 1;
+
+    transition: opacity 50ms ease 0ms;
   }
 
   .header-main {
@@ -72,7 +98,7 @@
 
   @media (--medium-viewport) {
     .item-title {
-      display:none;
+      display: none;
     }
 
     .header {
@@ -81,28 +107,57 @@
     }
 
     .header-main {
-      margin:0;
+      margin: 0 2rem;
       justify-content: space-between;
     }
 
     .search {
-      margin-left: 1rem;
+      margin-left: 0rem;
+      max-width: none;
     }
 
     .search:focus {
       width: 100%;
     }
+
+    .header.hide {
+      overflow: hidden;
+
+      height: 0rem;
+
+      transition: height 100ms ease 0ms;
+    }
+
+    .toolbar-handle {
+      display: block;
+    }
+
+    .toolbar-handle.hide {
+      max-height: 0rem;
+
+      transition: max-height 100ms ease 0ms;
+    }
+
+    .toolbar-handle.hide .handle-icon {
+      opacity: 0;
+
+      transition: opacity 50ms ease 0ms;
+    }
   }
 
   @media (--small-viewport) {
+    .header-main {
+      margin: 0 1rem;
+    }
 
     .hide-small {
-      display:none;
+      display: none;
     }
   }
 </style>
 
 <script lang="ts">
+  import Icon from '@iconify/svelte'
   import SearchBox from './search/SearchBox.svelte'
   import SortMenu from './sort/SortMenu.svelte'
   import ViewMenu from './view-options/ViewMenu.svelte'
@@ -115,6 +170,10 @@
 
   export let sortableProps
 
+  export let showToolbar = true
+
+  export let onHandle = () => {}
+
   let searchFocused = false
 
   const onFocus = () => {
@@ -125,24 +184,40 @@
     setTimeout(() => {
       searchFocused = false
     }, 100)
-    
   }
 </script>
 
 <div class="wrapper">
-  <div class="header">
+  <div class="header" class:hide="{!showToolbar}">
     <div class="item-title">
       <h3 title="{title}">{title}</h3>
     </div>
     <div class="header-main">
       <div class="search">
-        <SearchBox onInput="{onSearchChange}" onSearch="{onSearch}" onClear={onClear} onFocus={onFocus} onBlur={onBlur}></SearchBox>
+        <SearchBox
+          onInput="{onSearchChange}"
+          onSearch="{onSearch}"
+          onClear="{onClear}"
+          onFocus="{onFocus}"
+          onBlur="{onBlur}"
+        ></SearchBox>
       </div>
-      <div class="buttons {searchFocused ? "hide-small" : ""}">
+      <div class="buttons {searchFocused ? 'hide-small' : ''}">
         <SortMenu sortableProps="{sortableProps}"></SortMenu>
-        <div class="view-options"><ViewMenu></ViewMenu></div>
+        <div class="view-options"><ViewMenu withHeader="{title !== ''}"></ViewMenu></div>
       </div>
-      
+    </div>
+  </div>
+  <div
+    class="toolbar-handle"
+    class:hide="{showToolbar}"
+    on:click="{onHandle}"
+    on:keyup="{onHandle}"
+    role="button"
+    tabindex="-1"
+  >
+    <div class="handle-icon">
+      <Icon icon="material-symbols-light:drag-handle" />
     </div>
   </div>
   <slot />

@@ -1,5 +1,4 @@
 <style>
-  @import '../media-queries.css';
   main {
     width: 100vw;
     height: calc(100vh);

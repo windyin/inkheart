@@ -1,5 +1,4 @@
 <style>
-  @import '../../../media-queries.css';
   .container {
     width: 15rem;
     height: 12rem;
@@ -53,14 +52,14 @@
     }
 
     .container.small {
-    width: 7rem;
-    height: 5rem;
-  }
+      width: 7rem;
+      height: 5rem;
+    }
 
-  .details.small {
-    width: calc(7rem - 1rem);
-    font-size: 0.6rem;
-  }
+    .details.small {
+      width: calc(7rem - 1rem);
+      font-size: 0.6rem;
+    }
   }
 </style>
 

@@ -1,5 +1,4 @@
 <style>
-  @import '../../../../../media-queries.css';
   .wrapper {
     width: 100%;
   }
@@ -24,8 +23,8 @@
     }
 
     .with-content {
-    padding: 2rem 1rem;
-  }
+      padding: 2rem 1rem;
+    }
   }
 </style>
 
@@ -37,7 +36,7 @@
 </script>
 
 <div class="wrapper">
-  <div class="inner-wrapper {results.length > 0 ? "with-content" : ""}">
+  <div class="inner-wrapper {results.length > 0 ? 'with-content' : ''}">
     {#each results as item}
       <Item item="{item}" small="{true}"></Item>
     {/each}

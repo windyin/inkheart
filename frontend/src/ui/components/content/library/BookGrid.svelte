@@ -1,5 +1,4 @@
 <style>
-  @import '../../../../media-queries.css';
   .grid {
     padding: 2rem;
     /* Grid Fallback */
@@ -9,8 +8,8 @@
     /* Supports Grid */
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    grid-auto-rows: minmax(20rem, auto);
-    grid-gap: 0em 2rem;
+    grid-auto-rows: minmax(auto, auto);
+    grid-gap: 2rem 2rem;
   }
 
   @supports (display: grid) {
@@ -21,10 +20,10 @@
 
   @media (--small-viewport) {
     .grid {
-      padding: 1rem 0.5rem 5rem 0.5rem;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%/2, max(64px, 100%/2)), 1fr));
-      grid-auto-rows: minmax(12rem, auto);
-      grid-gap: 0em 0rem;
+      padding: 1rem 0.5rem 2rem 0.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%/2, max(4rem, 100%/2)), 1fr));
+      grid-auto-rows: minmax(auto, auto);
+      grid-gap: 2rem 0rem;
     }
   }
 </style>
@@ -34,8 +33,6 @@
   import Item from './Item.svelte'
 
   export let items: LibraryItem[] = []
-
-  
 </script>
 
 <div class="grid">

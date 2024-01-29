@@ -1,7 +1,7 @@
 <style>
-  @import '../media-queries.css';
   main {
-    max-width: calc(100vw - 5rem);
+    height: 100%;
+    //max-width: calc(100vw - 5rem);
   }
 
   @media (--small-viewport) {

@@ -25,6 +25,10 @@
     color: var(--text-color-light);
     font-size: 1.3rem;
   }
+
+  a:hover {
+    color: var(--text-color-default);
+  }
 </style>
 
 <script lang="ts">

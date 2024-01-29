@@ -1,5 +1,4 @@
 <style>
-  @import '../../../media-queries.css';
   .container {
     height: 100%;
     width: 100%;

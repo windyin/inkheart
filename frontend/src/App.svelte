@@ -1,23 +1,85 @@
 <style>
   .container {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: 'sidebar main';
+
+    height: 100%;
   }
 
   .sidebar {
+    grid-area: sidebar;
     height: 100%;
   }
 
   .content {
-    flex: 1;
+    grid-area: main;
   }
 
   .loader-container {
     display: flex;
     width: 100%;
-    height: 100vh;
+    height: 100%;
     justify-content: center;
     align-items: center;
+  }
+
+  .hamburger {
+    grid-area: header;
+    z-index: 50;
+
+    display: none;
+    justify-content: space-between;
+    width: 100%;
+    height: 3.5rem;
+
+    padding-left: 0.5rem;
+
+    background: var(--foreground);
+    box-shadow: var(--elevation-2);
+  }
+
+  h2 {
+    display: block;
+    margin-right: 2em;
+    font-size: 1.3rem;
+    line-height: 1.15rem;
+  }
+
+  .overlay {
+    display: none;
+  }
+
+  .overlay.show {
+    grid-area: main;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100%;
+
+    background: black;
+    opacity: 0.5;
+
+    z-index: 50;
+
+    display: none;
+  }
+
+  @media (--small-viewport) {
+    .container {
+      grid-template-columns: auto 1fr;
+      grid-template-rows: auto 1fr;
+      grid-template-areas: 'header header' 'sidebar main';
+    }
+
+    .hamburger {
+      display: flex;
+    }
+
+    .overlay.show {
+      display: block;
+    }
   }
 </style>
 
@@ -38,6 +100,7 @@
   import { auth as authStore, usingAuth } from './stores/auth'
   import { setToken, setUsingAuth } from './lib/localstorage'
   import FullscreenReader from './pages/fullscreen-reader.svelte'
+  import { Hamburger } from 'svelte-hamburgers'
 
   export let useAuth = false
 
@@ -50,6 +113,8 @@
   $: show_sidebar = !(
     window.location.pathname.startsWith('/fullscreen') || window.location.pathname.startsWith('/embed')
   )
+
+  let sidebarOpen: boolean
 
   onMount(() => {
     usingAuth.set(useAuth)
@@ -84,9 +149,20 @@
 
 <div class="container">
   {#if !loading}
+    <div class="overlay" class:show="{sidebarOpen}"></div>
+    <div class="hamburger" class:open="{sidebarOpen}">
+      <Hamburger
+        bind:open="{sidebarOpen}"
+        type="spin"
+        --layer-width="2rem"
+        --layer-height="0.2rem"
+        --color="var(--text-color-light)"
+      />
+      <h2 class="test">Inkheart</h2>
+    </div>
     {#if logged_in && show_sidebar}
       <div class="sidebar">
-        <SideNav>
+        <SideNav bind:open="{sidebarOpen}">
           <NavItem path="{'/'}">Files</NavItem>
         </SideNav>
       </div>
