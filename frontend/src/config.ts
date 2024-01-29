@@ -2,7 +2,7 @@ interface AppConfig {
   api_base_url: string
 }
 
-const config = {
+const config: AppConfig = {
   api_base_url: window.location.origin,
 }
 

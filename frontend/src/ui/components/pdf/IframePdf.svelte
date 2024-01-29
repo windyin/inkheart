@@ -1,5 +1,4 @@
 <style>
-  @import '../../../media-queries.css';
   .container {
     height: 100%;
     width: 100%;
@@ -27,6 +26,8 @@
   export let file
 
   export let previewTitle = 'Inkheart'
+
+  let page_internal = page
 
   let iframe: HTMLIFrameElement
 
@@ -106,7 +107,7 @@
   <iframe
     bind:this="{iframe}"
     class="viewer"
-    src="/static/pdfjs/web/viewer.html?file={file}#page={page}"
+    src="/static/pdfjs/web/viewer.html?file={file}#page={page_internal}"
     title="viewer"
   >
   </iframe>

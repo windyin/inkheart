@@ -2,6 +2,9 @@ import { defineConfig } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import postcss from './postcss.config'
 
+//@ts-ignore
+import packageJson from './package.json'
+
 // https://vitejs.dev/config/
 export default defineConfig({
   css: {
@@ -9,6 +12,7 @@ export default defineConfig({
   },
   plugins: [svelte()],
   publicDir: 'public',
+  optimizeDeps: { exclude: ['svelte-navigator'] },
   build: {
     rollupOptions: {
       output: {
@@ -23,5 +27,13 @@ export default defineConfig({
         entryFileNames: 'static/assets/js/[name]-[hash].js',
       },
     },
+  },
+  server: {
+    host: true,
+    port: 5173,
+  },
+  define: {
+    __APP_VERSION__: JSON.stringify(packageJson.version),
+    __APP_META__: JSON.stringify(packageJson.inkheart),
   },
 })

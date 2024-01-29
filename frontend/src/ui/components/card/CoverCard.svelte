@@ -1,5 +1,4 @@
 <style>
-  @import '../../../media-queries.css';
   .container {
     width: 15rem;
     height: 20rem;
@@ -11,6 +10,16 @@
     height: 100%;
     object-position: 50% 0;
     object-fit: cover;
+  }
+
+  .container.small {
+    width: 10rem;
+    height: 12rem;
+  }
+
+  .details.small {
+    width: calc(10rem - 1rem);
+    font-size: 0.8rem;
   }
 
   .details {
@@ -38,6 +47,22 @@
   @media (--small-viewport) {
     .container {
       max-width: 80vw;
+      width: 9rem;
+      height: 11rem;
+    }
+
+    .details {
+      width: calc(9rem - 1rem);
+    }
+
+    .container.small {
+      width: 7rem;
+      height: 9rem;
+    }
+
+    .details.small {
+      width: calc(7rem - 1rem);
+      font-size: 0.6rem;
     }
   }
 </style>
@@ -47,13 +72,15 @@
 
   export let src = ''
   export let title = ''
+
+  export let small = false
 </script>
 
 <Card padding="{false}">
-  <div class="container">
+  <div class="container {small ? 'small' : ''}">
     <img src="{src}" alt="{title}" />
   </div>
   {#if title}
-    <div class="details"><span class="title">{title}</span></div>
+    <div class="details {small ? 'small' : ''}"><span title="{title}" class="title">{title}</span></div>
   {/if}
 </Card>

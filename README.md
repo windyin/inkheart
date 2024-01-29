@@ -13,6 +13,7 @@ A self-hosted PDF library indexer and reader, written in Rust for the backend an
 
 - Does not store metadata
 - Index is stored in-memory and may scale poorly for large libraries
+- Search pulls the entire index and filters on the client, scales poorly for large libraries.
 
 ## Why does this exist?
 
@@ -42,6 +43,7 @@ services:
       - MEDIA_DIR=/media
       - IMAGE_DIR=/covers
       - THUMBNAIL_DIR=/thumbnails
+      - CONFIG_PATH=/config/inkheart.toml # path to a config file
       - BIND_ADDR=0.0.0.0
       - BIND_PORT=8080
       - SCAN_INTERVAL=600 # Scan interval in seconds
@@ -50,7 +52,67 @@ services:
     restart: always
 ```
 
-### Indexing
+## Config
+
+The configuration is cumulative, meaning that values from different configuration sources are merged. Higher-priority sources take precedence over values from previous sources. The supported configuration sources are:
+
+1. **Environment Variables**
+
+   - Hardcoded defaults are applied for variables not defined in the environment.
+
+2. **Config File**
+   - Overrides environment config
+   - TOML format
+
+> **_NOTE:_** The variable `CONFIG_PATH` is only read from the environment and can be used to set the location of your config file.
+
+### Variables
+
+- **CONFIG_PATH (ENV only):**
+
+  - Path to configuration file. _(Only loaded from environment, ignored when read from config file.)_
+  - _default:_ `"./inkheart.toml"`
+
+- **MEDIA_DIR:**
+
+  - Directory for media files.
+  - _default:_ `"/media"`
+
+- **IMAGE_DIR:**
+
+  - Directory for cover images.
+  - _default:_ `"/covers"`
+
+- **THUMBNAIL_DIR:**
+
+  - Directory for thumbnails.
+  - _default:_ `"/thumbnails"`
+
+- **BIND_ADDR:**
+
+  - Address to bind the server to.
+  - _default:_ `"0.0.0.0"`
+
+- **BIND_PORT:**
+
+  - Port to bind the server to.
+  - _default:_ `"8080"`
+
+- **SCAN_INTERVAL:**
+
+  - Scan interval for re-indexing (in seconds).
+  - _default:_ `"600"`
+
+- **FIREBASE_PROJECT_ID:**
+
+  - Firebase project ID for authentication.
+  - _default:_ none (optional)
+
+- **USER_WHITELIST:**
+  - File path for the whitelist of account IDs from Firebase.
+  - _default:_ none (optional)
+
+## Indexing
 
 The application scans the given media directory immediately on startup and then schedules re-indexing with the interval specified. The application will display files in the same directory structure as in the media directory.
 
@@ -58,20 +120,22 @@ The application scans the given media directory immediately on startup and then 
 
 The application extracts the first page of each file found in the media directory to use as a high-res cover thumbnail. This extraction is done when a file is first indexed. As for thumbnails, these are extracted on demand as a link specifying a page number is either visited or linked to from a site that supports OpenGraph image previews. Thumbnails are extracted at a lower resolution.
 
-_(note: files are indexed based on their path. If a file is moved to a different folder, the indexing hash will not match and the cover will be extracted again.)_
+> **_NOTE:_** Files are indexed based on their path. If a file is moved to a different folder, or renamed, the indexing hash will not match and the cover will be extracted again.
+
+## Authentication
 
 ### Firebase Authentication
 
-Create a Firebase project and enable the Authentication provider(s) of your choice (Sign-in with google, email, etc). Specify project id in the `FIREBASE_PROJECT_ID` environment variable. The application should now require sign-in.
+Create a Firebase project and enable the Authentication provider(s) of your choice (Sign-in with google, email, etc). Specify project id in the `FIREBASE_PROJECT_ID` config variable. The application should now require sign-in.
 
 ### Whitelist
 
-After signing in once you can open the Firebase Console and find the ID of the user(s) you'd like to whitelist rather than allow anyone with a Google account for example. The whitelist file should have one id per line, and the path to the whitelist is specified in the `USER_WHITELIST` environment variable. After a restart only whitelisted users should be able to sign in.
+After signing in once you can open the Firebase Console and find the ID of the user(s) you'd like to whitelist rather than allow anyone with a Google account for example. The whitelist file should have one id per line, and the path to the whitelist is specified in the `USER_WHITELIST` config variable. After a restart only whitelisted users should be able to sign in.
 
 ## Future plans (if I feel like it)
 
 - set up build procedure for running without Docker
-- add search
+- ~~add search~~ Done!
 - ~~dynamic OpenGraph image preview, using the actual page linked instead of cover~~ Done!
 - add support for custom collections or favourites
 

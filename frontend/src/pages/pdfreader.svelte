@@ -1,5 +1,4 @@
 <style>
-  @import '../media-queries.css';
   main {
     max-width: calc(100vw - 5rem);
     height: 100%;
@@ -46,25 +45,23 @@
 </style>
 
 <script lang="ts">
-  import { router } from 'tinro'
-
-  import { toast } from '@zerodevx/svelte-toast'
-
   import IframePdf from '../ui/components/pdf/IframePdf.svelte'
-  import { copyTextToClipboard } from '../lib/copy-to-clipboard'
-  import Modal from '../ui/components/modal/Modal.svelte'
   import EmbedModal from '../ui/components/modal/EmbedModal.svelte'
+  import { link, useLocation } from 'svelte-navigator'
+  import queryString from 'query-string'
 
   export let file = ''
 
   let modalOpen = false
 
+  let location = useLocation()
+
   const getHashValue = (key: string) => {
-    var matches = router.location.hash.get().match(new RegExp(key + '=([^&]*)'))
+    var matches = $location.hash.match(new RegExp(key + '=([^&]*)'))
     return matches ? matches[1] : null
   }
 
-  let page: string = (router.location.query.get('page') as string) || getHashValue('page') || ''
+  let page: string = (queryString.parse($location.search)['page'] as string) || getHashValue('page') || ''
 
   let currentPage = parseInt(page) || 1
   let previewTitle
@@ -79,7 +76,7 @@
 <main>
   <IframePdf file="{`/file/${file}`}" bind:page="{currentPage}" bind:previewTitle="{previewTitle}" />
   <div class="toolbar">
-    <a href="/fullscreen/{file}?page={currentPage}" data-tinro-ignore target="_blank"
+    <a use:link href="/fullscreen/{file}?page={currentPage}" target="_blank"
       ><div class="openMozviewer">Fullscreen</div></a
     >
 
