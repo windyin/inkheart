@@ -1,7 +1,5 @@
 #!/bin/sh
 
-# CI CD script
-
 DOCKER_BUILDKIT=1
 
 FILE="./lib/libpdfium.a"
