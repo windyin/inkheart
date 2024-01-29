@@ -14,7 +14,7 @@
     border: 2px solid var(--foreground);
     border-radius: 0.5rem;
 
-    //box-shadow: var(--elevation-1);
+    /*box-shadow: var(--elevation-1);*/
 
     background: var(--card-subtle);
     color: var(--foreground);
@@ -66,9 +66,9 @@
 
     white-space: nowrap;
 
-    //width: 10.6rem;
+    /*width: 10.6rem;*/
 
-    //padding: 0.6rem;
+    /*padding: 0.6rem;*/
 
     max-height: 0;
 

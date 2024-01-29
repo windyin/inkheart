@@ -81,7 +81,9 @@
     >
 
     <!-- svelte-ignore a11y-missing-attribute -->
-    <a on:click="{handleEmbedClick}" on:keydown="{handleEmbedClick}"><div class="copyEmbedLink">Embed</div></a>
+    <a on:click="{handleEmbedClick}" on:keyup="{handleEmbedClick}" role="button" tabindex="-1"
+      ><div class="copyEmbedLink">Embed</div></a
+    >
   </div>
   <EmbedModal
     bind:open="{modalOpen}"

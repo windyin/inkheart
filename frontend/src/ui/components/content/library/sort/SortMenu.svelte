@@ -8,14 +8,14 @@
 
   .button {
     position: absolute;
-    right:0;
+    right: 0;
 
     padding: 0.2rem 0.3rem;
 
     border: 2px solid var(--foreground);
     border-radius: 0.5rem;
 
-    //box-shadow: var(--elevation-1);
+    /*box-shadow: var(--elevation-1);*/
 
     background: var(--card-subtle);
     color: var(--foreground);

@@ -1,6 +1,6 @@
 <style>
   .wrapper {
-    positon: relative;
+    position: relative;
   }
 
   .menu {
