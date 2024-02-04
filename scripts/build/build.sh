@@ -1,15 +1,25 @@
-#!/bin/bash
+#!/usr/export/env sh
 
-DOCKER_BUILDKIT=1
+buildType=$1
 
-FILE="./lib/libpdfium.a"
-
-
-if [ ! -f $FILE ]
-then
-    docker build $PWD -f docker/dockerfile.pdfium-static -o lib -m 2g
+# Check if a valid argument has been provided
+if [ "$buildType" != "docker" ] && [ "$buildType" != "export" ] && [ "$buildType" != "test" ]; then
+    echo "Invalid argument. Please provide 'docker', 'export', or 'test'."
+    exit 1
 fi
 
-PACKAGE_VERSION=$(grep ^version= VERSION | cut -d'=' -f2 | tr -d '[:space:]')
+export DOCKER_BUILDKIT=1
 
-docker build $PWD -f docker/dockerfile.precompiled-lib -t "inkheart:${PACKAGE_VERSION}" -m 2g
+version=$(grep ^version= VERSION | cut -d'=' -f2 | tr -d '[:space:]')
+
+if [ "$buildType" = "docker" ]; then
+    docker build . -f docker/dockerfile -t "inkheart:${version}" -m 2g
+elif [ "$buildType" = "export" ]; then
+    if [ ! -d "./build" ]; then
+        mkdir "./build"
+    fi
+    docker build . -f docker/dockerfile --target export -o build -m 2g
+elif [ "$buildType" = "test" ]; then
+    docker build . -f docker/dockerfile -t inkheart-test --target test -m 2g
+    docker run inkheart-test
+fi

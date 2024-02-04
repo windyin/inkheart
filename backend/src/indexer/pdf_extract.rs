@@ -1,15 +1,21 @@
-use std::path::{Path, PathBuf};
+use std::{
+    path::{Path, PathBuf},
+    sync::Arc,
+};
 
 use pdfium_render::prelude::*;
+
+use crate::pdfium::bindings::BindingsWrapper;
 
 pub fn extract_pdf_cover(
     cover_path: &String,
     cover_name: &String,
     file_path: &String,
+    pdfium: Arc<BindingsWrapper>,
 ) -> Result<(), String> {
     let cover_file = std::path::Path::new(cover_path).join(cover_name);
 
-    extract_pdf_page(file_path, &cover_file, 0, 900, 2000)?;
+    extract_pdf_page(file_path, &cover_file, 0, 900, 2000, pdfium)?;
 
     Ok(())
 }
@@ -19,13 +25,14 @@ pub async fn extract_pdf_thumbnail(
     id: &String,
     page_index: u16,
     file_path: &String,
+    pdfium: Arc<BindingsWrapper>,
 ) -> Result<String, String> {
     // Check if the thumbnail image already exists in the root dir for covers
     let filename = format!("{id}-{page_index}.jpg");
     let cover_file = std::path::Path::new(thumbnail_path).join(&filename);
     println!("Extracting thumbnail");
 
-    extract_pdf_page(file_path, &cover_file, page_index, 300, 600)?;
+    extract_pdf_page(file_path, &cover_file, page_index, 300, 600, pdfium)?;
 
     Ok(filename)
 }
@@ -36,6 +43,7 @@ fn extract_pdf_page(
     page_index: u16,
     width: i32,
     height: i32,
+    pdfium: Arc<BindingsWrapper>,
 ) -> Result<(), String> {
     // Check if the cover image already exists in the root dir for covers
     if output.exists() {
@@ -44,10 +52,8 @@ fn extract_pdf_page(
 
     println!("Extracting page from {}", file_path);
 
-    let pdfium =
-        Pdfium::new(Pdfium::bind_to_statically_linked_library().map_err(|e| e.to_string())?);
-
     let document = pdfium
+        .0
         .load_pdf_from_file(Path::new(file_path), None)
         .map_err(|e| e.to_string())?;
 
@@ -73,4 +79,26 @@ fn extract_pdf_page(
         .map_err(|e| e.to_string())?;
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use crate::pdfium::bindings::init_pdfium;
+
+    use super::*;
+
+    #[test]
+    fn pdfium_extract() {
+        let pdfium = init_pdfium();
+        let result = extract_pdf_cover(
+            &"./test".to_string(),
+            &"sample.jpg".to_string(),
+            &"./test/sample.pdf".to_string(),
+            pdfium,
+        );
+        assert!(result.is_ok(), "Failed to extract pdf cover! {:?}", result);
+        fs::remove_file(Path::new("./test/sample.jpg")).ok();
+    }
 }
