@@ -91,13 +91,13 @@ mod tests {
 
     #[test]
     fn pdfium_extract() {
-        let _pdfium = init_pdfium();
-        let result: Result<(), &str> = Err("test"); /*extract_pdf_cover(
-                                                        &"./test".to_string(),
-                                                        &"sample.jpg".to_string(),
-                                                        &"./test/sample.pdf".to_string(),
-                                                        pdfium,
-                                                    );*/
+        let pdfium = init_pdfium();
+        let result = extract_pdf_cover(
+            &"./test".to_string(),
+            &"sample.jpg".to_string(),
+            &"./test/sample.pdf".to_string(),
+            pdfium,
+        );
         assert!(result.is_ok(), "Failed to extract pdf cover! {:?}", result);
         fs::remove_file(Path::new("./test/sample.jpg")).ok();
     }
