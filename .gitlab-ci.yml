@@ -18,8 +18,7 @@ stages:
 tests:
   stage: test
   script:
-    - docker pull $CI_REGISTRY_IMAGE/cargo:latest || true
-    - docker build $PWD -f docker/dockerfile --target test --cache-from $CI_REGISTRY_IMAGE/cargo:latest -t inkheart-test --build-arg BUILDKIT_INLINE_CACHE=1
+    - docker build $PWD -f docker/dockerfile --target test -t inkheart-test
     - docker run inkheart-test
   rules:
     - if: $CI_PIPELINE_SOURCE == "push"
