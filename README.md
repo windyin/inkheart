@@ -21,7 +21,8 @@ Considering the amount of other self-hosted PDF/E-book applications with more fe
 
 ## Setup with Docker Compose
 
-You can pull the latest image from docker hub: [https://hub.docker.com/r/nobbe/inkheart](https://hub.docker.com/r/nobbe/inkheart)
+You can pull the latest image from docker hub: [https://hub.docker.com/r/nobbe/inkheart](https://hub.docker.com/r/nobbe/inkheart).
+Ensure that volume mounts already exist: e.g. `mkdir /path/to/config /path/to/covers /path/to/thumbnails /path/to/media` before running container to prevent permission issues.
 
 example docker-compose.yml:
 
