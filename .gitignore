@@ -4,3 +4,5 @@
 /dev/.env
 /dev/.env.firebase
 /dev/nginx/.htpasswd
+
+/build

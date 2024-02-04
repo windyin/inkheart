@@ -11,14 +11,36 @@ variables:
 before_script:
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
-stages: # List of stages for jobs, and their order of execution
+stages:
+  - test
   - build
-  - push
 
-build-job: # Build docker image and push to gitlab registry
+tests:
+  stage: test
+  script:
+    - docker pull $CI_REGISTRY_IMAGE/cargo:latest || true
+    - docker build $PWD -f docker/dockerfile --target test --cache-from $CI_REGISTRY_IMAGE/cargo:latest -t inkheart-test --build-arg BUILDKIT_INLINE_CACHE=1
+    - docker run inkheart-test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+      when: never
+    - when: always
+
+build: # Build docker image and push to gitlab registry
   stage: build
   script:
-    #- docker pull $CI_REGISTRY_IMAGE/pdfium:latest || true
     - ./scripts/build/build.cicd.sh
-  only:
-    - main
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "push"
+      when: never
+    - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
+      when: never
+    - changes:
+        - VERSION
+  artifacts:
+    name: 'pdfium binary'
+    paths:
+      - build/libpdfium.so
+      - build/VERSION
+    expire_in: 6 months
+    when: on_success

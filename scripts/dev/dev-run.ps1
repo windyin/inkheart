@@ -4,13 +4,6 @@ param(
     [string]$credentials = "user:password"
 )
 
-$file = "./lib/libpdfium.a"
-
-if (-not (Test-Path $file -PathType leaf)) {
-    Write-Host "Missing $file, aborting..."
-    exit
-}
-
 # Validate exclusive switches
 if ($basicauth -and $firebase) {
     Write-Host "-basicauth and -firebase are exclusive switches. Please provide only one of them."

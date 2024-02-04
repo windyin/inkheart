@@ -11,7 +11,7 @@ use serde::Deserialize;
 
 use crate::{
     indexer::{extract_pdf_thumbnail, LookupMap},
-    server::state::{get_config, AppData},
+    server::state::{get_config, get_pdfium, AppData},
 };
 
 #[derive(Deserialize)]
@@ -39,6 +39,7 @@ pub async fn multihandler(
     //let data = data.clone();
 
     let config = get_config(&data)?;
+    let pdfium = get_pdfium(&data)?;
 
     let mut lookup = None;
     if let Ok(data) = data.lock() {
@@ -59,10 +60,15 @@ pub async fn multihandler(
 
         let page = info.page.map(|n| cmp::max(n - 1, 0)).unwrap_or(0);
 
-        let filename =
-            extract_pdf_thumbnail(&config.thumbnail_root.clone(), &id, page, &record.file_path)
-                .await
-                .ok();
+        let filename = extract_pdf_thumbnail(
+            &config.thumbnail_root.clone(),
+            &id,
+            page,
+            &record.file_path,
+            pdfium,
+        )
+        .await
+        .ok();
 
         img = match filename {
             Some(f) => {
