@@ -4,10 +4,29 @@ networks:
   inknet:
 
 services:
+  frontend:
+    container_name: frontend
+    working_dir: /inkheart
+    build:
+      context: ../
+      target: node_builder
+      dockerfile: ./docker/dockerfile
+      args:
+        VITE_ENV: dev
+        FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID}
+    develop:
+      watch:
+        - action: sync
+          path: ../frontend
+          target: /inkheart
+    command: npm run dev
+    networks:
+      - inknet
+
   inkheart:
     build:
       context: ../
-      dockerfile: ./dev/dockerfile.backend
+      dockerfile: ./docker/dockerfile
     develop:
       watch:
         - action: rebuild
@@ -23,25 +42,6 @@ services:
     env_file:
       - .env
     restart: always
-
-  frontend:
-    container_name: frontend
-    working_dir: /app
-    build:
-      context: ../
-      dockerfile: ./dev/dockerfile.frontend
-      args:
-        FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID}
-    develop:
-      watch:
-        - action: sync
-          path: ../frontend
-          target: /app
-    command: npm run dev
-    networks:
-      - inknet
-    depends_on:
-      - inkheart
 
   nginx-container:
     image: nginx

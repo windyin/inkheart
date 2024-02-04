@@ -2,15 +2,18 @@
 name = "inkheart"
 version = "0.0.0-placeholder"
 edition = "2021"
-build = "build.rs"
 
 [metadata]
 codename = "#codename#"
 
-[build]
-target = "x86_64-unknown-linux-musl"
-
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[build-dependencies]
+reqwest = { version = "0.11", features = ["blocking"]}
+tar = "0.4"
+flate2 = "1.0"
+tempfile = "3.9.0"
+pdfium-render = { version = "0.8.17" }
 
 [dependencies]
 actix-files = "0.6.2"
@@ -21,8 +24,8 @@ firebase-admin-auth-rs = "0.1.0"
 futures-util = "0.3.30"
 image = "0.24.8"
 md5 = "0.7.0"
-pdfium-render = { version = "0.8.17", features = ["static"] }
+pdfium-render = { version = "0.8.17" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0.111"
 static-toml = "1.2.0"
-#openssl = { version = "0.10", features = ["vendored"] }
+openssl = { version = "0.10", features = ["vendored"] }

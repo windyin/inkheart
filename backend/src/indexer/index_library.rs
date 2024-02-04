@@ -11,6 +11,7 @@ use crate::{
 pub fn scan_library(state: Arc<Mutex<AppData>>) -> Result<(), String> {
     let mut lookup = None;
     let mut cover_root = String::new();
+    let mut pdfium = None;
     println!("Running indexer...");
     match state.lock() {
         Ok(mut data) => {
@@ -21,6 +22,8 @@ pub fn scan_library(state: Arc<Mutex<AppData>>) -> Result<(), String> {
 
             data.lookup_table = lookup_table;
 
+            pdfium = Some(data.pdfium.clone());
+
             drop(data);
             println!("Lookup table updated...");
         }
@@ -29,8 +32,13 @@ pub fn scan_library(state: Arc<Mutex<AppData>>) -> Result<(), String> {
 
     if let Some(mut lookup) = lookup {
         for (_, item) in lookup.get_map() {
-            if !item.is_dir {
-                extract_pdf_cover(&cover_root, &item.cover_name, &item.file_path)?;
+            if !item.is_dir && pdfium.is_some() {
+                extract_pdf_cover(
+                    &cover_root,
+                    &item.cover_name,
+                    &item.file_path,
+                    pdfium.clone().unwrap(),
+                )?;
             }
         }
     }
