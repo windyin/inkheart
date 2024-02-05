@@ -34,9 +34,9 @@ build: # Build docker image and push to gitlab registry
   rules:
     - if: $MANUAL == "true"
       when: always
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "push" # Run build on merge request and after merge
-    - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH # only on main
-      when: never
+    - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "push") && $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH # Run build on merge request and after merge. and only on main
+      when: always
+    - when: never
 
   artifacts:
     name: 'pdfium binary'
@@ -55,9 +55,9 @@ integration-tests:
     - sed -i "s@nobbe/inkheart:latest@$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA@" docker-compose.yml
     - echo "do integration test"
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "push" # Run build on merge request and after merge
-    - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH # only on main
-      when: never
+    - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "push") && $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH # Run build on merge request and after merge. and only on main
+      when: always
+    - when: never
 
 push-to-registry:
   stage: push
