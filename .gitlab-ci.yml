@@ -53,7 +53,13 @@ integration-tests:
   script:
     - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
     - sed -i "s@nobbe/inkheart:latest@$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA@" docker-compose.yml
-    - echo "do integration test"
+    - mkdir -pv /path/to/{media,covers,config,thumbnails}
+    - apk update && apk add curl grep
+    - docker compose up -d
+    - sleep 10
+    - HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://docker:8080) && [[ $HTTP_CODE -eq 200 ]] || exit 1
+    - curl -sS http://docker:8080 | grep --silent '<title>Inkheart</title>' || exit 1
+
   rules:
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "push") && $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH # Run build on merge request and after merge. and only on main
       when: always
