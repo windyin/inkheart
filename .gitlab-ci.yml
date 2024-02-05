@@ -14,6 +14,8 @@ before_script:
 stages:
   - test
   - build
+  - integration
+  - push
 
 tests:
   stage: test
@@ -21,23 +23,21 @@ tests:
     - docker build $PWD -f docker/dockerfile --target test -t inkheart-test
     - docker run inkheart-test
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push"
-      when: never
     - when: always
 
 build: # Build docker image and push to gitlab registry
   stage: build
+  needs: []
   script:
     - ./scripts/build/build.cicd.sh
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
   rules:
     - if: $MANUAL == "true"
       when: always
-    - if: $CI_PIPELINE_SOURCE != "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "push" # Run build on merge request and after merge
+    - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH # only on main
       when: never
-    - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
-      when: never
-    - changes:
-        - VERSION
+
   artifacts:
     name: 'pdfium binary'
     paths:
@@ -45,3 +45,43 @@ build: # Build docker image and push to gitlab registry
       - build/VERSION
     expire_in: 6 months
     when: on_success
+
+integration-tests:
+  stage: integration
+  needs:
+    - build
+  script:
+    - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+    - sed -i "s@nobbe/inkheart:latest@$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA@" docker-compose.yml
+    - echo "do integration test"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "push" # Run build on merge request and after merge
+    - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH # only on main
+      when: never
+
+push-to-registry:
+  stage: push
+  needs:
+    - build
+    - integration-tests
+  script:
+    - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+    - PACKAGE_VERSION=$(grep ^version= VERSION | cut -d'=' -f2 | tr -d '[:space:]')
+    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+      --tag "$DOCKERHUB_USER/inkheart:${PACKAGE_VERSION}"
+      --tag "$DOCKERHUB_USER/inkheart:latest"
+      --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+      --tag $CI_REGISTRY_IMAGE:${PACKAGE_VERSION}
+      --tag $CI_REGISTRY_IMAGE:latest
+    - docker push $CI_REGISTRY_IMAGE:${PACKAGE_VERSION}
+    - docker push $CI_REGISTRY_IMAGE:latest
+    - docker login -u $DOCKERHUB_USER -p $DOCKERHUB_PASSWORD $DOCKERHUB_REGISTRY
+    - docker push $DOCKERHUB_USER/inkheart:${PACKAGE_VERSION}
+    - docker push $DOCKERHUB_USER/inkheart:latest
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "push" # only after a merge
+      when: never
+    - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH # only on main
+      when: never
+    - changes:
+        - VERSION # only if version has changed
