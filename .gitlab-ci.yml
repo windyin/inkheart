@@ -93,12 +93,10 @@ build: # Build docker image and push to gitlab registry
     - mkdir image
     - docker save $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA > image/inkheart.tar
   rules:
-    - if: $MANUAL == "true"
-      when: always
-    - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "push") && $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH # Run build on merge request and after merge. and only on main
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_REF_NAME == "dummy-main" #$CI_DEFAULT_BRANCH # Run build after merge. and only on main
-      when: always
-    - when: never
+    - if: $CI_PIPELINE_SOURCE != "push" # only after a merge
+      when: never
+    - if: $CI_COMMIT_REF_NAME != "dummy-main" #$CI_DEFAULT_BRANCH # only on main
+      when: never
   artifacts:
     paths:
       - image
@@ -114,9 +112,10 @@ integration-tests:
     - docker load -i image/inkheart.tar
     - ./ci-cd/integration-tests.cicd.sh
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_REF_NAME == "dummy-main" #$CI_DEFAULT_BRANCH # Run integration tests after merge. and only on main
-      when: always
-    - when: never
+    - if: $CI_PIPELINE_SOURCE != "push" # only after a merge
+      when: never
+    - if: $CI_COMMIT_REF_NAME != "dummy-main" #$CI_DEFAULT_BRANCH # only on main
+      when: never
 
 push-to-registry:
   stage: push
@@ -138,8 +137,10 @@ push-to-registry:
     #- docker push $DOCKERHUB_USER/inkheart:${PACKAGE_VERSION}
     #- docker push $DOCKERHUB_USER/inkheart:latest
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_REF_NAME == "dummy-main" #$CI_DEFAULT_BRANCH # Run integration tests after merge. and only on main
-      when: always
+    - if: $CI_PIPELINE_SOURCE != "push" # only after a merge
+      when: never
+    - if: $CI_COMMIT_REF_NAME != "dummy-main" #$CI_DEFAULT_BRANCH # only on main
+      when: never
     - changes:
         - VERSION # only if version has changed
     - when: never
