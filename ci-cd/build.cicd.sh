@@ -1,5 +1,11 @@
 #!/bin/sh
 
+# Check if required environment variables are set
+if [ -z "$CI_REGISTRY_IMAGE" ] || [ -z "$CI_COMMIT_SHA" ]; then
+    echo "Required environment variables CI_REGISTRY_IMAGE and CI_COMMIT_SHA are not set. This script should not be run outside of a gitlab pipeline. Exiting..."
+    exit 1
+fi
+
 DOCKER_BUILDKIT=1
 
 docker pull $CI_REGISTRY_IMAGE/npm:latest || true

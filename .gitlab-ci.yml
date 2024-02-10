@@ -10,6 +10,10 @@ variables:
 
 before_script:
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  - apk update
+  - apk add git
+  - git config --global user.email "gitlab-runner@example.com"
+  - git config --global user.name "GitLab Runner"
 
 stages:
   - test
@@ -17,7 +21,63 @@ stages:
   - integration
   - push
 
-tests:
+# This set of jobs bypasses the limitations in gitlab's free tier.
+# merges incomming commit with the target branch
+# then runs unit-tests, build, and integration tests
+# to verify that a merge does not break the project
+preemptive-merge-unit-tests:
+  stage: test
+  needs: []
+  variables:
+    # Do not checkout the branch to merge, because we will merge it to the
+    # target branch in the script below before running the tests
+    GIT_CHECKOUT: 'false'
+    # Use clone strategy to always ensure clean state (solves issue with
+    # remains after merge conflict)
+    GIT_STRATEGY: 'clone'
+  only:
+    - merge_requests
+  script:
+    - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git merge $CI_COMMIT_SHA
+    - docker build $PWD -f docker/dockerfile --target test -t inkheart-test
+    - docker run inkheart-test
+
+preemptive-merge-build:
+  stage: build
+  needs: []
+  variables:
+    # Do not checkout the branch to merge, because we will merge it to the
+    # target branch in the script below before running the tests
+    GIT_CHECKOUT: 'false'
+    # Use clone strategy to always ensure clean state (solves issue with
+    # remains after merge conflict)
+    GIT_STRATEGY: 'clone'
+  only:
+    - merge_requests
+  script:
+    - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git merge $CI_COMMIT_SHA
+    - ./ci-cd/build.cicd.sh
+    - mkdir image
+    - docker save $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA > image/inkheart.tar
+
+preemptive-merge-integration-tests:
+  stage: integration
+  needs:
+    - preemptive-merge-build
+  variables:
+    GIT_CHECKOUT: 'false'
+    GIT_STRATEGY: 'none'
+  only:
+    - merge_requests
+  script:
+    - docker load -i image/inkheart.tar
+    - ./ci-cd/integration-tests.cicd.sh
+
+unit-tests:
   stage: test
   script:
     - docker build $PWD -f docker/dockerfile --target test -t inkheart-test
@@ -29,21 +89,21 @@ build: # Build docker image and push to gitlab registry
   stage: build
   needs: []
   script:
-    - ./scripts/build/build.cicd.sh
-    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+    - ./ci-cd/build.cicd.sh
+    - mkdir image
+    - docker save $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA > image/inkheart.tar
   rules:
     - if: $MANUAL == "true"
       when: always
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "push") && $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH # Run build on merge request and after merge. and only on main
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_REF_NAME == "dummy-main" #$CI_DEFAULT_BRANCH # Run build after merge. and only on main
       when: always
     - when: never
-
   artifacts:
-    name: 'pdfium binary'
     paths:
-      - build/libpdfium.so
-      - build/VERSION
-    expire_in: 6 months
+      - image
+      - build
+    expire_in: 1 day
     when: on_success
 
 integration-tests:
@@ -51,17 +111,10 @@ integration-tests:
   needs:
     - build
   script:
-    - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-    - sed -i "s@nobbe/inkheart:latest@$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA@" docker-compose.yml
-    - mkdir -pv /path/to/{media,covers,config,thumbnails}
-    - apk update && apk add curl grep
-    - docker compose up -d
-    - sleep 10
-    - HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://docker:8080) && [[ $HTTP_CODE -eq 200 ]] || exit 1
-    - curl -sS http://docker:8080 | grep --silent '<title>Inkheart</title>' || exit 1
-
+    - docker load -i image/inkheart.tar
+    - ./ci-cd/integration-tests.cicd.sh
   rules:
-    - if: ($CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "push") && $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH # Run build on merge request and after merge. and only on main
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_REF_NAME == "dummy-main" #$CI_DEFAULT_BRANCH # Run integration tests after merge. and only on main
       when: always
     - when: never
 
@@ -71,7 +124,7 @@ push-to-registry:
     - build
     - integration-tests
   script:
-    - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+    - docker load -i image/inkheart.tar
     - PACKAGE_VERSION=$(grep ^version= VERSION | cut -d'=' -f2 | tr -d '[:space:]')
     - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
       --tag "$DOCKERHUB_USER/inkheart:${PACKAGE_VERSION}"
@@ -79,15 +132,21 @@ push-to-registry:
       --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
       --tag $CI_REGISTRY_IMAGE:${PACKAGE_VERSION}
       --tag $CI_REGISTRY_IMAGE:latest
-    - docker push $CI_REGISTRY_IMAGE:${PACKAGE_VERSION}
-    - docker push $CI_REGISTRY_IMAGE:latest
-    - docker login -u $DOCKERHUB_USER -p $DOCKERHUB_PASSWORD $DOCKERHUB_REGISTRY
-    - docker push $DOCKERHUB_USER/inkheart:${PACKAGE_VERSION}
-    - docker push $DOCKERHUB_USER/inkheart:latest
+    #- docker push $CI_REGISTRY_IMAGE:${PACKAGE_VERSION}
+    #- docker push $CI_REGISTRY_IMAGE:latest
+    #- docker login -u $DOCKERHUB_USER -p $DOCKERHUB_PASSWORD $DOCKERHUB_REGISTRY
+    #- docker push $DOCKERHUB_USER/inkheart:${PACKAGE_VERSION}
+    #- docker push $DOCKERHUB_USER/inkheart:latest
   rules:
-    - if: $CI_PIPELINE_SOURCE != "push" # only after a merge
-      when: never
-    - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH # only on main
-      when: never
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_REF_NAME == "dummy-main" #$CI_DEFAULT_BRANCH # Run integration tests after merge. and only on main
+      when: always
     - changes:
         - VERSION # only if version has changed
+    - when: never
+  artifacts:
+    name: 'pdfium binary'
+    paths:
+      - build/libpdfium.so
+      - build/VERSION
+    expire_in: 6 months
+    when: on_success
