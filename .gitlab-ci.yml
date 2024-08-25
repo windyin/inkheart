@@ -36,7 +36,8 @@ build: # Build docker image and push to gitlab registry
       when: never
     - changes:
         - VERSION
-    - when: manual
+    - if: $MANUAL == "true"
+      when: always
   artifacts:
     name: 'pdfium binary'
     paths:
