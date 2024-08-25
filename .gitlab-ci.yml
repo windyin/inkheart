@@ -14,17 +14,27 @@ before_script:
 stages:
   - build
 
+#tests:
+#  stage: test
+#  script:
+#    - docker build $PWD -f docker/dockerfile --target test -t inkheart-test
+#    - docker run inkheart-test
+#  rules:
+#    - if: $CI_PIPELINE_SOURCE == "push"
+#      when: never
+#    - when: always
+
 build: # Build docker image and push to gitlab registry
   stage: build
   script:
     - ./scripts/build/build.cicd.sh
-  rules:
-    - if: $CI_PIPELINE_SOURCE != "push"
-      when: never
-    - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
-      when: never
-    - changes:
-        - VERSION
+  #rules:
+  #  - if: $CI_PIPELINE_SOURCE != "push"
+  #    when: never
+  #  - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
+  #    when: never
+  #  - changes:
+  #      - VERSION
   artifacts:
     name: 'pdfium binary'
     paths:
