@@ -30,14 +30,14 @@ build: # Build docker image and push to gitlab registry
   script:
     - ./scripts/build/build.cicd.sh
   rules:
+    - if: $MANUAL == "true"
+      when: always
     - if: $CI_PIPELINE_SOURCE != "push"
       when: never
     - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
       when: never
     - changes:
         - VERSION
-    - if: $MANUAL == "true"
-      when: always
   artifacts:
     name: 'pdfium binary'
     paths:
