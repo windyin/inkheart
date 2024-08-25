@@ -12,17 +12,18 @@ before_script:
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
 stages:
+  - test
   - build
 
-#tests:
-#  stage: test
-#  script:
-#    - docker build $PWD -f docker/dockerfile --target test -t inkheart-test
-#    - docker run inkheart-test
-#  rules:
-#    - if: $CI_PIPELINE_SOURCE == "push"
-#      when: never
-#    - when: always
+tests:
+  stage: test
+  script:
+    - docker build $PWD -f docker/dockerfile --target test -t inkheart-test
+    - docker run inkheart-test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+      when: never
+    - when: always
 
 build: # Build docker image and push to gitlab registry
   stage: build
@@ -35,6 +36,7 @@ build: # Build docker image and push to gitlab registry
       when: never
     - changes:
         - VERSION
+    - when: manual
   artifacts:
     name: 'pdfium binary'
     paths:
