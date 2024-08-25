@@ -6,6 +6,8 @@ use tempfile::TempDir;
 
 use pdfium_render::pdfium::Pdfium;
 
+const PDFIUM_VERSION: &str = "chromium%2F6309";
+
 fn get_build_target() -> Option<&'static str> {
     let os = std::env::consts::OS;
 
@@ -39,8 +41,7 @@ fn get_build_target() -> Option<&'static str> {
 }
 
 fn main() {
-    const URL_BASE: &'static str =
-        "https://github.com/bblanchon/pdfium-binaries/releases/latest/download/";
+    const URL_BASE: &'static str = "https://github.com/bblanchon/pdfium-binaries/releases/download";
 
     let lib_dir = Path::new("./lib");
     let lib_file_name = Pdfium::pdfium_platform_library_name();
@@ -54,7 +55,7 @@ fn main() {
 
                 let target_file = format!("pdfium-{}.tgz", target);
 
-                let download_url = format!("{}{}", URL_BASE, target_file);
+                let download_url = format!("{}/{}/{}", URL_BASE, PDFIUM_VERSION, target_file);
 
                 // Download the tgz file
                 let mut response =
