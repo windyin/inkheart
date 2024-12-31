@@ -16,14 +16,20 @@
     font-size: 0.85rem;
     opacity: 0.8;
   }
+
+  .hidden {
+    visibility: hidden;
+  }
 </style>
 
 <script lang="ts">
   const version = __APP_VERSION__
   const codename = __APP_META__.codename
+
+  export let compact = false
 </script>
 
 <div class="version">
-  <span class="version-number">v{version}</span>
-  <span class="version-name">({codename})</span>
+  <span class="version-number">{compact ? version : `v${version}`}</span>
+  <span class="version-name" class:hidden="{compact}">({codename})</span>
 </div>

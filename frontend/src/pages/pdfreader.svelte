@@ -1,6 +1,6 @@
 <style>
   main {
-    max-width: calc(100vw - 5rem);
+    /* max-width: calc(100vw - 5rem); */
     height: 100%;
 
     border-left: 3px solid var(--separator-1);

@@ -1,6 +1,6 @@
 <style>
   main {
-    max-width: calc(100vw - 5rem);
+    /*max-width: calc(100vw - 5rem);*/
     padding: 2rem;
     width: 100%;
     height: 80vh;
