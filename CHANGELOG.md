@@ -6,11 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
-- Collapsible sidebar for improved workspace management
+- Collapsible sidebar
 
-### Changed
-
-- Various build pipeline optimizations _(internal changes)_
 
 ## [0.7.0] - Horatio (2024-01-29)
 
