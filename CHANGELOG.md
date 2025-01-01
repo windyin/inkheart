@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.8.3] - Crispin (2024-12-31)
+
+### Added
+
+- Collapsible sidebar
+
+
 ## [0.7.0] - Horatio (2024-01-29)
 
 ### Added
