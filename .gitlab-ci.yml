@@ -29,11 +29,7 @@ preemptive-merge-unit-tests:
   stage: test
   needs: []
   variables:
-    # Do not checkout the branch to merge, because we will merge it to the
-    # target branch in the script below before running the tests
     GIT_CHECKOUT: 'false'
-    # Use clone strategy to always ensure clean state (solves issue with
-    # remains after merge conflict)
     GIT_STRATEGY: 'clone'
   only:
     - merge_requests
@@ -41,7 +37,8 @@ preemptive-merge-unit-tests:
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git merge $CI_COMMIT_SHA
-    - docker build $PWD -f docker/dockerfile --target test -t inkheart-test
+    - docker pull $CI_REGISTRY_IMAGE/cargo:latest || true
+    - docker build $PWD -f docker/dockerfile --target test -t inkheart-test --cache-from $CI_REGISTRY_IMAGE/cargo:latest
     - docker run inkheart-test
 
 preemptive-merge-build:
@@ -80,7 +77,8 @@ preemptive-merge-integration-tests:
 unit-tests:
   stage: test
   script:
-    - docker build $PWD -f docker/dockerfile --target test -t inkheart-test
+    - docker pull $CI_REGISTRY_IMAGE/cargo:latest || true
+    - docker build $PWD -f docker/dockerfile --target test -t inkheart-test --cache-from $CI_REGISTRY_IMAGE/cargo:latest
     - docker run inkheart-test
   rules:
     - when: always
@@ -95,10 +93,7 @@ build: # Build docker image and push to gitlab registry
   rules:
     - if: $MANUAL == "true"
       when: always
-    - if: $CI_PIPELINE_SOURCE != "push" # only after a merge
-      when: never
-    - if: $CI_COMMIT_REF_NAME != "dummy-main" #$CI_DEFAULT_BRANCH # only on main
-      when: never
+    - when: always
   artifacts:
     paths:
       - image
@@ -114,10 +109,7 @@ integration-tests:
     - docker load -i image/inkheart.tar
     - ./ci-cd/integration-tests.cicd.sh
   rules:
-    - if: $CI_PIPELINE_SOURCE != "push" # only after a merge
-      when: never
-    - if: $CI_COMMIT_REF_NAME != "dummy-main" #$CI_DEFAULT_BRANCH # only on main
-      when: never
+    - when: always
 
 push-to-registry:
   stage: push
