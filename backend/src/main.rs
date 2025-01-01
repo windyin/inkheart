@@ -24,7 +24,7 @@ static_toml::static_toml! {
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
     println!(
-        "Inkheart v{} ({})",
+        "Inkheart test v{} ({})",
         env!("CARGO_PKG_VERSION"),
         CARGO.metadata.codename
     );
