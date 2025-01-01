@@ -121,15 +121,15 @@ push-to-registry:
       --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
       --tag $CI_REGISTRY_IMAGE:${PACKAGE_VERSION}
       --tag $CI_REGISTRY_IMAGE:latest
-    #- docker push $CI_REGISTRY_IMAGE:${PACKAGE_VERSION}
-    #- docker push $CI_REGISTRY_IMAGE:latest
-    #- docker login -u $DOCKERHUB_USER -p $DOCKERHUB_PASSWORD $DOCKERHUB_REGISTRY
-    #- docker push $DOCKERHUB_USER/inkheart:${PACKAGE_VERSION}
-    #- docker push $DOCKERHUB_USER/inkheart:latest
+    - docker push $CI_REGISTRY_IMAGE:${PACKAGE_VERSION}
+    - docker push $CI_REGISTRY_IMAGE:latest
+    - docker login -u $DOCKERHUB_USER -p $DOCKERHUB_PASSWORD $DOCKERHUB_REGISTRY
+    - docker push $DOCKERHUB_USER/inkheart:${PACKAGE_VERSION}
+    - docker push $DOCKERHUB_USER/inkheart:latest
   rules:
     - if: $CI_PIPELINE_SOURCE != "push" # only after a merge
       when: never
-    - if: $CI_COMMIT_REF_NAME != "dummy-main" #$CI_DEFAULT_BRANCH # only on main
+    - if: $CI_COMMIT_REF_NAME != "main" #$CI_DEFAULT_BRANCH # only on main
       when: never
     - changes:
         - VERSION # only if version has changed
