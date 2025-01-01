@@ -43,7 +43,9 @@ COPY --from=planner /inkheart/recipe.json recipe.json
 
 RUN cargo chef cook --target x86_64-unknown-linux-gnu --release --recipe-path recipe.json
 
-COPY ["VERSION", "./backend", "./"]
+COPY ["VERSION", "../"]
+
+COPY ["./backend", "./"]
 
 RUN cargo build --target x86_64-unknown-linux-gnu --release
 
@@ -60,7 +62,9 @@ WORKDIR /inkheart
 COPY ["frontend/package.json", "frontend/package-lock.json", "./"]
 RUN npm install
 
-COPY ["VERSION", "frontend", "./"]
+COPY ["VERSION", "../"]
+
+COPY ["frontend", "./"]
 
 ARG FIREBASE_PROJECT_ID
 ARG VITE_ENV
