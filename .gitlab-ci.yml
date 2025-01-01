@@ -77,9 +77,11 @@ unit-tests:
   script:
     - ./ci-cd/unit-tests.cicd.sh
   rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
     - when: always
 
-build: # Build docker image and push to gitlab registry
+build:
   stage: build
   needs: []
   script:
@@ -87,6 +89,8 @@ build: # Build docker image and push to gitlab registry
     - mkdir image
     - docker save $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA > image/inkheart.tar
   rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
     - if: $MANUAL == "true"
       when: always
     - when: always
@@ -105,6 +109,8 @@ integration-tests:
     - docker load -i image/inkheart.tar
     - ./ci-cd/integration-tests.cicd.sh
   rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
     - when: always
 
 push-to-registry:
