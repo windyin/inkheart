@@ -27,6 +27,8 @@ COPY --from=planner /inkheart/recipe.json recipe.json
 
 RUN cargo chef cook --recipe-path recipe.json
 
+COPY ["VERSION", "../"]
+
 COPY ./backend .
 
 RUN cargo test --no-run
