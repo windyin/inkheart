@@ -45,10 +45,6 @@ RUN cargo chef cook --target x86_64-unknown-linux-gnu --release --recipe-path re
 
 COPY ["VERSION", "./backend", "./"]
 
-RUN version=$(grep ^version= VERSION | cut -d'=' -f2 | tr -d '[:space:]') && sed -i "s/0.0.0-placeholder/$version/" Cargo.toml
-
-RUN codename=$(grep ^codename= VERSION | cut -d'=' -f2 | tr -d '[:space:]') && sed -i "s/#codename#/$codename/" Cargo.toml
-
 RUN cargo build --target x86_64-unknown-linux-gnu --release
 
 ####################################################################################################

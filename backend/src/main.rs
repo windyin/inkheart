@@ -16,18 +16,12 @@ use server::{start_server, state::AppData};
 
 use crate::pdfium::bindings::init_pdfium;
 
-static_toml::static_toml! {
-    #[derive(Debug)]
-    static CARGO = include_toml!("Cargo.toml");
-}
+/* import version data from build script artifact */
+include!(concat!(env!("OUT_DIR"), "/version.rs"));
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    println!(
-        "Inkheart v{} ({})",
-        env!("CARGO_PKG_VERSION"),
-        CARGO.metadata.codename
-    );
+    println!("Inkheart v{} ({})", VERSION, CODENAME);
 
     let config = Config::load_config();
     let pdfium = init_pdfium();
