@@ -1,7 +1,7 @@
 version: '3.7'
 services:
   inkheart:
-    image: inkheart:latest
+    image: nobbe/inkheart:latest
     container_name: inkheart
     network_mode: bridge
     ports:

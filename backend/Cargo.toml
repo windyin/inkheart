@@ -1,10 +1,7 @@
 [package]
 name = "inkheart"
-version = "0.0.0-placeholder"
+version = "0.0.0"
 edition = "2021"
-
-[metadata]
-codename = "#codename#"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -27,5 +24,4 @@ md5 = "0.7.0"
 pdfium-render = { version = "0.8.17" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0.111"
-static-toml = "1.2.0"
-openssl = { version = "0.10", features = ["vendored"] }
+openssl = { version = "0.10" }
