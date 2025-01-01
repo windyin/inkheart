@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 
 # Check if required environment variables are set
 if [ -z "$CI_REGISTRY_IMAGE" ] || [ -z "$CI_COMMIT_SHA" ]; then
