@@ -17,7 +17,7 @@ use server::{start_server, state::AppData};
 use crate::pdfium::bindings::init_pdfium;
 
 /* import version data from build script artifact */
-/* literally just testing cache hit or not for dependencies */
+/* literally just testing cache hit or not */
 include!(concat!(env!("OUT_DIR"), "/version.rs"));
 
 #[actix_web::main]
