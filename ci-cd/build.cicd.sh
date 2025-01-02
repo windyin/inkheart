@@ -27,7 +27,7 @@ docker build $PWD -f docker/dockerfile --target node_builder --cache-from $CI_RE
 docker push $CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:latest
 
 # Build cargo layer with cargo-chef
-docker build $PWD -f docker/dockerfile --target rust_builder --cache-from $CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:latest --tag $CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:latest --build-arg BUILDKIT_INLINE_CACHE=1
+docker build --progress=plain $PWD -f docker/dockerfile --target rust_builder --cache-from $CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:latest --tag $CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:latest --build-arg BUILDKIT_INLINE_CACHE=1
 docker push $CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:latest
 
 # Final build
