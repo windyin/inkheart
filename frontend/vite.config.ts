@@ -1,9 +1,22 @@
 import { defineConfig } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import postcss from './postcss.config'
+import { readFileSync } from 'fs'
 
-//@ts-ignore
-import packageJson from './package.json'
+interface VersionData {
+  version?: string
+  codename?: string
+}
+
+// Read version file
+const versionContent = readFileSync('../VERSION', 'utf-8')
+const versionData: VersionData = {}
+versionContent.split('\n').forEach((line) => {
+  const [key, value] = line.split('=')
+  if (key && value) {
+    versionData[key.trim() as keyof VersionData] = value.trim()
+  }
+})
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -17,8 +30,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         assetFileNames: (assetInfo) => {
-          let extType = assetInfo.name.split('.').at(1)
-          if (/png|jpe?g|svg|gif|tiff|bmp|ico/i.test(extType)) {
+          let extType = assetInfo.name?.split('.').at(1)
+          if (/png|jpe?g|svg|gif|tiff|bmp|ico/i.test(extType ?? '')) {
             extType = 'img'
           }
           return `static/assets/${extType}/[name]-[hash][extname]`
@@ -33,7 +46,7 @@ export default defineConfig({
     port: 5173,
   },
   define: {
-    __APP_VERSION__: JSON.stringify(packageJson.version),
-    __APP_META__: JSON.stringify(packageJson.inkheart),
+    __APP_VERSION__: JSON.stringify(versionData.version),
+    __APP_CODENAME__: JSON.stringify(versionData.codename),
   },
 })
