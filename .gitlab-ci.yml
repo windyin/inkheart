@@ -55,7 +55,7 @@ preemptive-merge-build:
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git merge $CI_COMMIT_SHA
-    - ./ci-cd/build.cicd.sh
+    - ./ci-cd/build.cicd.sh -p
     - mkdir image
     - docker save $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA > image/inkheart.tar
 
