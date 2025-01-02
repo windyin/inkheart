@@ -43,6 +43,7 @@ preemptive-merge-build:
   stage: build
   needs: []
   variables:
+    # t
     # Do not checkout the branch to merge, because we will merge it to the
     # target branch in the script below before running the tests
     GIT_CHECKOUT: 'false'
