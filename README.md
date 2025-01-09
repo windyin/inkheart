@@ -1,8 +1,11 @@
 # Inkheart - Self-hosted PDF library
 
+<table align="center"><tr><td align="center" width="9999">
 <img src="frontend/public/static/logo.png" align="center" width="250" alt="Project icon">
 
 A self-hosted PDF library indexer and reader, written in Rust for the backend and Svelte for the frontend SPA.
+
+</td></tr></table>
 
 ## Features
 
@@ -51,7 +54,7 @@ services:
       - BIND_PORT=8080
       - SCAN_INTERVAL=600 # Scan interval in seconds
       - FIREBASE_PROJECT_ID=<ID_HERE> # Optional firebase project id if you want to use firebase authentication
-      - USER_WHITELIST=/config/whitelist.cfg # whitelist of account ids from firebase. /config
+      - FIREBASE_WHITELIST=/config/whitelist.cfg # whitelist of account ids from firebase. /config
     restart: always
 ```
 
@@ -81,7 +84,7 @@ The configuration is cumulative, meaning that values from different configuratio
 | **BIND_PORT**           | Port to bind the server to.                                                                    | `"8080"`            |
 | **SCAN_INTERVAL**       | Scan interval for re-indexing (in seconds).                                                    | `"600"`             |
 | **FIREBASE_PROJECT_ID** | Firebase project ID for authentication.                                                        | none (optional)     |
-| **USER_WHITELIST**      | File path for the whitelist of account IDs from Firebase.                                      | none (optional)     |
+| **FIREBASE_WHITELIST**  | File path for the whitelist of account IDs from Firebase.                                      | none (optional)     |
 
 ## Indexing
 
@@ -99,9 +102,9 @@ The application extracts the first page of each file found in the media director
 
 Create a Firebase project and enable the Authentication provider(s) of your choice (Sign-in with google, email, etc). Specify project id in the `FIREBASE_PROJECT_ID` config variable. The application should now require sign-in.
 
-### Whitelist
+### Firebase Whitelist
 
-After signing in once you can open the Firebase Console and find the ID of the user(s) you'd like to whitelist rather than allow anyone with a Google account for example. The whitelist file should have one id per line, and the path to the whitelist is specified in the `USER_WHITELIST` config variable. After a restart only whitelisted users should be able to sign in.
+After signing in once you can open the Firebase Console and find the ID of the user(s) you'd like to whitelist rather than allow anyone with a Google account for example. The whitelist file should have one id per line, and the path to the whitelist is specified in the `FIREBASE_WHITELIST` config variable. After a restart only whitelisted users should be able to sign in.
 
 ## Future plans (if I feel like it)
 

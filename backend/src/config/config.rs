@@ -36,7 +36,7 @@ pub struct ConfigToml {
     pub scan_interval: Option<u64>,
     #[serde(alias = "FIREBASE_PROJECT_ID")]
     pub firebase_project_id: Option<String>,
-    #[serde(alias = "USER_WHITELIST")]
+    #[serde(alias = "FIREBASE_WHITELIST")]
     pub whitelist: Option<String>,
     #[serde(alias = "CLACKS_OVERHEAD")]
     pub clacks_overhead_msg: Option<String>,
@@ -84,7 +84,7 @@ impl Config {
         let firebase_project_id = env::var_os("FIREBASE_PROJECT_ID")
             .map(|s| s.to_string_lossy().into_owned())
             .filter(|s| !s.is_empty());
-        let whitelist = env::var_os("USER_WHITELIST")
+        let whitelist = env::var_os("FIREBASE_WHITELIST")
             .map(|s| s.to_string_lossy().into_owned())
             .filter(|s| !s.is_empty());
 
