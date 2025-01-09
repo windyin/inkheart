@@ -1,11 +1,33 @@
-# Inkheart - Self-hosted PDF library
+# Inkheart
 
 <table align="center"><tr><td align="center" width="9999">
 <img src="frontend/public/static/logo.png" align="center" width="250" alt="Project icon">
 
-A self-hosted PDF library indexer and reader, written in Rust for the backend and Svelte for the frontend SPA.
+**A self-hosted PDF library indexer and reader.**
 
 </td></tr></table>
+
+## Screenshots
+
+![Folders](screenshots/folders.png "Folders"){width=25%}
+![Files](screenshots/files.png "Files"){width=25%}
+![Reader](screenshots/reader.png "Reader"){width=25%}
+![OpenGraph](screenshots/opengraph-preview.png "Link Preview"){width=25%}
+
+Test
+
+<img src="screenshots/opengraph-preview.png" align="center" width="25%" alt="Link Preview">
+<img src="screenshots/opengraph-preview.png" align="center" width="25%" alt="Link Preview">
+<img src="screenshots/opengraph-preview.png" align="center" width="25%" alt="Link Preview">
+<img src="screenshots/opengraph-preview.png" align="center" width="25%" alt="Link Preview">
+
+## Built with
+
+<img src="https://cdn.worldvectorlogo.com/logos/rust.svg" align="center" width="20" alt="Rust icon"> Rust
+
+<img src="https://cdn.worldvectorlogo.com/logos/svelte-1.svg" align="center" width="20" alt="Svelte icon"> Svelte
+
+<img src="https://cdn.worldvectorlogo.com/logos/docker-4.svg" align="center" width="20" alt="Docker icon"> Docker
 
 ## Features
 
@@ -112,10 +134,3 @@ After signing in once you can open the Firebase Console and find the ID of the u
 - ~~add search~~ Done!
 - ~~dynamic OpenGraph image preview, using the actual page linked instead of cover~~ Done!
 - add support for custom collections or favourites
-
-## Screenshots
-
-![Folders](screenshots/folders.png "Folders"){width=25%}
-![Files](screenshots/files.png "Files"){width=25%}
-![Reader](screenshots/reader.png "Reader"){width=25%}
-![OpenGraph](screenshots/opengraph-preview.png "Link Preview"){width=25%}
