@@ -14,11 +14,11 @@
 
 ## Built with
 
-<img src="https://cdn.worldvectorlogo.com/logos/rust.svg" align="center" width="20" alt="Rust icon"> Rust
+- <img src="https://cdn.worldvectorlogo.com/logos/rust.svg" align="center" width="20" alt="Rust icon"> Rust
 
-<img src="https://cdn.worldvectorlogo.com/logos/svelte-1.svg" align="center" width="20" alt="Svelte icon"> Svelte
+- <img src="https://cdn.worldvectorlogo.com/logos/svelte-1.svg" align="center" width="20" alt="Svelte icon"> Svelte
 
-<img src="https://cdn.worldvectorlogo.com/logos/docker-4.svg" align="center" width="20" alt="Docker icon"> Docker
+- <img src="https://cdn.worldvectorlogo.com/logos/docker-4.svg" align="center" width="20" alt="Docker icon"> Docker
 
 ## Features
 
