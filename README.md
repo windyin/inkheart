@@ -1,6 +1,6 @@
 # Inkheart - Self-hosted PDF library
 
-![Logo](frontend/public/static/logo.png){width=50%}
+<img src="frontend/public/static/logo.png" align="center" width="250" alt="Project icon">
 
 A self-hosted PDF library indexer and reader, written in Rust for the backend and Svelte for the frontend SPA.
 
