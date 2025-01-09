@@ -45,7 +45,6 @@ Ensure that volume mounts already exist: e.g. `mkdir /path/to/config /path/to/co
 example docker-compose.yml:
 
 ```yaml
-version: "3.7"
 services:
   inkheart:
     image: inkheart:latest
