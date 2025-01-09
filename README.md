@@ -1,5 +1,7 @@
 # Inkheart - Self-hosted PDF library
 
+![Logo](frontend/public/static/logo.png){width=50%}
+
 A self-hosted PDF library indexer and reader, written in Rust for the backend and Svelte for the frontend SPA.
 
 ## Features
@@ -27,7 +29,7 @@ Ensure that volume mounts already exist: e.g. `mkdir /path/to/config /path/to/co
 example docker-compose.yml:
 
 ```yaml
-version: '3.7'
+version: "3.7"
 services:
   inkheart:
     image: inkheart:latest
@@ -69,49 +71,17 @@ The configuration is cumulative, meaning that values from different configuratio
 
 ### Variables
 
-- **CONFIG_PATH (ENV only):**
-
-  - Path to configuration file. _(Only loaded from environment, ignored when read from config file.)_
-  - _default:_ `"./inkheart.toml"`
-
-- **MEDIA_DIR:**
-
-  - Directory for media files.
-  - _default:_ `"/media"`
-
-- **IMAGE_DIR:**
-
-  - Directory for cover images.
-  - _default:_ `"/covers"`
-
-- **THUMBNAIL_DIR:**
-
-  - Directory for thumbnails.
-  - _default:_ `"/thumbnails"`
-
-- **BIND_ADDR:**
-
-  - Address to bind the server to.
-  - _default:_ `"0.0.0.0"`
-
-- **BIND_PORT:**
-
-  - Port to bind the server to.
-  - _default:_ `"8080"`
-
-- **SCAN_INTERVAL:**
-
-  - Scan interval for re-indexing (in seconds).
-  - _default:_ `"600"`
-
-- **FIREBASE_PROJECT_ID:**
-
-  - Firebase project ID for authentication.
-  - _default:_ none (optional)
-
-- **USER_WHITELIST:**
-  - File path for the whitelist of account IDs from Firebase.
-  - _default:_ none (optional)
+| Variable                | Description                                                                                    | Default Value       |
+| ----------------------- | ---------------------------------------------------------------------------------------------- | ------------------- |
+| **CONFIG_PATH**         | Path to configuration file. _Only loaded from environment, ignored when read from config file_ | `"./inkheart.toml"` |
+| **MEDIA_DIR**           | Directory for media files.                                                                     | `"/media"`          |
+| **IMAGE_DIR**           | Directory for cover images.                                                                    | `"/covers"`         |
+| **THUMBNAIL_DIR**       | Directory for thumbnails.                                                                      | `"/thumbnails"`     |
+| **BIND_ADDR**           | Address to bind the server to.                                                                 | `"0.0.0.0"`         |
+| **BIND_PORT**           | Port to bind the server to.                                                                    | `"8080"`            |
+| **SCAN_INTERVAL**       | Scan interval for re-indexing (in seconds).                                                    | `"600"`             |
+| **FIREBASE_PROJECT_ID** | Firebase project ID for authentication.                                                        | none (optional)     |
+| **USER_WHITELIST**      | File path for the whitelist of account IDs from Firebase.                                      | none (optional)     |
 
 ## Indexing
 
@@ -142,7 +112,7 @@ After signing in once you can open the Firebase Console and find the ID of the u
 
 ## Screenshots
 
-![Folders](screenshots/folders.png 'Folders'){width=25%}
-![Files](screenshots/files.png 'Files'){width=25%}
-![Reader](screenshots/reader.png 'Reader'){width=25%}
-![OpenGraph](screenshots/opengraph-preview.png 'Link Preview'){width=25%}
+![Folders](screenshots/folders.png "Folders"){width=25%}
+![Files](screenshots/files.png "Files"){width=25%}
+![Reader](screenshots/reader.png "Reader"){width=25%}
+![OpenGraph](screenshots/opengraph-preview.png "Link Preview"){width=25%}
