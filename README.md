@@ -7,18 +7,9 @@
 
 </td></tr></table>
 
-## Screenshots
-
-![Folders](screenshots/folders.png "Folders"){width=25%}
-![Files](screenshots/files.png "Files"){width=25%}
-![Reader](screenshots/reader.png "Reader"){width=25%}
-![OpenGraph](screenshots/opengraph-preview.png "Link Preview"){width=25%}
-
-Test
-
-<img src="screenshots/opengraph-preview.png" align="center" width="25%" alt="Link Preview">
-<img src="screenshots/opengraph-preview.png" align="center" width="25%" alt="Link Preview">
-<img src="screenshots/opengraph-preview.png" align="center" width="25%" alt="Link Preview">
+<img src="screenshots/folders.png" align="center" width="25%" alt="Folders">
+<img src="screenshots/files.png" align="center" width="25%" alt="Files">
+<img src="screenshots/reader.png" align="center" width="25%" alt="Reader">
 <img src="screenshots/opengraph-preview.png" align="center" width="25%" alt="Link Preview">
 
 ## Built with
