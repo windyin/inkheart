@@ -4,44 +4,157 @@ services:
   - docker:25.0.2-dind
 
 variables:
-  # Use TLS https://docs.gitlab.com/ee/ci/docker/using_docker_build.html#tls-enabled
   DOCKER_HOST: tcp://docker:2376
-  DOCKER_TLS_CERTDIR: '/certs'
+  DOCKER_TLS_CERTDIR: '/certs' # GitLab Runner's default cert directory
+  DOCKER_CERT_PATH: '/certs/client' # GitLab Runner specific path
+  DOCKER_TLS_VERIFY: 1
+  # Enable BuildKit
+  DOCKER_BUILDKIT: 1
+  DOCKER_CLI_EXPERIMENTAL: enabled
 
 before_script:
+  # Wait for certs with the correct path
+  - until [ -f /certs/client/ca.pem ]; do echo "Waiting for certs..."; sleep 1; done
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  # Create context with GitLab Runner's cert paths
+  - docker context create builder --docker "host=$DOCKER_HOST,ca=/certs/client/ca.pem,cert=/certs/client/cert.pem,key=/certs/client/key.pem"
+  - docker buildx create --use --driver docker-container builder
+  - docker buildx inspect --bootstrap
+  - apk update
+  - apk add git
+  - git config --global user.email "gitlab-runner@example.com"
+  - git config --global user.name "GitLab Runner"
 
 stages:
   - test
   - build
+  - integration
+  - push
 
-tests:
+preemptive-merge-unit-tests:
+  stage: test
+  needs: []
+  variables:
+    GIT_CHECKOUT: 'false'
+    GIT_STRATEGY: 'clone'
+  only:
+    - merge_requests
+  script:
+    - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git merge $CI_COMMIT_SHA --allow-unrelated-histories
+    - ./ci-cd/unit-tests.cicd.sh
+
+preemptive-merge-build:
+  stage: build
+  needs: []
+  variables:
+    GIT_CHECKOUT: 'false'
+    GIT_STRATEGY: 'clone'
+  only:
+    - merge_requests
+  script:
+    - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git merge $CI_COMMIT_SHA --allow-unrelated-histories
+    - ./ci-cd/build.cicd.sh
+    - mkdir image
+    - docker save $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA > image/inkheart.tar
+  artifacts:
+    paths:
+      - image
+      - build
+    expire_in: 1 day
+    when: on_success
+
+preemptive-merge-integration-tests:
+  stage: integration
+  needs:
+    - preemptive-merge-build
+  variables:
+    GIT_CHECKOUT: 'false'
+    GIT_STRATEGY: 'clone'
+  only:
+    - merge_requests
+  script:
+    - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git merge $CI_COMMIT_SHA --allow-unrelated-histories
+    - docker load -i image/inkheart.tar
+    - ./ci-cd/integration-tests.cicd.sh
+
+unit-tests:
   stage: test
   script:
-    - docker build $PWD -f docker/dockerfile --target test -t inkheart-test
-    - docker run inkheart-test
+    - ./ci-cd/unit-tests.cicd.sh
   rules:
-    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: never
     - when: always
 
-build: # Build docker image and push to gitlab registry
+build:
   stage: build
+  needs: []
   script:
-    - ./scripts/build/build.cicd.sh
+    - ./ci-cd/build.cicd.sh
+    - mkdir image
+    - docker save $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA > image/inkheart.tar
   rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
     - if: $MANUAL == "true"
       when: always
-    - if: $CI_PIPELINE_SOURCE != "push"
+    - when: always
+  artifacts:
+    paths:
+      - image
+      - build
+    expire_in: 1 day
+    when: on_success
+
+integration-tests:
+  stage: integration
+  needs:
+    - build
+  script:
+    - docker load -i image/inkheart.tar
+    - ./ci-cd/integration-tests.cicd.sh
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: never
-    - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
+    - when: always
+
+push-to-registry:
+  stage: push
+  needs:
+    - build
+    - integration-tests
+  script:
+    - docker load -i image/inkheart.tar
+    - PACKAGE_VERSION=$(grep ^version= VERSION | cut -d'=' -f2 | tr -d '[:space:]')
+    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+      --tag "$DOCKERHUB_USER/inkheart:${PACKAGE_VERSION}"
+      --tag "$DOCKERHUB_USER/inkheart:latest"
+      --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+      --tag $CI_REGISTRY_IMAGE:${PACKAGE_VERSION}
+      --tag $CI_REGISTRY_IMAGE:latest
+    - docker push $CI_REGISTRY_IMAGE:${PACKAGE_VERSION}
+    - docker push $CI_REGISTRY_IMAGE:latest
+    - docker login -u $DOCKERHUB_USER -p $DOCKERHUB_PASSWORD $DOCKERHUB_REGISTRY
+    - docker push $DOCKERHUB_USER/inkheart:${PACKAGE_VERSION}
+    - docker push $DOCKERHUB_USER/inkheart:latest
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "push" # only after a merge
+      when: never
+    - if: $CI_COMMIT_REF_NAME != "main" #$CI_DEFAULT_BRANCH # only on main
       when: never
     - changes:
-        - VERSION
+        - VERSION # only if version has changed
+    - when: never
   artifacts:
     name: 'pdfium binary'
     paths:
       - build/libpdfium.so
       - build/VERSION
-    expire_in: 6 months
+    expire_in: 12 months
     when: on_success

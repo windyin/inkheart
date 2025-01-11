@@ -1,10 +1,7 @@
 {
   "name": "inkheart",
   "private": true,
-  "version": "0.0.0-placeholder",
-  "inkheart": {
-    "codename": "#codename#"
-  },
+  "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,15 +12,10 @@
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^3.0.2",
     "@tsconfig/svelte": "^3.0.0",
-    "@zerodevx/svelte-toast": "^0.9.5",
-    "firebase": "^9.23.0",
-    "lodash": "^4.17.21",
     "postcss": "^8.4.33",
     "postcss-custom-media": "^9.1.5",
-    "svelte": "^4.2.9",
+    "postcss-inject": "^1.0.2",
     "svelte-check": "^3.6.3",
-    "svelte-hamburgers": "^4.2.0",
-    "svelte-loading-spinners": "^0.3.4",
     "tslib": "^2.6.2",
     "typescript": "^5.3.3",
     "vite": "^5.0.12"
@@ -31,8 +23,13 @@
   "dependencies": {
     "@iconify/svelte": "^3.1.6",
     "@macfja/svelte-persistent-store": "^2.4.1",
-    "postcss-inject": "^1.0.2",
+    "@zerodevx/svelte-toast": "^0.9.5",
+    "firebase": "^9.23.0",
+    "lodash": "^4.17.21",
     "query-string": "^8.1.0",
+    "svelte": "^4.2.9",
+    "svelte-hamburgers": "^4.2.0",
+    "svelte-loading-spinners": "^0.3.4",
     "svelte-media-queries": "^1.6.2",
     "svelte-navigator": "github:Nystik-gh/svelte-navigator"
   }
