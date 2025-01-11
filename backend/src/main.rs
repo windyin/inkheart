@@ -22,7 +22,7 @@ include!(concat!(env!("OUT_DIR"), "/version.rs"));
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    println!("Inkheart va{} ({})", VERSION, CODENAME);
+    println!("Inkheart v{} ({})", VERSION, CODENAME);
 
     let config = Config::load_config();
     let pdfium = init_pdfium();
@@ -46,5 +46,3 @@ async fn main() -> std::io::Result<()> {
 
     start_server(&state).await
 }
-
-// one possible implementation of walking a directory only visiting file
