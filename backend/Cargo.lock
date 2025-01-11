@@ -1120,7 +1120,6 @@ dependencies = [
  "futures-util",
  "image",
  "md5",
- "openssl",
  "pdfium-render",
  "reqwest",
  "serde",
