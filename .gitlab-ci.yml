@@ -13,6 +13,7 @@ variables:
 before_script:
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   # Setup buildx
+  - docker context create builder
   - docker buildx create --use --name builder
   - docker buildx inspect --bootstrap
   - apk update
