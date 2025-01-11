@@ -14,8 +14,5 @@ docker buildx build $PWD -f docker/dockerfile \
     --tag $CI_REGISTRY_IMAGE/cargo-test:latest \
     --load
 
-# Push the latest tag for future cache
-docker push $CI_REGISTRY_IMAGE/cargo-test:latest
-
 # Run tests
 docker run $CI_REGISTRY_IMAGE/cargo-test:latest
