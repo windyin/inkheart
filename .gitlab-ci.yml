@@ -64,7 +64,6 @@ preemptive-merge-build:
     paths:
       - image
       - build
-      - ci-cd
     expire_in: 1 day
     when: on_success
 
@@ -74,10 +73,13 @@ preemptive-merge-integration-tests:
     - preemptive-merge-build
   variables:
     GIT_CHECKOUT: 'false'
-    GIT_STRATEGY: 'none'
+    GIT_STRATEGY: 'clone'
   only:
     - merge_requests
   script:
+    - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - git merge $CI_COMMIT_SHA --allow-unrelated-histories
     - docker load -i image/inkheart.tar
     - ./ci-cd/integration-tests.cicd.sh
 
