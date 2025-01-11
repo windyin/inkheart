@@ -23,7 +23,6 @@ docker buildx build --progress=plain $PWD -f docker/dockerfile \
   --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:cache \
   --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:cache,mode=max \
   --tag $CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:latest \
-  --load
 
 # Build npm layer with registry cache
 docker buildx build $PWD -f docker/dockerfile \
@@ -31,7 +30,6 @@ docker buildx build $PWD -f docker/dockerfile \
   --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:cache \
   --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:cache,mode=max \
   --tag $CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:latest \
-  --load
 
 # Final build with all cache layers
 # Final build with intermediate cache layers only
