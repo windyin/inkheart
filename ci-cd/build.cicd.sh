@@ -17,21 +17,21 @@ done
 
 CACHE_SUFFIX=$([ $IS_PREEMPTIVE -eq 1 ] && echo "-preemptive" || echo "")
 
-# Build npm layer with registry cache
-docker buildx build $PWD -f docker/dockerfile \
-  --target node_builder \
-  --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:cache \
-  --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:cache,mode=max \
-  --tag $CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:latest \
-  --push
-
 # Build cargo layer with cargo-chef and registry cache
 docker buildx build --progress=plain $PWD -f docker/dockerfile \
   --target rust_builder \
   --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:cache \
   --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:cache,mode=max \
   --tag $CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:latest \
-  --push
+  --load
+
+# Build npm layer with registry cache
+docker buildx build $PWD -f docker/dockerfile \
+  --target node_builder \
+  --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:cache \
+  --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:cache,mode=max \
+  --tag $CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:latest \
+  --load
 
 # Final build with all cache layers
 docker buildx build $PWD -f docker/dockerfile \
