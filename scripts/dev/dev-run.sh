@@ -1,63 +1,64 @@
-#!/usr/bin/env bash
+#!/bin/bash
+
+# Default values
+credentials="user:password"
 basicauth=false
 firebase=false
-credentials="user:password"
 
+# Parse command line arguments
 while [[ $# -gt 0 ]]; do
-    case "$1" in
+    case $1 in
+        --basicauth)
+            basicauth=true
+            shift
+            ;;
         --firebase)
             firebase=true
             shift
             ;;
-        --basicauth)
-            basicauth=true
-            if [[ -n $2 && ! $2 == -* ]]; then
-                credentials="$2"
-                shift
-            fi
-            shift
+        --credentials)
+            credentials="$2"
+            shift 2
             ;;
         *)
-            echo "Unknown option: $1"
+            echo "Unknown parameter: $1"
             exit 1
             ;;
     esac
 done
 
-echo $credentials
-
-file="./lib/libpdfium.a"
-
-if [ ! -f "$file" ]; then
-    echo "Missing $file, aborting..."
-    exit 1
-fi
-
 # Validate exclusive switches
 if [ "$basicauth" = true ] && [ "$firebase" = true ]; then
-    echo "-basicauth and -firebase are exclusive switches. Please provide only one of them."
+    echo "--basicauth and --firebase are exclusive switches. Please provide only one of them."
     exit 1
 fi
 
-dockerComposeCommand="docker compose -f dev/docker-compose.dev.yml"
+docker_compose_command="docker compose -f dev/docker-compose.dev.yml"
 
 if [ "$basicauth" = true ]; then
-    IFS=":" read -r username password <<< "$credentials"
-    
-    # for some reason I can't touch .htpasswd directly, might be my computer.
-    touch ./dev/nginx/htpasswd
-    mv ./dev/nginx/htpasswd ./dev/nginx/.htpasswd
-    printf "$username:$(openssl passwd -apr1 $password)\n" >> ./dev/nginx/.htpasswd
+    # Split credentials into username and password
+    IFS=':' read -r username password <<< "$credentials"
 
-    # use basic auth env
-    dockerComposeCommand+=" --env-file dev/.env.basicauth"
+    # Compute SHA1 hash and convert to base64
+    hashed_passwd=$(echo -n "$password" | sha1sum | cut -d' ' -f1 | xxd -r -p | base64)
+
+    # Create htpasswd entry
+    htpasswd_entry="${username}:{SHA}${hashed_passwd}"
+    htpasswd_file="dev/nginx/.htpasswd"
+
+    # Write to htpasswd file
+    echo "$htpasswd_entry" > "$htpasswd_file"
+
+    # Use basic auth env
+    docker_compose_command+=" --env-file dev/.env.basicauth"
 fi
 
 if [ "$firebase" = true ]; then
-    # use firebase env
-    dockerComposeCommand+=" --env-file dev/.env.firebase"
+    # Use firebase env
+    docker_compose_command+=" --env-file dev/.env.firebase"
 fi
 
-dockerComposeCommand+=" watch"
+docker_compose_command+=" watch"
 
-eval "$dockerComposeCommand"
+# Execute the command
+eval "$docker_compose_command"
