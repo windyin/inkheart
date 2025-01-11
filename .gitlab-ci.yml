@@ -42,7 +42,7 @@ preemptive-merge-unit-tests:
   script:
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
-    - git merge $CI_COMMIT_SHA
+    - git merge $CI_COMMIT_SHA --allow-unrelated-histories
     - ./ci-cd/unit-tests.cicd.sh
 
 preemptive-merge-build:
@@ -56,7 +56,7 @@ preemptive-merge-build:
   script:
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
-    - git merge $CI_COMMIT_SHA
+    - git merge $CI_COMMIT_SHA --allow-unrelated-histories
     - ./ci-cd/build.cicd.sh
     - mkdir image
     - docker save $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA > image/inkheart.tar
