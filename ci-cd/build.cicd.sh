@@ -34,15 +34,16 @@ docker buildx build $PWD -f docker/dockerfile \
   --load
 
 # Final build with all cache layers
+# Final build with intermediate cache layers only
 docker buildx build $PWD -f docker/dockerfile \
-  --cache-from type=registry,ref=$CI_REGISTRY_IMAGE:cache \
   --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:cache \
   --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:cache \
-  --cache-to type=registry,ref=$CI_REGISTRY_IMAGE:cache,mode=max \
   --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA \
   --load
 
 # Export build artifacts (using local output)
 docker buildx build $PWD -f docker/dockerfile \
   --target export \
+  --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:cache \
+  --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:cache \
   --output type=local,dest=build
