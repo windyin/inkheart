@@ -1,9 +1,7 @@
 ####################################################################################################
 ## Chef Base - Common base for Rust stages
 ####################################################################################################
-FROM rust:1.75.0 AS chef
-
-RUN cargo install cargo-chef --locked
+FROM lukemathwalker/cargo-chef:latest-rust-1.75.0 AS chef
 
 WORKDIR /inkheart
 
