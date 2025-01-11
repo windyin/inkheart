@@ -24,7 +24,7 @@
 
 <script lang="ts">
   const version = __APP_VERSION__
-  const codename = __APP_META__.codename
+  const codename = __APP_CODENAME__
 
   export let compact = false
 </script>

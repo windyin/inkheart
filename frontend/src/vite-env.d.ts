@@ -2,6 +2,4 @@
 /// <reference types="vite/client" />
 
 declare const __APP_VERSION__: string
-declare const __APP_META__: {
-  codename: string
-}
+declare const __APP_CODENAME__: string
