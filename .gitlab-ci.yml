@@ -5,16 +5,20 @@ services:
 
 variables:
   DOCKER_HOST: tcp://docker:2376
-  DOCKER_TLS_CERTDIR: '/certs'
-  # Enable BuildKit and experimental features
-  DOCKER_BUILDKIT: '1'
+  DOCKER_TLS_CERTDIR: '/certs' # GitLab Runner's default cert directory
+  DOCKER_CERT_PATH: '/certs/client' # GitLab Runner specific path
+  DOCKER_TLS_VERIFY: 1
+  # Enable BuildKit
+  DOCKER_BUILDKIT: 1
   DOCKER_CLI_EXPERIMENTAL: enabled
 
 before_script:
+  # Wait for certs with the correct path
+  - until [ -f /certs/client/ca.pem ]; do echo "Waiting for certs..."; sleep 1; done
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-  # Setup buildx
-  - docker context create builder
-  - docker buildx create --use --name builder
+  # Create context with GitLab Runner's cert paths
+  - docker context create builder --docker "host=$DOCKER_HOST,ca=/certs/client/ca.pem,cert=/certs/client/cert.pem,key=/certs/client/key.pem"
+  - docker buildx create --use --driver docker-container builder
   - docker buildx inspect --bootstrap
   - apk update
   - apk add git
