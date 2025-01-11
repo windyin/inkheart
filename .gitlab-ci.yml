@@ -64,6 +64,7 @@ preemptive-merge-build:
     paths:
       - image
       - build
+      - ci-cd
     expire_in: 1 day
     when: on_success
 
