@@ -15,24 +15,34 @@ while getopts "p" opt; do
   esac
 done
 
-DOCKER_BUILDKIT=1
 CACHE_SUFFIX=$([ $IS_PREEMPTIVE -eq 1 ] && echo "-preemptive" || echo "")
 
-# Pull cached layers
-docker pull $CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:latest || true
-docker pull $CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:latest || true
+# Build npm layer with registry cache
+docker buildx build $PWD -f docker/dockerfile \
+  --target node_builder \
+  --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:cache \
+  --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:cache,mode=max \
+  --tag $CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:latest \
+  --push
 
-# Build npm layer
-docker build $PWD -f docker/dockerfile --target node_builder --cache-from $CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:latest --tag $CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:latest --build-arg BUILDKIT_INLINE_CACHE=1
-docker push $CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:latest
+# Build cargo layer with cargo-chef and registry cache
+docker buildx build --progress=plain $PWD -f docker/dockerfile \
+  --target rust_builder \
+  --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:cache \
+  --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:cache,mode=max \
+  --tag $CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:latest \
+  --push
 
-# Build cargo layer with cargo-chef
-docker build --progress=plain $PWD -f docker/dockerfile --target rust_builder --cache-from $CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:latest --tag $CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:latest --build-arg BUILDKIT_INLINE_CACHE=1
-docker push $CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:latest
+# Final build with all cache layers
+docker buildx build $PWD -f docker/dockerfile \
+  --cache-from type=registry,ref=$CI_REGISTRY_IMAGE:cache \
+  --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:cache \
+  --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:cache \
+  --cache-to type=registry,ref=$CI_REGISTRY_IMAGE:cache,mode=max \
+  --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA \
+  --load
 
-# Final build
-docker pull $CI_REGISTRY_IMAGE:latest || true
-docker build $PWD -f docker/dockerfile --cache-from $CI_REGISTRY_IMAGE:latest --cache-from $CI_REGISTRY_IMAGE/cargo${CACHE_SUFFIX}:latest --cache-from $CI_REGISTRY_IMAGE/npm${CACHE_SUFFIX}:latest --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA --build-arg BUILDKIT_INLINE_CACHE=1
-
-# Export build artifacts
-docker build $PWD -f docker/dockerfile --target export -o build
+# Export build artifacts (using local output)
+docker buildx build $PWD -f docker/dockerfile \
+  --target export \
+  --output type=local,dest=build

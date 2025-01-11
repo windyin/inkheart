@@ -4,12 +4,17 @@ services:
   - docker:25.0.2-dind
 
 variables:
-  # Use TLS https://docs.gitlab.com/ee/ci/docker/using_docker_build.html#tls-enabled
   DOCKER_HOST: tcp://docker:2376
   DOCKER_TLS_CERTDIR: '/certs'
+  # Enable BuildKit and experimental features
+  DOCKER_BUILDKIT: '1'
+  DOCKER_CLI_EXPERIMENTAL: enabled
 
 before_script:
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  # Setup buildx
+  - docker buildx create --use --name builder
+  - docker buildx inspect --bootstrap
   - apk update
   - apk add git
   - git config --global user.email "gitlab-runner@example.com"
@@ -21,10 +26,6 @@ stages:
   - integration
   - push
 
-# This set of jobs bypasses the limitations in gitlab's free tier.
-# merges incomming commit with the target branch
-# then runs unit-tests, build, and integration tests
-# to verify that a merge does not break the project
 preemptive-merge-unit-tests:
   stage: test
   needs: []
@@ -43,11 +44,7 @@ preemptive-merge-build:
   stage: build
   needs: []
   variables:
-    # Do not checkout the branch to merge, because we will merge it to the
-    # target branch in the script below before running the tests
     GIT_CHECKOUT: 'false'
-    # Use clone strategy to always ensure clean state (solves issue with
-    # remains after merge conflict)
     GIT_STRATEGY: 'clone'
   only:
     - merge_requests
@@ -55,9 +52,15 @@ preemptive-merge-build:
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git merge $CI_COMMIT_SHA
-    - ./ci-cd/build.cicd.sh -p
+    - ./ci-cd/build.cicd.sh
     - mkdir image
     - docker save $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA > image/inkheart.tar
+  artifacts:
+    paths:
+      - image
+      - build
+    expire_in: 1 day
+    when: on_success
 
 preemptive-merge-integration-tests:
   stage: integration
