@@ -6,13 +6,15 @@ if [ -z "$CI_REGISTRY_IMAGE" ]; then
     exit 1
 fi
 
-DOCKER_BUILDKIT=1
+# Build test image with registry cache
+docker buildx build $PWD -f docker/dockerfile \
+    --target test \
+    --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/cargo-test:cache \
+    --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/cargo-test:cache,mode=max \
+    --tag $CI_REGISTRY_IMAGE/cargo-test:latest \
+    --load
 
-# Pull cached test layer
-docker pull $CI_REGISTRY_IMAGE/cargo-test:latest || true
-
-# Build and cache test layer
-docker build $PWD -f docker/dockerfile --target test --cache-from $CI_REGISTRY_IMAGE/cargo-test:latest --tag $CI_REGISTRY_IMAGE/cargo-test:latest --build-arg BUILDKIT_INLINE_CACHE=1
+# Push the latest tag for future cache
 docker push $CI_REGISTRY_IMAGE/cargo-test:latest
 
 # Run tests
