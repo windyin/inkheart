@@ -1,6 +1,36 @@
-# Inkheart - Self-hosted PDF library
+<section>
+  <p align="center">
+      <img src="frontend/public/static/logo.png" alt="Inkheart logo" width="200" height="200">
+  </p>
 
-A self-hosted PDF library indexer and reader, written in Rust for the backend and Svelte for the frontend SPA.
+  <h3 align="center">Inkheart</h3>
+
+  <p align="center">
+    A self-hosted PDF library indexer and reader.
+  </p>
+</section>
+<br><br>
+
+<p align="center">
+    <img src="screenshots/example.png" alt="example screenshot">
+</p>
+
+## Built with
+
+<p align="center">
+  <a href="https://www.rust-lang.org/">
+    <img src="https://cdn.worldvectorlogo.com/logos/rust.svg" alt="Rust" width="41">
+  </a>
+  <a href="https://svelte.dev/">
+    <img src="https://cdn.worldvectorlogo.com/logos/svelte-1.svg" alt="Svelte" width="35">
+  </a>
+  <a href="https://www.docker.com/">
+    <img src="https://cdn.worldvectorlogo.com/logos/docker-4.svg" alt="Docker" width="41">
+  </a>
+  <a href="https://mozilla.github.io/pdf.js/">
+    <img src="https://mozilla.github.io/pdf.js/images/logo.svg" alt="Docker" width="41">
+  </a>
+</p>
 
 ## Features
 
@@ -27,7 +57,6 @@ Ensure that volume mounts already exist: e.g. `mkdir /path/to/config /path/to/co
 example docker-compose.yml:
 
 ```yaml
-version: '3.7'
 services:
   inkheart:
     image: inkheart:latest
@@ -49,7 +78,7 @@ services:
       - BIND_PORT=8080
       - SCAN_INTERVAL=600 # Scan interval in seconds
       - FIREBASE_PROJECT_ID=<ID_HERE> # Optional firebase project id if you want to use firebase authentication
-      - USER_WHITELIST=/config/whitelist.cfg # whitelist of account ids from firebase. /config
+      - FIREBASE_WHITELIST=/config/whitelist.cfg # whitelist of account ids from firebase. /config
     restart: always
 ```
 
@@ -69,49 +98,17 @@ The configuration is cumulative, meaning that values from different configuratio
 
 ### Variables
 
-- **CONFIG_PATH (ENV only):**
-
-  - Path to configuration file. _(Only loaded from environment, ignored when read from config file.)_
-  - _default:_ `"./inkheart.toml"`
-
-- **MEDIA_DIR:**
-
-  - Directory for media files.
-  - _default:_ `"/media"`
-
-- **IMAGE_DIR:**
-
-  - Directory for cover images.
-  - _default:_ `"/covers"`
-
-- **THUMBNAIL_DIR:**
-
-  - Directory for thumbnails.
-  - _default:_ `"/thumbnails"`
-
-- **BIND_ADDR:**
-
-  - Address to bind the server to.
-  - _default:_ `"0.0.0.0"`
-
-- **BIND_PORT:**
-
-  - Port to bind the server to.
-  - _default:_ `"8080"`
-
-- **SCAN_INTERVAL:**
-
-  - Scan interval for re-indexing (in seconds).
-  - _default:_ `"600"`
-
-- **FIREBASE_PROJECT_ID:**
-
-  - Firebase project ID for authentication.
-  - _default:_ none (optional)
-
-- **USER_WHITELIST:**
-  - File path for the whitelist of account IDs from Firebase.
-  - _default:_ none (optional)
+| Variable                | Description                                                                                    | Default Value       |
+| ----------------------- | ---------------------------------------------------------------------------------------------- | ------------------- |
+| **CONFIG_PATH**         | Path to configuration file. _Only loaded from environment, ignored when read from config file_ | `"./inkheart.toml"` |
+| **MEDIA_DIR**           | Directory for media files.                                                                     | `"/media"`          |
+| **IMAGE_DIR**           | Directory for cover images.                                                                    | `"/covers"`         |
+| **THUMBNAIL_DIR**       | Directory for thumbnails.                                                                      | `"/thumbnails"`     |
+| **BIND_ADDR**           | Address to bind the server to.                                                                 | `"0.0.0.0"`         |
+| **BIND_PORT**           | Port to bind the server to.                                                                    | `"8080"`            |
+| **SCAN_INTERVAL**       | Scan interval for re-indexing (in seconds).                                                    | `"600"`             |
+| **FIREBASE_PROJECT_ID** | Firebase project ID for authentication.                                                        | none (optional)     |
+| **FIREBASE_WHITELIST**  | File path for the whitelist of account IDs from Firebase.                                      | none (optional)     |
 
 ## Indexing
 
@@ -129,9 +126,16 @@ The application extracts the first page of each file found in the media director
 
 Create a Firebase project and enable the Authentication provider(s) of your choice (Sign-in with google, email, etc). Specify project id in the `FIREBASE_PROJECT_ID` config variable. The application should now require sign-in.
 
-### Whitelist
+### Firebase Whitelist
 
-After signing in once you can open the Firebase Console and find the ID of the user(s) you'd like to whitelist rather than allow anyone with a Google account for example. The whitelist file should have one id per line, and the path to the whitelist is specified in the `USER_WHITELIST` config variable. After a restart only whitelisted users should be able to sign in.
+After signing in once you can open the Firebase Console and find the ID of the user(s) you'd like to whitelist rather than allow anyone with a Google account for example. The whitelist file should have one id per line, and the path to the whitelist is specified in the `FIREBASE_WHITELIST` config variable. After a restart only whitelisted users should be able to sign in.
+
+## Screenshots
+
+<img src="screenshots/folders.png" align="center" width="25%" alt="Folders">
+<img src="screenshots/files.png" align="center" width="25%" alt="Files">
+<img src="screenshots/reader.png" align="center" width="25%" alt="Reader">
+<img src="screenshots/opengraph-preview.png" align="center" width="25%" alt="Link Preview">
 
 ## Future plans (if I feel like it)
 
@@ -139,10 +143,3 @@ After signing in once you can open the Firebase Console and find the ID of the u
 - ~~add search~~ Done!
 - ~~dynamic OpenGraph image preview, using the actual page linked instead of cover~~ Done!
 - add support for custom collections or favourites
-
-## Screenshots
-
-![Folders](screenshots/folders.png 'Folders'){width=25%}
-![Files](screenshots/files.png 'Files'){width=25%}
-![Reader](screenshots/reader.png 'Reader'){width=25%}
-![OpenGraph](screenshots/opengraph-preview.png 'Link Preview'){width=25%}
