@@ -155,7 +155,7 @@
     isOpen = !isOpen
   }
 
-  $: active = $selectedTheme ? getActiveTheme() === 'dark' : getActiveTheme() === 'dark'
+  $: isDarkMode = $selectedTheme && getActiveTheme() === 'dark'
 
   const toggleDarkmode = () => {
     const active = getActiveTheme()
@@ -178,17 +178,13 @@
     <div class="menu-row">
       <div class="menu-text">Dark Mode</div>
       <div
-        class="menu-icon {active ? 'active' : ''}"
+        class="menu-icon {isDarkMode ? 'active' : ''}"
         on:click="{toggleDarkmode}"
         on:keyup="{toggleDarkmode}"
         role="button"
         tabindex="-1"
       >
-        {#if active}
-          <Icon icon="ic:baseline-dark-mode" />
-        {:else}
-          <Icon icon="ic:baseline-dark-mode" />
-        {/if}
+        <Icon icon="ic:baseline-dark-mode" />
       </div>
     </div>
     <!--<div class="menu-row"><div class="menu-text">Folder Preview</div><div class="menu-icon"><Icon icon="ri:folder-image-line" /></div></div>-->
