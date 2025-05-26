@@ -13,7 +13,7 @@ services:
       dockerfile: ./docker/dockerfile
       args:
         VITE_ENV: dev
-        FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID}
+        FIREBASE_CONFIG: ${FIREBASE_CONFIG}
     develop:
       watch:
         - action: sync
@@ -37,10 +37,10 @@ services:
     volumes:
       - ${HOST_MEDIA_DIR}:/media
       - ${HOST_COVERS_DIR}:/covers
-      - ${HOST_THUMBNAILS_DIR}:/thumbnails
+      - ${HOST_THUMBNAIL_DIR}:/thumbnails
       - ${HOST_CONFIG_DIR}:/config
     env_file:
-      - .env
+      - ${COMPOSE_ENV_FILE}
     restart: always
 
   nginx-container:
@@ -49,7 +49,7 @@ services:
       - ${NGINX_CONFIG}:/etc/nginx/nginx.conf:ro
       - ./nginx/.htpasswd:/etc/nginx/.htpasswd
     env_file:
-      - .env
+      - ${COMPOSE_ENV_FILE}
     ports:
       - 80:80/tcp
     networks:

@@ -87,6 +87,10 @@ pub async fn multihandler(
         false => "false",
     };
 
+    let firebase_config = config
+        .get_firebase_config()
+        .unwrap_or_else(|| "null".to_string());
+
     let hydrated = html
         .replace("$OGTITLE", &title)
         .replace("$OGIMAGE", &img)

@@ -77,8 +77,8 @@ services:
       - BIND_ADDR=0.0.0.0
       - BIND_PORT=8080
       - SCAN_INTERVAL=600 # Scan interval in seconds
-      - FIREBASE_PROJECT_ID=<ID_HERE> # Optional firebase project id if you want to use firebase authentication
-      - FIREBASE_WHITELIST=/config/whitelist.cfg # whitelist of account ids from firebase. /config
+      - FIREBASE_CONFIG_PATH=/config/firebase.json # Optional firebase config if you want to use firebase authentication
+      - FIREBASE_WHITELIST=/config/whitelist.cfg # whitelist of account ids from firebase.
     restart: always
 ```
 
@@ -98,17 +98,17 @@ The configuration is cumulative, meaning that values from different configuratio
 
 ### Variables
 
-| Variable                | Description                                                                                    | Default Value       |
-| ----------------------- | ---------------------------------------------------------------------------------------------- | ------------------- |
-| **CONFIG_PATH**         | Path to configuration file. _Only loaded from environment, ignored when read from config file_ | `"./inkheart.toml"` |
-| **MEDIA_DIR**           | Directory for media files.                                                                     | `"/media"`          |
-| **IMAGE_DIR**           | Directory for cover images.                                                                    | `"/covers"`         |
-| **THUMBNAIL_DIR**       | Directory for thumbnails.                                                                      | `"/thumbnails"`     |
-| **BIND_ADDR**           | Address to bind the server to.                                                                 | `"0.0.0.0"`         |
-| **BIND_PORT**           | Port to bind the server to.                                                                    | `"8080"`            |
-| **SCAN_INTERVAL**       | Scan interval for re-indexing (in seconds).                                                    | `"600"`             |
-| **FIREBASE_PROJECT_ID** | Firebase project ID for authentication.                                                        | none (optional)     |
-| **FIREBASE_WHITELIST**  | File path for the whitelist of account IDs from Firebase.                                      | none (optional)     |
+| Variable                 | Description                                                                                    | Default Value                  |
+| ------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------ |
+| **CONFIG_PATH**          | Path to configuration file. _Only loaded from environment, ignored when read from config file_ | `"./inkheart.toml"`            |
+| **MEDIA_DIR**            | Directory for media files.                                                                     | `"/media"`                     |
+| **IMAGE_DIR**            | Directory for cover images.                                                                    | `"/covers"`                    |
+| **THUMBNAIL_DIR**        | Directory for thumbnails.                                                                      | `"/thumbnails"`                |
+| **BIND_ADDR**            | Address to bind the server to.                                                                 | `"0.0.0.0"`                    |
+| **BIND_PORT**            | Port to bind the server to.                                                                    | `"8080"`                       |
+| **SCAN_INTERVAL**        | Scan interval for re-indexing (in seconds).                                                    | `"600"`                        |
+| **FIREBASE_CONFIG_PATH** | Firebase config json for authentication.                                                       | `"./firebase.json"` (optional) |
+| **FIREBASE_WHITELIST**   | File path for the whitelist of account IDs from Firebase.                                      | none (optional)                |
 
 ## Indexing
 
@@ -124,7 +124,22 @@ The application extracts the first page of each file found in the media director
 
 ### Firebase Authentication
 
-Create a Firebase project and enable the Authentication provider(s) of your choice (Sign-in with google, email, etc). Specify project id in the `FIREBASE_PROJECT_ID` config variable. The application should now require sign-in.
+1. Create a Firebase project and enable the Authentication provider(s) of your choice (Sign-in with Google, email, etc).
+2. In your Firebase project settings, create a web app and get the Firebase configuration.
+3. Save the Firebase configuration as a JSON file in your config directory:
+
+```json
+{
+  "apiKey": "<API KEY>",
+  "authDomain": "your-project.firebaseapp.com",
+  "projectId": "your-project",
+  "storageBucket": "your-project.appspot.com",
+  "messagingSenderId": "1043858130670",
+  "appId": "1:1043858130670:web:c1b1981cc04845939a55ff"
+}
+```
+
+4. Set the path to your Firebase config in FIREBASE_CONFIG_PATH environment variable (default: ./firebase.json).
 
 ### Firebase Whitelist
 
