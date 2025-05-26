@@ -1,3 +1,18 @@
+## [0.9.0] - 2025-05-26
+
+### Changed
+
+- Firebase configuration now requires providing the full Firebase config as a JSON file instead of just the project ID.
+
+### Fixed
+
+- Issues with development scripts due to the new Firebase config method.
+- minor UI issues
+
+### Added
+
+- Lazy loading of images.
+
 # Changelog
 
 All notable changes to this project will be documented in this file.
@@ -7,7 +22,6 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - Collapsible sidebar
-
 
 ## [0.7.0] - Horatio (2024-01-29)
 
