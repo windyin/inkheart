@@ -11,7 +11,10 @@ use serde::Deserialize;
 
 use crate::{
     indexer::{extract_pdf_thumbnail, LookupMap},
-    server::state::{get_config, get_pdfium, AppData},
+    server::{
+        state::{get_config, get_pdfium, AppData},
+        utils::escape_html_attribute,
+    },
 };
 
 #[derive(Deserialize)]
@@ -91,11 +94,13 @@ pub async fn multihandler(
         .get_firebase_config()
         .unwrap_or_else(|| "null".to_string());
 
+    let escaped_firebase_config = escape_html_attribute(&firebase_config);
+
     let hydrated = html
         .replace("$OGTITLE", &title)
         .replace("$OGIMAGE", &img)
         .replace("$INK:USEAUTH", &use_auth)
-        .replace("$INK:FIREBASE_CONFIG", &firebase_config);
+        .replace("$INK:FIREBASE_CONFIG", &escaped_firebase_config);
 
     // response
     Ok(HttpResponse::build(StatusCode::OK)
