@@ -5,7 +5,10 @@ use std::{
 
 use actix_web::{http::StatusCode, web, HttpResponse, Responder};
 
-use crate::server::state::{get_config, AppData};
+use crate::server::{
+    state::{get_config, AppData},
+    utils::escape_html_attribute,
+};
 
 pub async fn index(data: web::Data<Arc<Mutex<AppData>>>) -> io::Result<impl Responder> {
     let html = fs::read_to_string("./public/index.html")?;
@@ -24,13 +27,13 @@ pub async fn index(data: web::Data<Arc<Mutex<AppData>>>) -> io::Result<impl Resp
         .get_firebase_config()
         .unwrap_or_else(|| "null".to_string());
 
-    println!("firebase_config");
+    let escaped_firebase_config = escape_html_attribute(&firebase_config);
 
     let hydrated = html
         .replace("$OGTITLE", &title)
         .replace("$OGIMAGE", &img)
         .replace("$INK:USEAUTH", &use_auth)
-        .replace("$INK:FIREBASE_CONFIG", &firebase_config);
+        .replace("$INK:FIREBASE_CONFIG", &escaped_firebase_config);
 
     // response
     Ok(HttpResponse::build(StatusCode::OK)
