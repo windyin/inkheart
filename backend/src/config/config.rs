@@ -1,8 +1,9 @@
 use config_file::{Config as ConfigFile, ConfigError, File, Source};
 use serde::{Deserialize, Serialize};
-use std::{collections::HashMap, env, path::Path};
+use std::{collections::HashMap, env, fs, path::Path};
 
 const CONFIG_FILE_PATH: &str = "./inkheart.toml";
+const DEFAULT_FIREBASE_CONFIG_PATH: &str = "./firebase.json";
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Config {
@@ -13,6 +14,7 @@ pub struct Config {
     pub bind_addr: String,
     pub bind_port: u16,
     pub scan_interval: u64,
+    pub firebase_config_path: String,
     pub firebase_project_id: Option<String>,
     pub whitelist: Option<String>,
     pub clacks_overhead_msg: String,
@@ -34,8 +36,8 @@ pub struct ConfigToml {
     pub bind_port: Option<u16>,
     #[serde(alias = "SCAN_INTERVAL")]
     pub scan_interval: Option<u64>,
-    #[serde(alias = "FIREBASE_PROJECT_ID")]
-    pub firebase_project_id: Option<String>,
+    #[serde(alias = "FIREBASE_CONFIG_PATH")]
+    pub firebase_config_path: Option<String>,
     #[serde(alias = "FIREBASE_WHITELIST")]
     pub whitelist: Option<String>,
     #[serde(alias = "CLACKS_OVERHEAD")]
@@ -81,9 +83,9 @@ impl Config {
         let scan_interval = env::var_os("SCAN_INTERVAL")
             .and_then(|s| s.to_string_lossy().parse().ok())
             .unwrap_or(600);
-        let firebase_project_id = env::var_os("FIREBASE_PROJECT_ID")
+        let firebase_config_path = env::var_os("FIREBASE_CONFIG_PATH")
             .map(|s| s.to_string_lossy().into_owned())
-            .filter(|s| !s.is_empty());
+            .unwrap_or(DEFAULT_FIREBASE_CONFIG_PATH.to_string());
         let whitelist = env::var_os("FIREBASE_WHITELIST")
             .map(|s| s.to_string_lossy().into_owned())
             .filter(|s| !s.is_empty());
@@ -92,7 +94,7 @@ impl Config {
             .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or("GNU Terry Pratchet".to_string());
 
-        Config {
+        let mut config = Config {
             config_path,
             media_root,
             cover_root,
@@ -100,10 +102,16 @@ impl Config {
             bind_addr,
             bind_port,
             scan_interval,
-            firebase_project_id,
+            firebase_config_path,
+            firebase_project_id: None,
             whitelist,
             clacks_overhead_msg,
-        }
+        };
+
+        // Try to load Firebase Project ID from config file
+        config.load_firebase_project_id();
+
+        config
     }
 
     pub fn load_config() -> Config {
@@ -148,7 +156,12 @@ impl Config {
         })();
 
         match conf {
-            Ok(conf) => conf,
+            Ok(mut conf) => {
+                // Try to load Firebase Project ID from config file
+                conf.load_firebase_project_id();
+                println!("{:?}", conf);
+                conf
+            }
             Err(e) => {
                 println!(
                     "config error: {}, falling back to environment",
@@ -156,6 +169,29 @@ impl Config {
                 );
                 base
             }
+        }
+    }
+
+    pub fn load_firebase_project_id(&mut self) {
+        if Path::new(&self.firebase_config_path).exists() {
+            if let Ok(content) = fs::read_to_string(&self.firebase_config_path) {
+                if let Ok(config) = serde_json::from_str::<serde_json::Value>(&content) {
+                    if let Some(project_id) = config.get("projectId").and_then(|v| v.as_str()) {
+                        self.firebase_project_id = Some(project_id.to_string());
+                    }
+                }
+            }
+        }
+    }
+
+    pub fn get_firebase_config(&self) -> Option<String> {
+        if Path::new(&self.firebase_config_path).exists() {
+            match fs::read_to_string(&self.firebase_config_path) {
+                Ok(content) => Some(content),
+                Err(_) => None,
+            }
+        } else {
+            None
         }
     }
 }

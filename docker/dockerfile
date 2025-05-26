@@ -52,7 +52,7 @@ RUN cargo build --target x86_64-unknown-linux-gnu --release
 ####################################################################################################
 ## Vite Builder
 ####################################################################################################
-ARG FIREBASE_PROJECT_ID
+ARG FIREBASE_CONFIG
 ARG VITE_ENV
 FROM node:20.11-slim AS node_builder
 
@@ -66,10 +66,10 @@ COPY ["VERSION", "../"]
 
 COPY ["frontend", "./"]
 
-ARG FIREBASE_PROJECT_ID
+ARG FIREBASE_CONFIG
 ARG VITE_ENV
 
-ENV FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID}
+ENV FIREBASE_CONFIG=${FIREBASE_CONFIG}
 ENV VITE_ENV=${VITE_ENV}
 
 COPY ./docker/scripts/frontend.sh .

@@ -10,9 +10,12 @@ if ($basicauth -and $firebase) {
     exit
 }
 
-$dockerComposeCommand = "docker compose -f dev/docker-compose.dev.yml"
+# Default to standard .env file if no auth specified
+$envFile = "dev/.env"  # Path for --env-file (includes dev/)
+$envFileName = ".env"  # For COMPOSE_ENV_FILE (no dev/ prefix)
 
 if ($basicauth) {
+    Write-Host "loading basic auth env"
     $username, $password = $credentials -split ":", 2
 
     # Compute hash over password
@@ -28,14 +31,59 @@ if ($basicauth) {
     $htpasswdEntry | Out-File -FilePath $htpasswdFile -Encoding ASCII
 
     # use basic auth env
-    $dockerComposeCommand += " --env-file dev/.env.basicauth"
+    $envFile = "dev/.env.basicauth"
+    $envFileName = ".env.basicauth"
 }
 
 if ($firebase) {
     # use firebase env
-    $dockerComposeCommand += " --env-file dev/.env.firebase"
+    Write-Host "loading firebase env"
+    $envFile = "dev/.env.firebase"
+    $envFileName = ".env.firebase"
+    
+    # Read the Firebase config file content
+    $firebaseConfigPath = "dev/data/config/firebase.json"
+    if (Test-Path $firebaseConfigPath) {
+        Write-Host "Found Firebase config at $firebaseConfigPath"
+        $firebaseConfig = Get-Content -Path $firebaseConfigPath -Raw
+        
+        # Create a temporary env file by copying the original
+        $tempEnvFile = "dev/.env.firebase.temp"
+        Copy-Item -Path $envFile -Destination $tempEnvFile
+        
+        # Properly escape the JSON for build arg
+        $escapedConfig = $firebaseConfig.Replace('"', '\"').Replace("`n", "").Replace("`r", "")
+        
+        # Check if the file ends with a newline, add one if it doesn't
+        $content = Get-Content -Path $tempEnvFile -Raw
+        if ($content -and -not $content.EndsWith("`n")) {
+            Add-Content -Path $tempEnvFile -Value "" -NoNewline
+        }
+        
+        # Add Firebase config to temp env file on a new line
+        Add-Content -Path $tempEnvFile -Value "`nFIREBASE_CONFIG=`"$escapedConfig`""
+        
+        # Use the temp env file
+        $envFile = $tempEnvFile
+        Write-Host "Using temporary env file with injected Firebase config as build arg"
+    } else {
+        Write-Host "Warning: Firebase config file not found at $firebaseConfigPath"
+        Write-Host "Continuing with standard Firebase env file without config"
+    }
 }
 
-$dockerComposeCommand += " watch"
+Write-Host "Using env file: $envFile (docker compose) / $envFileName (for container)"
 
+# Set the COMPOSE_ENV_FILE environment variable to just the filename WITHOUT the dev/ prefix
+$Env:COMPOSE_ENV_FILE = $envFileName
+
+# Run docker compose with the env file INCLUDING the dev/ prefix
+$dockerComposeCommand = "docker compose -f dev/docker-compose.dev.yml --env-file $envFile watch"
+
+Write-Host "running docker: $dockerComposeCommand"
 Invoke-Expression $dockerComposeCommand
+
+# Cleanup temp file if created
+if ($firebase -and (Test-Path "dev/.env.firebase.temp")) {
+    Remove-Item "dev/.env.firebase.temp"
+}

@@ -7,6 +7,11 @@
     height: 100%;
   }
 
+  .container.loading {
+    display: flex;
+    justify-content: center;
+  }
+
   .sidebar {
     grid-area: sidebar;
     height: 100%;
@@ -147,7 +152,7 @@
   }
 </script>
 
-<div class="container">
+<div class="container" class:loading="{loading}">
   {#if !loading}
     <div class="overlay" class:show="{sidebarOpen}"></div>
     <div class="hamburger" class:open="{sidebarOpen}">

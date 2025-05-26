@@ -20,10 +20,17 @@ pub async fn index(data: web::Data<Arc<Mutex<AppData>>>) -> io::Result<impl Resp
         false => "false",
     };
 
+    let firebase_config = config
+        .get_firebase_config()
+        .unwrap_or_else(|| "null".to_string());
+
+    println!("firebase_config");
+
     let hydrated = html
         .replace("$OGTITLE", &title)
         .replace("$OGIMAGE", &img)
-        .replace("$INK:USEAUTH", &use_auth);
+        .replace("$INK:USEAUTH", &use_auth)
+        .replace("$INK:FIREBASE_CONFIG", &firebase_config);
 
     // response
     Ok(HttpResponse::build(StatusCode::OK)

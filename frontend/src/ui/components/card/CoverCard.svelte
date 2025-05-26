@@ -65,22 +65,80 @@
       font-size: 0.6rem;
     }
   }
+
+  /* shimmer keyframes */
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  /* skeleton shimmer placeholder */
+  .skeleton {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 37%, #f0f0f0 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+  }
 </style>
 
 <script lang="ts">
+  import { onMount } from 'svelte'
   import Card from './Card.svelte'
 
   export let src = ''
   export let title = ''
-
   export let small = false
+
+  let containerElement: HTMLDivElement
+  let isVisible = false
+  let loaded = false
+  let observer: IntersectionObserver
+
+  onMount(() => {
+    if (!containerElement) return
+
+    observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          isVisible = true
+          observer.disconnect()
+        }
+      },
+      {
+        rootMargin: '100px',
+        threshold: 0.1,
+      },
+    )
+
+    observer.observe(containerElement)
+
+    return () => observer.disconnect()
+  })
+
+  const onLoad = () => {
+    loaded = true
+  }
 </script>
 
 <Card padding="{false}">
-  <div class="container {small ? 'small' : ''}">
-    <img src="{src}" alt="{title}" />
+  <div bind:this="{containerElement}" class="container {small ? 'small' : ''}">
+    {#if !loaded}
+      <div class="skeleton"></div>
+    {/if}
+    {#if isVisible}
+      <img src="{src}" alt="{title}" on:load="{onLoad}" style="display: {loaded ? 'block' : 'none'}" />
+    {/if}
   </div>
+
   {#if title}
-    <div class="details {small ? 'small' : ''}"><span title="{title}" class="title">{title}</span></div>
+    <div class="details {small ? 'small' : ''}">
+      <span title="{title}" class="title">{title}</span>
+    </div>
   {/if}
 </Card>
