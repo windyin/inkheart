@@ -132,12 +132,10 @@ push-to-registry:
   script:
     - docker load -i image/inkheart.tar
     - PACKAGE_VERSION=$(grep ^version= VERSION | cut -d'=' -f2 | tr -d '[:space:]')
-    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-      --tag "$DOCKERHUB_USER/inkheart:${PACKAGE_VERSION}"
-      --tag "$DOCKERHUB_USER/inkheart:latest"
-      --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-      --tag $CI_REGISTRY_IMAGE:${PACKAGE_VERSION}
-      --tag $CI_REGISTRY_IMAGE:latest
+    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA "$DOCKERHUB_USER/inkheart:${PACKAGE_VERSION}"
+    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA "$DOCKERHUB_USER/inkheart:latest"
+    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:${PACKAGE_VERSION}
+    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:latest
     - docker push $CI_REGISTRY_IMAGE:${PACKAGE_VERSION}
     - docker push $CI_REGISTRY_IMAGE:latest
     - docker login -u $DOCKERHUB_USER -p $DOCKERHUB_PASSWORD $DOCKERHUB_REGISTRY
