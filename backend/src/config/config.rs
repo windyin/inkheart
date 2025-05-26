@@ -1,6 +1,5 @@
 use config_file::{Config as ConfigFile, ConfigError, File, Source};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use std::{collections::HashMap, env, fs, path::Path};
 
 const CONFIG_FILE_PATH: &str = "./inkheart.toml";

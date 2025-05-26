@@ -94,7 +94,8 @@ pub async fn multihandler(
     let hydrated = html
         .replace("$OGTITLE", &title)
         .replace("$OGIMAGE", &img)
-        .replace("$INK:USEAUTH", &use_auth);
+        .replace("$INK:USEAUTH", &use_auth)
+        .replace("$INK:FIREBASE_CONFIG", &firebase_config);
 
     // response
     Ok(HttpResponse::build(StatusCode::OK)
