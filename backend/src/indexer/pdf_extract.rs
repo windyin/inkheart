@@ -12,10 +12,24 @@ pub fn extract_pdf_cover(
     cover_name: &String,
     file_path: &String,
     pdfium: Arc<BindingsWrapper>,
+    legacy_cover_name: Option<&String>, // new param
 ) -> Result<(), String> {
-    let cover_file = std::path::Path::new(cover_path).join(cover_name);
+    let new_cover_file = std::path::Path::new(cover_path).join(cover_name);
 
-    extract_pdf_page(file_path, &cover_file, 0, 900, 2000, pdfium)?;
+    if let Some(legacy_name) = legacy_cover_name {
+        let legacy_cover_file = std::path::Path::new(cover_path).join(legacy_name);
+
+        if legacy_cover_file.exists() {
+            println!("Legacy cover found, renaming to new cover name");
+            // Rename (move) legacy cover to new cover name
+            std::fs::rename(&legacy_cover_file, &new_cover_file)
+                .map_err(|e| format!("Failed to rename legacy cover: {}", e))?;
+            return Ok(());
+        }
+    }
+
+    // If no legacy cover or it does not exist, extract as usual
+    extract_pdf_page(file_path, &new_cover_file, 0, 900, 2000, pdfium)?;
 
     Ok(())
 }
@@ -97,8 +111,54 @@ mod tests {
             &"sample.jpg".to_string(),
             &"./test/sample.pdf".to_string(),
             pdfium,
+            None,
         );
         assert!(result.is_ok(), "Failed to extract pdf cover! {:?}", result);
         fs::remove_file(Path::new("./test/sample.jpg")).ok();
+    }
+
+    #[test]
+    fn legacy_cover_migration() {
+        let pdfium = init_pdfium();
+
+        let cover_path = "./test";
+        let legacy_cover = "legacy-sample.jpg";
+        let new_cover = "sample.jpg";
+
+        let legacy_cover_path = Path::new(cover_path).join(legacy_cover);
+        let new_cover_path = Path::new(cover_path).join(new_cover);
+
+        // Ensure clean state before test
+        if legacy_cover_path.exists() {
+            fs::remove_file(&legacy_cover_path).unwrap();
+        }
+        if new_cover_path.exists() {
+            fs::remove_file(&new_cover_path).unwrap();
+        }
+
+        // Create dummy legacy cover file
+        fs::write(&legacy_cover_path, b"dummy legacy content").unwrap();
+
+        // Call extract_pdf_cover with legacy_cover_name set
+        let result = extract_pdf_cover(
+            &cover_path.to_string(),
+            &new_cover.to_string(),
+            &format!("{}/sample.pdf", cover_path),
+            pdfium,
+            Some(&legacy_cover.to_string()),
+        );
+        assert!(result.is_ok(), "Legacy migration failed: {:?}", result);
+
+        // Legacy file should be gone (renamed)
+        assert!(!legacy_cover_path.exists(), "Legacy cover was not renamed");
+
+        // New cover file should exist
+        assert!(
+            new_cover_path.exists(),
+            "New cover file missing after migration"
+        );
+
+        // Cleanup
+        fs::remove_file(&new_cover_path).ok();
     }
 }

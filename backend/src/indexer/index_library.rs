@@ -38,6 +38,7 @@ pub fn scan_library(state: Arc<Mutex<AppData>>) -> Result<(), String> {
                     &item.cover_name,
                     &item.file_path,
                     pdfium.clone().unwrap(),
+                    Some(&item.cover_name_legacy),
                 )?;
             }
         }
