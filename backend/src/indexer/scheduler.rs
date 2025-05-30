@@ -1,20 +1,17 @@
 // Scheduler, and trait for .seconds(), .minutes(), etc.
 use clokwerk::{AsyncScheduler, TimeUnits};
 // Import week days and WeekDay
+use crate::AppState;
 use std::io;
-use std::sync::{Arc, Mutex};
 use std::time::Duration;
-
-use crate::server::state::get_config;
-use crate::AppData;
 
 use super::scan_library;
 
-pub fn start_scheduled_indexer(state: &Arc<Mutex<AppData>>) -> io::Result<()> {
+pub fn start_scheduled_indexer(state: &AppState) -> io::Result<()> {
     // Create a new scheduler
     let mut scheduler = AsyncScheduler::new();
 
-    let config = get_config(&state)?;
+    let config = state.get_config()?;
 
     let state = state.clone();
 

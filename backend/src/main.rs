@@ -3,10 +3,7 @@ mod indexer;
 mod pdfium;
 mod server;
 
-use std::{
-    path::Path,
-    sync::{Arc, Mutex},
-};
+use std::path::Path;
 
 use config::Config;
 use firebase_admin_auth_rs::jwk_auth::JwkAuth;
@@ -14,7 +11,7 @@ use firebase_admin_auth_rs::jwk_auth::JwkAuth;
 use indexer::{start_scheduled_indexer, LookupMap};
 use server::{start_server, state::AppData};
 
-use crate::pdfium::bindings::init_pdfium;
+use crate::{pdfium::bindings::init_pdfium, server::state::AppState};
 
 /* import version data from build script artifact */
 /* literally just testing cache hit or not */
@@ -32,12 +29,13 @@ async fn main() -> std::io::Result<()> {
         None => None,
     };
 
-    let state = Arc::new(Mutex::new(AppData {
+    let state = AppState::new(AppData {
         lookup_table: LookupMap::from_dir(&Path::new(&config.media_root.clone())),
         config,
         auth,
         pdfium,
-    }));
+        is_indexer_running: false,
+    });
 
     match start_scheduled_indexer(&state) {
         Ok(_) => (),

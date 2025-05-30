@@ -1,5 +1,6 @@
 use std::{
     io,
+    ops::Deref,
     sync::{Arc, Mutex},
 };
 
@@ -12,20 +13,44 @@ pub struct AppData {
     pub config: Config,
     pub auth: Option<JwkAuth>,
     pub pdfium: Arc<BindingsWrapper>,
+    pub is_indexer_running: bool,
 }
 
-pub fn get_config(state: &Arc<Mutex<AppData>>) -> io::Result<Config> {
-    let data = state.clone();
+#[derive(Clone)]
+pub struct AppState(pub Arc<Mutex<AppData>>);
 
-    let data = data.lock().map_err(|_e| io::ErrorKind::Other)?;
+impl AppState {
+    pub fn new(app_data: AppData) -> Self {
+        AppState(Arc::new(Mutex::new(app_data)))
+    }
 
-    Ok(data.config.clone())
+    pub fn get_config(&self) -> io::Result<Config> {
+        let data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
+        Ok(data.config.clone())
+    }
+
+    pub fn get_pdfium(&self) -> io::Result<Arc<BindingsWrapper>> {
+        let data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
+        Ok(data.pdfium.clone())
+    }
+
+    pub fn get_indexer_status(&self) -> io::Result<bool> {
+        let data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
+        Ok(data.is_indexer_running)
+    }
+
+    pub fn set_indexer_status(&self, status: bool) -> io::Result<()> {
+        let mut data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
+        data.is_indexer_running = status;
+        Ok(())
+    }
 }
 
-pub fn get_pdfium(state: &Arc<Mutex<AppData>>) -> io::Result<Arc<BindingsWrapper>> {
-    let data = state.clone();
+// Optional: allow dereferencing to Arc<Mutex<AppData>> if needed
+impl Deref for AppState {
+    type Target = Arc<Mutex<AppData>>;
 
-    let data = data.lock().map_err(|_e| io::ErrorKind::Other)?;
-
-    Ok(data.pdfium.clone())
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }

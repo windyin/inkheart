@@ -1,18 +1,15 @@
-use std::sync::{Arc, Mutex};
-
 use actix_web::{web, App, HttpServer};
 
-use crate::server::{
-    endpoints::{file, image, index, item, mediaroot, multihandler, search, thumbnail},
-    state::get_config,
+use crate::server::endpoints::{
+    file, image, index, item, mediaroot, multihandler, search, thumbnail,
 };
 
-use super::state::AppData;
+use super::state::AppState;
 
-pub async fn start_server(state: &Arc<Mutex<AppData>>) -> std::io::Result<()> {
+pub async fn start_server(state: &AppState) -> std::io::Result<()> {
     println!("Server started");
 
-    let config = get_config(state)?;
+    let config = state.get_config()?;
 
     let state = state.clone();
 

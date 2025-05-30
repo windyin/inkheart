@@ -1,0 +1,40 @@
+use std::io;
+
+use actix_web::{get, post, web, Responder};
+use serde::Serialize;
+
+use crate::{
+    indexer::scan_library,
+    server::{auth::FirebaseUser, state::AppState},
+};
+
+#[derive(Clone, Serialize, Debug)]
+struct IndexerStatus {
+    running: bool,
+}
+
+#[post("/indexer/start")]
+pub async fn indexer_start(
+    data: web::Data<AppState>,
+    _user: FirebaseUser,
+) -> io::Result<impl Responder> {
+    let state = data.get_ref().clone();
+    actix_web::rt::spawn(async move {
+        if let Err(e) = scan_library(state) {
+            eprintln!("Indexer task failed: {}", e);
+        }
+    });
+
+    Ok(actix_web::HttpResponse::Accepted().finish())
+}
+
+#[get("/indexer/status")]
+pub async fn indexer_status(
+    data: web::Data<AppState>,
+    _user: FirebaseUser,
+) -> io::Result<impl Responder> {
+    let status = data.get_indexer_status()?;
+    let response = IndexerStatus { running: status };
+
+    Ok(web::Json(response))
+}
