@@ -185,7 +185,7 @@
 
   $: loadDirectory(directory)
 
-  onMount(async function () {
+  onMount(async () => {
     await loadDirectory(directory)
   })
 

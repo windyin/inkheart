@@ -136,14 +136,14 @@
   })
 
   const checkAuth = () => {
-    return authStore.subscribe((user: any) => {
+    return authStore.subscribe((user) => {
       if (!user) {
         logged_in = false
         loading = false
         navigate('/login')
       } else {
         logged_in = true
-        user.getIdToken().then(function (idToken) {
+        user.getIdToken().then((idToken) => {
           setToken(idToken)
           loading = false
         })

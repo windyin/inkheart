@@ -57,7 +57,7 @@
   let location = useLocation()
 
   const getHashValue = (key: string) => {
-    var matches = $location.hash.match(new RegExp(key + '=([^&]*)'))
+    const matches = $location.hash.match(new RegExp(`${key}=([^&]*)`))
     return matches ? matches[1] : null
   }
 

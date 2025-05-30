@@ -61,9 +61,9 @@
   const navigate = useNavigate()
 
   onMount(() => {
-    return authStore.subscribe((user: any) => {
+    return authStore.subscribe((user) => {
       if (user) {
-        user.getIdToken().then(function (idToken) {
+        user.getIdToken().then((idToken) => {
           setToken(idToken)
           navigate('/')
         })

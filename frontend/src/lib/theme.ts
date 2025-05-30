@@ -3,7 +3,7 @@ import type { Theme } from '../stores/options'
 import { selectedTheme } from '../stores/options'
 
 const initTheme = () => {
-  let selected = get(selectedTheme)
+  const selected = get(selectedTheme)
 
   setThemeOverride(selected)
 
@@ -26,25 +26,25 @@ const setThemeOverride = (theme: Theme) => {
 }
 
 const getSystemTheme = (): 'dark' | 'light' => {
-  let systemTheme: Theme =
+  const systemTheme: Theme =
     window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 
   return systemTheme
 }
 
 const getActiveTheme = (): 'light' | 'dark' => {
-  let systemTheme = getSystemTheme()
-  let selected: Theme = get(selectedTheme)
+  const systemTheme = getSystemTheme()
+  const selected: Theme = get(selectedTheme)
 
-  let active = selected === 'system' ? systemTheme : selected
+  const active = selected === 'system' ? systemTheme : selected
 
   return active
 }
 
 const updateTheme = (theme: Theme) => {
-  let systemTheme = getSystemTheme()
+  const systemTheme = getSystemTheme()
 
-  let themeToSet = theme === systemTheme ? 'system' : theme
+  const themeToSet = theme === systemTheme ? 'system' : theme
 
   selectedTheme.set(themeToSet)
 }

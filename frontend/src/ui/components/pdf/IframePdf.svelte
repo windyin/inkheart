@@ -25,11 +25,11 @@
   import { getActiveTheme } from '../../../lib/theme'
 
   export let page = 1
-  export let file
+  export let file: string
 
   export let previewTitle = 'Inkheart'
 
-  let page_internal = page
+  const page_internal = page
 
   let iframe: HTMLIFrameElement
 
@@ -56,9 +56,9 @@
   }
 
   const buildOutline = async () => {
-    let numPages = pdfApp.pdfViewer.pdfDocument.numPages
-    let root: OutlineItem[] = await pdfApp.pdfViewer.pdfDocument.getOutline()
-    let map = {}
+    const numPages = pdfApp.pdfViewer.pdfDocument.numPages
+    const root: OutlineItem[] = await pdfApp.pdfViewer.pdfDocument.getOutline()
+    const map = {}
     for (const item of root) {
       await walkOutline(item, map)
     }
@@ -78,7 +78,7 @@
 
   const walkOutline = async (item: OutlineItem, acc: any) => {
     try {
-      let index = await pdfApp.pdfViewer.pdfDocument.getPageIndex(item.dest[0])
+      const index = await pdfApp.pdfViewer.pdfDocument.getPageIndex(item.dest[0])
       if (index !== undefined && index !== null && acc[index + 1] === undefined) {
         acc[index + 1] = item.title
       }
@@ -92,7 +92,7 @@
   const pdfload = () => {
     if (iframe.contentWindow) {
       pdfApp = (iframe.contentWindow as any).PDFViewerApplication
-      pdfApp.initializedPromise.then(function () {
+      pdfApp.initializedPromise.then(() => {
         pdfApp.eventBus.on('pagesinit', (e) => {
           //buildOutline()
         })
@@ -114,7 +114,10 @@
 
   // Theme fix
 
-  $: $selectedTheme && applyTheme()
+  $: $selectedTheme &&
+    (() => {
+      applyTheme()
+    })
 
   const applyTheme = () => {
     if (!iframe?.contentDocument) return

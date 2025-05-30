@@ -1,6 +1,6 @@
 // firebase.ts
 import { memoize } from 'lodash'
-import { initializeApp } from 'firebase/app'
+import { initializeApp, type FirebaseApp } from 'firebase/app'
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from 'firebase/auth'
 import { getMeta } from '../utils/meta'
 
@@ -23,4 +23,10 @@ export const initFirebase = memoize(() => {
   const app = initializeApp(firebaseConfig)
   const auth = getAuth(app)
   return { app, auth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup }
-})
+}) as () => {
+  app: ReturnType<typeof initializeApp>
+  auth: ReturnType<typeof getAuth>
+  onAuthStateChanged: typeof onAuthStateChanged
+  GoogleAuthProvider: typeof GoogleAuthProvider
+  signInWithPopup: typeof signInWithPopup
+}

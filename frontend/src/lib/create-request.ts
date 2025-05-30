@@ -8,9 +8,9 @@ const createRequest = (
   method: string,
   headers?: { [key: string]: string }
 ): [string, RequestInit] => {
-  let { api_base_url } = config
+  const { api_base_url } = config
 
-  const authHeader = get(usingAuth) ? { Authorization: 'Bearer ' + getToken() } : {}
+  const authHeader = get(usingAuth) ? { Authorization: `Bearer ${getToken()}` } : {}
   const headerObject = headers ? { ...headers, ...authHeader } : authHeader
 
   const options =
