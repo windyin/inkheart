@@ -23,6 +23,8 @@
   import { getMeta } from '../../../utils/meta'
   import { selectedTheme } from '../../../stores/options'
   import { getActiveTheme } from '../../../lib/theme'
+  import IframeToolbarBackButton from './IframeToolbarBackButton.svelte'
+  import { navigate } from 'svelte-navigator'
 
   export let page = 1
   export let file: string
@@ -109,6 +111,7 @@
 
   const handleIframeLoad = () => {
     applyTheme()
+    injectToolbarControls()
     pdfload()
   }
 
@@ -118,6 +121,20 @@
     (() => {
       applyTheme()
     })
+
+  const injectToolbarControls = () => {
+    if (!iframe?.contentDocument) return
+
+    new IframeToolbarBackButton({
+      target: document.body, // mounting to outside DOM, since it injects internally
+      props: {
+        iframe,
+        onBack: () => {
+          navigate(-1)
+        },
+      },
+    })
+  }
 
   const applyTheme = () => {
     if (!iframe?.contentDocument) return
