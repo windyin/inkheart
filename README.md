@@ -99,7 +99,7 @@ The configuration is cumulative, meaning that values from different configuratio
 | **MEDIA_DIR**            | Directory for media files.                                                                     | `"/media"`                     |
 | **IMAGE_DIR**            | Directory for cover images.                                                                    | `"/covers"`                    |
 | **THUMBNAIL_DIR**        | Directory for thumbnails.                                                                      | `"/thumbnails"`                |
-| **BIND_ADDR**            | Address to bind the server to.                                                                 | `"0.0.0.0"`                    |
+| **BIND_ADDR**            | Address to bind the server to.                                                                 | `"127.0.0.1"`                    |
 | **BIND_PORT**            | Port to bind the server to.                                                                    | `"8080"`                       |
 | **SCAN_INTERVAL**        | Scan interval for re-indexing (in seconds).                                                    | `"600"`                        |
 | **COVER_WIDTH**          | Width in pixels for the cover images.                                                          | `900`                          |
