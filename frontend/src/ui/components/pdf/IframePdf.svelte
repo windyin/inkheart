@@ -20,14 +20,18 @@
 
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { navigate } from 'svelte-navigator'
   import { getMeta } from '../../../utils/meta'
   import { selectedTheme } from '../../../stores/options'
-  import { getActiveTheme } from '../../../lib/theme'
+  import { getActiveTheme, updateTheme } from '../../../lib/theme'
+
   import IframeToolbarBackButton from './IframeToolbarBackButton.svelte'
-  import { navigate } from 'svelte-navigator'
+  import IframeToolbarDarkModeButton from './IframeToolbarDarkModeButton.svelte'
+  import app from '../../../main'
 
   export let page = 1
   export let file: string
+  export let showBackButton = true
 
   export let previewTitle = 'Inkheart'
 
@@ -125,12 +129,26 @@
   const injectToolbarControls = () => {
     if (!iframe?.contentDocument) return
 
-    new IframeToolbarBackButton({
+    if (showBackButton) {
+      new IframeToolbarBackButton({
+        target: document.body, // mounting to outside DOM, since it injects internally
+        props: {
+          iframe,
+          onBack: () => {
+            navigate(-1)
+          },
+        },
+      })
+    }
+
+    new IframeToolbarDarkModeButton({
       target: document.body, // mounting to outside DOM, since it injects internally
       props: {
         iframe,
-        onBack: () => {
-          navigate(-1)
+        onToggle: () => {
+          const newTheme = getActiveTheme() === 'dark' ? 'light' : 'dark'
+          updateTheme(newTheme)
+          applyTheme()
         },
       },
     })

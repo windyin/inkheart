@@ -25,7 +25,6 @@
       style.id = styleId
       style.textContent = `
         .injector {
-          cursor: pointer;
           display: flex;
           align-items: center;
           margin: 0 8px;
@@ -49,6 +48,7 @@
     container.className = 'injector'
     container.setAttribute('role', 'button')
     container.setAttribute('tabindex', '-1')
+    container.setAttribute('title', 'Back to library')
     container.addEventListener('click', onBack)
 
     container.appendChild(innerWrapper)
