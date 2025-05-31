@@ -38,6 +38,7 @@
 - Direct linking to specific pages
 - Optional authentication via Firebase Auth with whitelisting
 - Light and dark color themes
+- Basic search
 
 ## Limitations
 
@@ -63,22 +64,15 @@ services:
     container_name: inkheart
     network_mode: bridge
     ports:
-      - 8080:8080/tcp
-    volumes:
+      - 8080:8080/tcp    volumes:
       - /path/to/media:/media # The path where you're storing your PDF files
-      - /path/to/covers:/covers # This is where the first page of each file will be extracted to to serve as a thumbnail cover
+      - /path/to/covers:/covers # This is where the first page of each file will be extracted to to serve as a library cover
       - /path/to/config:/config # Config folder, e.g for whitelist file
       - /path/to/thumbnails:/thumbnails # This folder will contain thumbnails generated for OpenGraph preview of pages when linking.
     environment:
       - MEDIA_DIR=/media
-      - IMAGE_DIR=/covers
-      - THUMBNAIL_DIR=/thumbnails
       - CONFIG_PATH=/config/inkheart.toml # path to a config file
-      - BIND_ADDR=0.0.0.0
-      - BIND_PORT=8080
-      - SCAN_INTERVAL=600 # Scan interval in seconds
-      - FIREBASE_CONFIG_PATH=/config/firebase.json # Optional firebase config if you want to use firebase authentication
-      - FIREBASE_WHITELIST=/config/whitelist.cfg # whitelist of account ids from firebase.
+      - BIND_ADDR=0.0.0.0 # Only needed if you want to change from default
     restart: always
 ```
 
@@ -107,8 +101,37 @@ The configuration is cumulative, meaning that values from different configuratio
 | **BIND_ADDR**            | Address to bind the server to.                                                                 | `"0.0.0.0"`                    |
 | **BIND_PORT**            | Port to bind the server to.                                                                    | `"8080"`                       |
 | **SCAN_INTERVAL**        | Scan interval for re-indexing (in seconds).                                                    | `"600"`                        |
+| **COVER_WIDTH**          | Width in pixels for the cover images.                                                          | `900`                          |
+| **THUMBNAIL_WIDTH**      | Width in pixels for page thumbnails used in previews.                                          | `300`                          |
 | **FIREBASE_CONFIG_PATH** | Firebase config json for authentication.                                                       | `"./firebase.json"` (optional) |
 | **FIREBASE_WHITELIST**   | File path for the whitelist of account IDs from Firebase.                                      | none (optional)                |
+
+### TOML Configuration Example
+
+Instead of setting all configuration options via environment variables, you can use a TOML configuration file. Below is an example that includes all available configuration options:
+
+```toml
+# inkheart.toml
+# Note: CONFIG_PATH is only read from environment variables, not from this file
+
+# Directory paths
+MEDIA_DIR = "/media"
+IMAGE_DIR = "/covers"
+THUMBNAIL_DIR = "/thumbnails"
+
+# Server configuration
+BIND_ADDR = "0.0.0.0"
+BIND_PORT = 8080
+SCAN_INTERVAL = 600
+
+# Image dimensions
+COVER_WIDTH = 900
+THUMBNAIL_WIDTH = 300
+
+# Firebase authentication (optional)
+FIREBASE_CONFIG_PATH = "/config/firebase.json"
+FIREBASE_WHITELIST = "/config/whitelist.cfg"
+```
 
 ## Indexing
 

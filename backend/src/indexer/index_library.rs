@@ -32,12 +32,13 @@ pub fn scan_library(state: AppState) -> Result<(), String> {
 
     println!("Running indexer...");
 
-    let (mut lookup, cover_root, pdfium) = match state.lock() {
+    let (mut lookup, cover_root, pdfium, cover_width) = match state.lock() {
         Ok(mut data) => {
             println!("Update lookup table...");
 
             let lookup_table = LookupMap::from_dir(Path::new(&data.config.media_root));
             let cover_root = data.config.cover_root.clone();
+            let cover_width = data.config.cover_width as i32;
             let pdfium = data.pdfium.clone();
 
             data.lookup_table = lookup_table.clone();
@@ -45,7 +46,7 @@ pub fn scan_library(state: AppState) -> Result<(), String> {
             drop(data);
 
             println!("Lookup table updated...");
-            (lookup_table, cover_root, pdfium)
+            (lookup_table, cover_root, pdfium, cover_width)
         }
         Err(e) => {
             println!("Failed to acquire lock: {}", e);
@@ -61,6 +62,7 @@ pub fn scan_library(state: AppState) -> Result<(), String> {
                 &item.file_path,
                 pdfium.clone(),
                 Some(&item.cover_name_legacy),
+                cover_width,
             )?;
         }
     }

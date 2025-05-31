@@ -14,6 +14,8 @@ pub struct Config {
     pub bind_addr: String,
     pub bind_port: u16,
     pub scan_interval: u64,
+    pub cover_width: u32,
+    pub thumbnail_width: u32,
     pub firebase_config_path: String,
     pub firebase_project_id: Option<String>,
     pub whitelist: Option<String>,
@@ -34,6 +36,10 @@ pub struct ConfigToml {
     pub bind_addr: Option<String>,
     #[serde(alias = "BIND_PORT")]
     pub bind_port: Option<u16>,
+    #[serde(alias = "COVER_WIDTH")]
+    pub cover_width: Option<u32>,
+    #[serde(alias = "THUMBNAIL_WIDTH")]
+    pub thumbnail_width: Option<u32>,
     #[serde(alias = "SCAN_INTERVAL")]
     pub scan_interval: Option<u64>,
     #[serde(alias = "FIREBASE_CONFIG_PATH")]
@@ -73,7 +79,7 @@ impl Config {
             .unwrap_or("./covers".to_string());
         let thumbnail_root = env::var_os("THUMBNAIL_DIR")
             .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or("./covers".to_string());
+            .unwrap_or("./thumbnails".to_string());
         let bind_addr = env::var_os("BIND_ADDR")
             .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or("127.0.0.1".to_string());
@@ -83,6 +89,12 @@ impl Config {
         let scan_interval = env::var_os("SCAN_INTERVAL")
             .and_then(|s| s.to_string_lossy().parse().ok())
             .unwrap_or(600);
+        let cover_width = env::var_os("COVER_WIDTH")
+            .and_then(|s| s.to_string_lossy().parse().ok())
+            .unwrap_or(900);
+        let thumbnail_width = env::var_os("THUMBNAIL_WIDTH")
+            .and_then(|s| s.to_string_lossy().parse().ok())
+            .unwrap_or(300);
         let firebase_config_path = env::var_os("FIREBASE_CONFIG_PATH")
             .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or(DEFAULT_FIREBASE_CONFIG_PATH.to_string());
@@ -102,6 +114,8 @@ impl Config {
             bind_addr,
             bind_port,
             scan_interval,
+            cover_width,
+            thumbnail_width,
             firebase_config_path,
             firebase_project_id: None,
             whitelist,

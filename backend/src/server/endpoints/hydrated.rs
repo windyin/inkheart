@@ -65,6 +65,7 @@ pub async fn multihandler(
             page,
             &record.file_path,
             pdfium,
+            config.thumbnail_width as i32,
         )
         .await
         .ok();

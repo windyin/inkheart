@@ -12,7 +12,8 @@ pub fn extract_pdf_cover(
     cover_name: &String,
     file_path: &String,
     pdfium: Arc<BindingsWrapper>,
-    legacy_cover_name: Option<&String>, // new param
+    legacy_cover_name: Option<&String>,
+    width: i32,
 ) -> Result<(), String> {
     let new_cover_file = std::path::Path::new(cover_path).join(cover_name);
 
@@ -29,7 +30,7 @@ pub fn extract_pdf_cover(
     }
 
     // If no legacy cover or it does not exist, extract as usual
-    extract_pdf_page(file_path, &new_cover_file, 0, 900, 2000, pdfium)?;
+    extract_pdf_page(file_path, &new_cover_file, 0, width, width * 2, pdfium)?;
 
     Ok(())
 }
@@ -40,13 +41,14 @@ pub async fn extract_pdf_thumbnail(
     page_index: u16,
     file_path: &String,
     pdfium: Arc<BindingsWrapper>,
+    width: i32,
 ) -> Result<String, String> {
     // Check if the thumbnail image already exists in the root dir for covers
     let filename = format!("{id}-{page_index}.jpg");
     let cover_file = std::path::Path::new(thumbnail_path).join(&filename);
     println!("Extracting thumbnail");
 
-    extract_pdf_page(file_path, &cover_file, page_index, 300, 600, pdfium)?;
+    extract_pdf_page(file_path, &cover_file, page_index, width, width * 2, pdfium)?;
 
     Ok(filename)
 }
@@ -112,6 +114,7 @@ mod tests {
             &"./test/sample.pdf".to_string(),
             pdfium,
             None,
+            900,
         );
         assert!(result.is_ok(), "Failed to extract pdf cover! {:?}", result);
         fs::remove_file(Path::new("./test/sample.jpg")).ok();
@@ -146,6 +149,7 @@ mod tests {
             &format!("{}/sample.pdf", cover_path),
             pdfium,
             Some(&legacy_cover.to_string()),
+            900,
         );
         assert!(result.is_ok(), "Legacy migration failed: {:?}", result);
 
