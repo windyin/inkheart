@@ -34,6 +34,7 @@
 
 ## Features
 
+- Filesystem based navigation
 - Embedded PDF.js reader
 - Direct linking to specific pages
 - Optional authentication via Firebase Auth with whitelisting
