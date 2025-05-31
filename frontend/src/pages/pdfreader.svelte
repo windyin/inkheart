@@ -67,9 +67,7 @@
   let previewTitle
 
   const handleEmbedClick = () => {
-    //copyTextToClipboard(`${window.location.origin}/embed/${file}#page=${page}`)
     modalOpen = !modalOpen
-    //toast.push('Link copied!')
   }
 </script>
 

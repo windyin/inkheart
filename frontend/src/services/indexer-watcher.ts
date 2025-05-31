@@ -1,45 +1,56 @@
-// src/stores/IndexerWatcher.ts
 import { writable } from 'svelte/store'
+import { createGetRequest } from '../lib/create-request'
+import { showIndexingFinishedToast } from './indexer-service'
 
 const createIndexerWatcher = () => {
   const { subscribe, set } = writable(false)
   let intervalId: ReturnType<typeof setInterval> | null = null
+  let isPolling = false
 
   const checkIndexer = async (): Promise<boolean> => {
-    // Replace this with your actual logic
-    const res = await fetch('/api/is-indexer-running')
+    const res = await fetch(...createGetRequest('/api/indexer/status'))
     const { running } = await res.json()
     return running
   }
 
-  const start = () => {
+  const poll = async (): Promise<void> => {
+    if (isPolling) {
+      return
+    }
+    isPolling = true
+
+    try {
+      const isRunning = await checkIndexer()
+      set(isRunning)
+
+      if (!isRunning) {
+        stop()
+        showIndexingFinishedToast()
+      }
+    } catch {
+      stop()
+      set(false)
+    } finally {
+      isPolling = false
+    }
+  }
+
+  const start = async (): Promise<void> => {
     if (intervalId) {
       return
     }
 
-    const poll = async () => {
-      try {
-        const isRunning = await checkIndexer()
-        set(isRunning)
-
-        if (!isRunning) stop()
-      } catch (err) {
-        console.error('Indexer check failed', err)
-        stop()
-        set(false)
-      }
-    }
-
-    // Start immediately and then poll every 2s
-    poll()
+    await poll()
     intervalId = setInterval(poll, 2000)
   }
 
-  const stop = () => {
-    if (intervalId) {
-      clearInterval(intervalId)
-      intervalId = null
+  const stop = (): void => {
+    if (!intervalId) {
+      return
     }
+
+    clearInterval(intervalId)
+    intervalId = null
   }
 
   return {

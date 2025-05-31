@@ -1,7 +1,8 @@
 use actix_web::{web, App, HttpServer};
 
 use crate::server::endpoints::{
-    file, image, index, item, mediaroot, multihandler, search, thumbnail,
+    file, image, index, indexer_start, indexer_status, item, mediaroot, multihandler, search,
+    thumbnail,
 };
 
 use super::state::AppState;
@@ -16,6 +17,8 @@ pub async fn start_server(state: &AppState) -> std::io::Result<()> {
     HttpServer::new(move || {
         App::new()
             .app_data(web::Data::new(state.clone()))
+            .service(indexer_start)
+            .service(indexer_status)
             .service(mediaroot)
             .service(item)
             .service(file)

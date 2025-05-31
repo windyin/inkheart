@@ -1,8 +1,4 @@
-use std::{
-    io,
-    path::Path,
-    sync::{Arc, Mutex},
-};
+use std::{io, path::Path};
 
 use actix_files::NamedFile;
 use actix_web::{get, web};
