@@ -1,6 +1,6 @@
 import { toast } from '@zerodevx/svelte-toast'
 import { createPostRequest } from '../lib/create-request'
-import IndexingFinishedToast from '../ui/toasts/IndexerFinishedToast.svelte'
+import IndexerFinishedToast from '../ui/toasts/IndexerFinishedToast.svelte'
 
 const startIndexer = async (): Promise<void> => {
   const response = await fetch(...createPostRequest('/api/indexer/start'))
@@ -15,11 +15,11 @@ const isLibraryPage = () => {
   return path === '/' || path.startsWith('/library')
 }
 
-const showIndexingFinishedToast = () => {
+const showIndexerFinishedToast = () => {
   if (isLibraryPage()) {
     toast.push({
       component: {
-        src: IndexingFinishedToast,
+        src: IndexerFinishedToast,
         // you can pass props here if needed
         props: {},
         sendIdTo: 'toastId', // optional, if you want the toast id
@@ -36,4 +36,4 @@ const showIndexingFinishedToast = () => {
   }
 }
 
-export { startIndexer, showIndexingFinishedToast }
+export { startIndexer, showIndexerFinishedToast }

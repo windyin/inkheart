@@ -1,10 +1,10 @@
 import { writable } from 'svelte/store'
 import { createGetRequest } from '../lib/create-request'
-import { showIndexingFinishedToast } from './indexer-service'
+import { showIndexerFinishedToast } from './indexer-service'
 
 const createIndexerWatcher = () => {
   const { subscribe, set } = writable(false)
-  let intervalId: ReturnType<typeof setInterval> | null = null
+  let timeoutId: ReturnType<typeof setTimeout> | null = null
   let isPolling = false
 
   const checkIndexer = async (): Promise<boolean> => {
@@ -25,7 +25,10 @@ const createIndexerWatcher = () => {
 
       if (!isRunning) {
         stop()
-        showIndexingFinishedToast()
+        showIndexerFinishedToast()
+      } else {
+        // Schedule next poll if indexer is still running
+        timeoutId = setTimeout(poll, 2000)
       }
     } catch {
       stop()
@@ -36,21 +39,21 @@ const createIndexerWatcher = () => {
   }
 
   const start = async (): Promise<void> => {
-    if (intervalId) {
+    if (timeoutId) {
       return
     }
 
     await poll()
-    intervalId = setInterval(poll, 2000)
+    // No need to set timeout here as poll() will set it if needed
   }
 
   const stop = (): void => {
-    if (!intervalId) {
+    if (!timeoutId) {
       return
     }
 
-    clearInterval(intervalId)
-    intervalId = null
+    clearTimeout(timeoutId)
+    timeoutId = null
   }
 
   return {

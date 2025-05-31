@@ -1,5 +1,3 @@
-use std::io;
-
 use actix_web::{get, web, Responder};
 use serde::Serialize;
 

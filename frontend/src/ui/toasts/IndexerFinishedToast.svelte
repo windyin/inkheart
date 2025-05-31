@@ -17,8 +17,6 @@
 </style>
 
 <script lang="ts">
-  export let toastId: number
-
   const reloadPage = () => {
     window.location.reload()
   }
