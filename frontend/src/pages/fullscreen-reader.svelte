@@ -28,5 +28,5 @@
 </script>
 
 <main>
-  <IframePdf file="{`/file/${file}`}" page="{parseInt(page)}" />
+  <IframePdf file="{`/api/file/${file}`}" page="{parseInt(page)}" />
 </main>

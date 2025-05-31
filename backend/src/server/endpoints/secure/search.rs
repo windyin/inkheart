@@ -7,7 +7,7 @@ use crate::{
     server::{auth::FirebaseUser, state::AppState},
 };
 
-#[get("/search")]
+#[get("/api/search")]
 pub async fn search(data: web::Data<AppState>, _user: FirebaseUser) -> io::Result<impl Responder> {
     let config = data.get_config()?;
     let root_id = hash_string(&config.media_root);

@@ -7,7 +7,7 @@ use crate::{
     server::{auth::FirebaseUser, endpoints::library_path, state::AppState},
 };
 
-#[get("/mediaroot")]
+#[get("/api/mediaroot")]
 pub async fn mediaroot(
     data: web::Data<AppState>,
     _user: FirebaseUser,

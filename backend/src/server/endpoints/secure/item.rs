@@ -7,7 +7,7 @@ use crate::{
     server::{auth::FirebaseUser, state::AppState},
 };
 
-#[get("/item/{id}")]
+#[get("/api/item/{id}")]
 pub async fn item(
     data: web::Data<AppState>,
     path: web::Path<String>,

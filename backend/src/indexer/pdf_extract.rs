@@ -19,7 +19,7 @@ pub fn extract_pdf_cover(
     if let Some(legacy_name) = legacy_cover_name {
         let legacy_cover_file = std::path::Path::new(cover_path).join(legacy_name);
 
-        if legacy_cover_file.exists() {
+        if legacy_cover_file.exists() && legacy_name != cover_name {
             println!("Legacy cover found, renaming to new cover name");
             // Rename (move) legacy cover to new cover name
             std::fs::rename(&legacy_cover_file, &new_cover_file)

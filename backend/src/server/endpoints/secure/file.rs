@@ -7,11 +7,11 @@ use std::{
 use actix_files::NamedFile;
 use actix_web::{get, web};
 
-use crate::server::{auth::FirebaseUser, state::AppData, utils::get_pdf_disposition};
+use crate::server::{auth::FirebaseUser, state::AppState, utils::get_pdf_disposition};
 
-#[get("/file/{id}")]
+#[get("/api/file/{id}")]
 pub async fn file(
-    data: web::Data<Arc<Mutex<AppData>>>,
+    data: web::Data<AppState>,
     path: web::Path<String>,
     _user: FirebaseUser,
 ) -> io::Result<NamedFile> {

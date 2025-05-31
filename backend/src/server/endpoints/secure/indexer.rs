@@ -13,7 +13,7 @@ struct IndexerStatus {
     running: bool,
 }
 
-#[post("/indexer/start")]
+#[post("/api/indexer/start")]
 pub async fn indexer_start(
     data: web::Data<AppState>,
     _user: FirebaseUser,
@@ -28,7 +28,7 @@ pub async fn indexer_start(
     Ok(actix_web::HttpResponse::Accepted().finish())
 }
 
-#[get("/indexer/status")]
+#[get("/api/indexer/status")]
 pub async fn indexer_status(
     data: web::Data<AppState>,
     _user: FirebaseUser,

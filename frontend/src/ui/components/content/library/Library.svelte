@@ -165,7 +165,7 @@
   })()
 
   const loadDirectory = async (dir: string) => {
-    const endpoint = directory ? `/item/${directory}` : `/mediaroot`
+    const endpoint = directory ? `/api/item/${directory}` : `/api/mediaroot`
 
     try {
       loadingLibrary = true
@@ -194,7 +194,7 @@
       searchActive = true
       loadingSearch = true
       try {
-        const response = await fetch(...createGetRequest('/search'))
+        const response = await fetch(...createGetRequest('/api/search'))
         const data = await response.json()
         searchResults = sortItems(data, 'asc', 'title')
         loadingSearch = false

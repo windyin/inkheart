@@ -1,12 +1,10 @@
-use std::sync::{Arc, Mutex};
-
 use actix_web::{dev::Payload, error::ErrorUnauthorized, web, Error, FromRequest, HttpRequest};
 use futures_util::future::{err, ok, Ready};
 use serde::{Deserialize, Serialize};
 
 use crate::{
     config::Config,
-    server::{state::AppData, utils::read_whitelist},
+    server::{state::AppState, utils::read_whitelist},
 };
 
 #[derive(Deserialize, Serialize, Debug)]
@@ -38,10 +36,7 @@ impl FromRequest for FirebaseUser {
     type Future = Ready<Result<Self, Self::Error>>;
 
     fn from_request(req: &HttpRequest, _: &mut Payload) -> Self::Future {
-        let data = req
-            .app_data::<web::Data<Arc<Mutex<AppData>>>>()
-            .unwrap()
-            .clone();
+        let data = req.app_data::<web::Data<AppState>>().unwrap().clone();
 
         let data = match data.lock() {
             Ok(guard) => guard,

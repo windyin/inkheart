@@ -74,7 +74,7 @@
 </script>
 
 <main>
-  <IframePdf file="{`/file/${file}`}" bind:page="{currentPage}" bind:previewTitle="{previewTitle}" />
+  <IframePdf file="{`/api/file/${file}`}" bind:page="{currentPage}" bind:previewTitle="{previewTitle}" />
   <div class="toolbar">
     <a use:link href="/fullscreen/{file}?page={currentPage}" target="_blank"
       ><div class="openMozviewer">Fullscreen</div></a
