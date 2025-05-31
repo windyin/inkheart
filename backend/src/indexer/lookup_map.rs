@@ -7,7 +7,7 @@ use std::{
 
 use serde::Serialize;
 
-use super::utils::hash_string;
+use super::utils::{hash_string, sanitize_filename_component};
 
 //implements serialize so it can be sent as json response
 #[derive(Clone, Serialize, Debug)]
@@ -16,6 +16,7 @@ pub struct ItemRecord {
     pub filename: String,
     pub title: String,
     pub cover_name: String,
+    pub cover_name_legacy: String,
     pub file_path: String,
     pub is_dir: bool,
     pub dir_previews: Vec<String>,
@@ -45,6 +46,7 @@ impl From<ItemRecord> for SafeItemRecord {
             filename,
             title,
             cover_name,
+            cover_name_legacy: _,
             file_path: _,
             is_dir,
             dir_previews,
@@ -74,6 +76,7 @@ impl From<&ItemRecord> for SafeItemRecord {
             filename,
             title,
             cover_name,
+            cover_name_legacy: _,
             file_path: _,
             is_dir,
             dir_previews,
@@ -109,9 +112,8 @@ impl ItemRecord {
             .map(|s| s.to_string_lossy().to_string())
             .unwrap_or("".to_string());
 
-        let cover_file = format!("{}-{}.jpg", hash, title);
-
-        let cover_name = cover_file;
+        let cover_name_legacy = format!("{}-{}.jpg", hash, title);
+        let cover_name = format!("{}-{}.jpg", hash, sanitize_filename_component(&title));
 
         let (last_modified, created) = {
             let meta = fs::metadata(&file_path);
@@ -144,6 +146,7 @@ impl ItemRecord {
             filename,
             title,
             cover_name,
+            cover_name_legacy,
             file_path,
             is_dir: path.is_dir(),
             dir_previews: vec![],

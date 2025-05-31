@@ -3,7 +3,6 @@ use std::{
     fs::{self},
     io,
     path::Path,
-    sync::{Arc, Mutex},
 };
 
 use actix_web::{http::StatusCode, routes, web, HttpResponse, Responder};
@@ -11,10 +10,7 @@ use serde::Deserialize;
 
 use crate::{
     indexer::{extract_pdf_thumbnail, LookupMap},
-    server::{
-        state::{get_config, get_pdfium, AppData},
-        utils::escape_html_attribute,
-    },
+    server::{state::AppState, utils::escape_html_attribute},
 };
 
 #[derive(Deserialize)]
@@ -32,7 +28,7 @@ pub struct Info {
 #[get("/fullscreen/{id}")]
 #[get("/embed/{id}")]
 pub async fn multihandler(
-    data: web::Data<Arc<Mutex<AppData>>>,
+    data: web::Data<AppState>,
     path: web::Path<String>,
     info: web::Query<Info>,
 ) -> io::Result<impl Responder> {
@@ -41,8 +37,8 @@ pub async fn multihandler(
 
     //let data = data.clone();
 
-    let config = get_config(&data)?;
-    let pdfium = get_pdfium(&data)?;
+    let config = data.get_config()?;
+    let pdfium = data.get_pdfium()?;
 
     let mut lookup = None;
     if let Ok(data) = data.lock() {
@@ -69,6 +65,7 @@ pub async fn multihandler(
             page,
             &record.file_path,
             pdfium,
+            config.thumbnail_width as i32,
         )
         .await
         .ok();

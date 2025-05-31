@@ -1,24 +1,15 @@
-use std::{
-    io,
-    sync::{Arc, Mutex},
-};
+use std::io;
 
 use actix_web::{get, web, Responder};
 
 use crate::{
     indexer::{utils::hash_string, SafeItemRecord},
-    server::{
-        auth::FirebaseUser,
-        state::{get_config, AppData},
-    },
+    server::{auth::FirebaseUser, state::AppState},
 };
 
-#[get("/search")]
-pub async fn search(
-    data: web::Data<Arc<Mutex<AppData>>>,
-    _user: FirebaseUser,
-) -> io::Result<impl Responder> {
-    let config = get_config(&data)?;
+#[get("/api/search")]
+pub async fn search(data: web::Data<AppState>, _user: FirebaseUser) -> io::Result<impl Responder> {
+    let config = data.get_config()?;
     let root_id = hash_string(&config.media_root);
 
     let data = data.clone();

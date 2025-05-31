@@ -57,7 +57,7 @@
   let location = useLocation()
 
   const getHashValue = (key: string) => {
-    var matches = $location.hash.match(new RegExp(key + '=([^&]*)'))
+    const matches = $location.hash.match(new RegExp(`${key}=([^&]*)`))
     return matches ? matches[1] : null
   }
 
@@ -67,14 +67,12 @@
   let previewTitle
 
   const handleEmbedClick = () => {
-    //copyTextToClipboard(`${window.location.origin}/embed/${file}#page=${page}`)
     modalOpen = !modalOpen
-    //toast.push('Link copied!')
   }
 </script>
 
 <main>
-  <IframePdf file="{`/file/${file}`}" bind:page="{currentPage}" bind:previewTitle="{previewTitle}" />
+  <IframePdf file="{`/api/file/${file}`}" bind:page="{currentPage}" bind:previewTitle="{previewTitle}" />
   <div class="toolbar">
     <a use:link href="/fullscreen/{file}?page={currentPage}" target="_blank"
       ><div class="openMozviewer">Fullscreen</div></a

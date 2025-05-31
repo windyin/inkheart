@@ -1,19 +1,12 @@
-use std::{
-    io,
-    path::Path,
-    sync::{Arc, Mutex},
-};
+use std::{io, path::Path};
 
 use actix_files::NamedFile;
 use actix_web::{get, web};
 
-use crate::server::{state::AppData, utils::get_image_disposition};
+use crate::server::{state::AppState, utils::get_image_disposition};
 
 #[get("/cover/{filename}")]
-pub async fn image(
-    data: web::Data<Arc<Mutex<AppData>>>,
-    path: web::Path<String>,
-) -> io::Result<NamedFile> {
+pub async fn image(data: web::Data<AppState>, path: web::Path<String>) -> io::Result<NamedFile> {
     let filename = path.into_inner();
     //let id = filename.split("-").next().unwrap_or("");
 
@@ -32,7 +25,7 @@ pub async fn image(
 
 #[get("/thumbnail/{filename}")]
 pub async fn thumbnail(
-    data: web::Data<Arc<Mutex<AppData>>>,
+    data: web::Data<AppState>,
     path: web::Path<String>,
 ) -> io::Result<NamedFile> {
     let filename = path.into_inner();

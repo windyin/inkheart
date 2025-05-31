@@ -102,6 +102,21 @@
   --elevation-2: 0px 5px 15px -3px rgba(0, 0, 0, 0.25);
 }
 
+/* svelte-toast global overrides */
+:root {
+  --toastBorderRadius: 0.25rem;
+  --toastBorder: none;
+  --toastBoxShadow: var(--elevation-1);
+
+  --toastBackground: var(--card-color);
+  --toastColor: var(--text-color-default);
+
+  
+  --toastBarBackground: var(--button-primary);
+
+  --toastBarHeight:0.15rem;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --text-color-light: var(--light-4);
@@ -130,6 +145,7 @@
     --elevation-1: 0px 5px 15px -3px rgba(0, 0, 0, 0.2);
     --elevation-2: 0px 5px 15px -3px rgba(0, 0, 0, 0.3);
   }
+
 }
 
 @media (prefers-color-scheme: light) {

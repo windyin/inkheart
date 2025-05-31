@@ -107,6 +107,7 @@
     padding-left: 0.8rem;
     margin-top: 0.5rem;
     margin-bottom: 0.5rem;
+    cursor: pointer;
   }
 
   .menu-icon {
@@ -146,6 +147,7 @@
   import Icon from '@iconify/svelte'
   import { getActiveTheme, updateTheme } from '../../../../../lib/theme'
   import { selectedTheme } from '../../../../../stores/options'
+  import ReIndexMenuItem from './ReIndexMenuItem.svelte'
 
   export let withHeader = false
 
@@ -175,18 +177,13 @@
   </div>
 
   <div class="menu" class:open="{isOpen}" class:with-header="{withHeader}">
-    <div class="menu-row">
+    <div class="menu-row" on:click="{toggleDarkmode}" on:keyup="{toggleDarkmode}" role="button" tabindex="-1">
       <div class="menu-text">Dark Mode</div>
-      <div
-        class="menu-icon {isDarkMode ? 'active' : ''}"
-        on:click="{toggleDarkmode}"
-        on:keyup="{toggleDarkmode}"
-        role="button"
-        tabindex="-1"
-      >
+      <div class="menu-icon {isDarkMode ? 'active' : ''}">
         <Icon icon="ic:baseline-dark-mode" />
       </div>
     </div>
+    <ReIndexMenuItem />
     <!--<div class="menu-row"><div class="menu-text">Folder Preview</div><div class="menu-icon"><Icon icon="ri:folder-image-line" /></div></div>-->
   </div>
 </div>

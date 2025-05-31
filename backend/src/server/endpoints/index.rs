@@ -1,19 +1,13 @@
-use std::{
-    fs, io,
-    sync::{Arc, Mutex},
-};
+use std::{fs, io};
 
 use actix_web::{http::StatusCode, web, HttpResponse, Responder};
 
-use crate::server::{
-    state::{get_config, AppData},
-    utils::escape_html_attribute,
-};
+use crate::server::{state::AppState, utils::escape_html_attribute};
 
-pub async fn index(data: web::Data<Arc<Mutex<AppData>>>) -> io::Result<impl Responder> {
+pub async fn index(data: web::Data<AppState>) -> io::Result<impl Responder> {
     let html = fs::read_to_string("./public/index.html")?;
 
-    let config = get_config(&data)?;
+    let config = data.get_config()?;
 
     let title = "Inkheart".to_string();
     let img = "/static/inkheart.png".to_string();

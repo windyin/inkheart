@@ -91,7 +91,7 @@
 </style>
 
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte'
+  import { onMount } from 'svelte'
   import { searchModeStore, sortModeStore, sortPropStore, type SearchMode } from '../../../../stores/options'
 
   import { SyncLoader } from 'svelte-loading-spinners'
@@ -101,8 +101,11 @@
   import LibraryHeader from './LibraryHeader.svelte'
   import type { LibraryItem } from '../../../../types/library-item'
   import SearchResults from './search/SearchResults.svelte'
+  import { useNavigate } from 'svelte-navigator'
 
   export let directory: string = ''
+
+  const navigate = useNavigate()
 
   let unauthorized = false
   $: loadingLibrary = false
@@ -162,7 +165,7 @@
   })()
 
   const loadDirectory = async (dir: string) => {
-    const endpoint = directory ? `/item/${directory}` : `/mediaroot`
+    const endpoint = directory ? `/api/item/${directory}` : `/api/mediaroot`
 
     try {
       loadingLibrary = true
@@ -182,7 +185,7 @@
 
   $: loadDirectory(directory)
 
-  onMount(async function () {
+  onMount(async () => {
     await loadDirectory(directory)
   })
 
@@ -191,7 +194,7 @@
       searchActive = true
       loadingSearch = true
       try {
-        const response = await fetch(...createGetRequest('/search'))
+        const response = await fetch(...createGetRequest('/api/search'))
         const data = await response.json()
         searchResults = sortItems(data, 'asc', 'title')
         loadingSearch = false
@@ -253,6 +256,10 @@
     }
     showToolbar = true
   }
+
+  const handleBackButton = () => {
+    navigate(-1)
+  }
 </script>
 
 <div class="library">
@@ -275,6 +282,7 @@
         onSearchChange="{onSearchChange}"
         onClear="{onClear}"
         onHandle="{resetToolbar}"
+        onBack="{handleBackButton}"
         bind:showToolbar="{showToolbar}"
       >
         <div class="header-attached">

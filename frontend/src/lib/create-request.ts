@@ -6,17 +6,23 @@ import { getToken } from './localstorage'
 const createRequest = (
   endpoint: string,
   method: string,
+  body?: unknown,
   headers?: { [key: string]: string }
 ): [string, RequestInit] => {
-  let { api_base_url } = config
+  const { api_base_url } = config
 
-  const authHeader = get(usingAuth) ? { Authorization: 'Bearer ' + getToken() } : {}
+  const authHeader = get(usingAuth) ? { Authorization: `Bearer ${getToken()}` } : {}
   const headerObject = headers ? { ...headers, ...authHeader } : authHeader
 
-  const options =
-    Object.keys(headerObject).length > 0
-      ? { method, headers: new Headers({ ...headerObject, ...authHeader }) }
-      : { method }
+  // Prepare the options object
+  const options: RequestInit = {
+    method,
+    headers: Object.keys(headerObject).length > 0 ? new Headers(headerObject) : undefined,
+  }
+
+  if (body !== undefined) {
+    options.body = body as BodyInit
+  }
 
   const slashPrefix = endpoint.startsWith('/') ? '' : '/'
   const resource = `${api_base_url}${slashPrefix}${endpoint}`
@@ -27,5 +33,12 @@ const createRequest = (
 const createGetRequest = (endpoint: string, headers?: { [key: string]: string }): [string, RequestInit] => {
   return createRequest(endpoint, 'get', headers)
 }
+const createPostRequest = (
+  endpoint: string,
+  body?: unknown,
+  headers?: { [key: string]: string }
+): [string, RequestInit] => {
+  return createRequest(endpoint, 'post', body, headers)
+}
 
-export { createRequest, createGetRequest }
+export { createRequest, createGetRequest, createPostRequest }

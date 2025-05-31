@@ -1,4 +1,27 @@
-## [0.9.1] - 2025-05-26
+## [1.0.0] - Ever-Faithful (2025-05-31)
+
+### Added
+
+- Health check endpoint for container monitoring and orchestration
+- Configurable size for extracted images through configuration options
+- Manual re-indexing button
+- Back button in library view
+- Back button in reader toolbar for easier navigation back to library
+- Dark mode toggle in reader toolbar
+
+### Changed
+
+- Refactored API paths for improved organization and readability
+- Improved state management for indexer status tracking
+- Styled toast notifications to match application theme
+
+### Fixed
+
+- Cover image migration bug when upgrading from older versions
+- Implemented cover filename sanitation for improved filesystem safety
+- Various code quality improvements and fixes
+
+## [0.9.1] - Clarity (2025-05-26)
 
 ### Changed
 

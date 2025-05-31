@@ -1,18 +1,15 @@
-use std::{
-    io,
-    sync::{Arc, Mutex},
-};
+use std::io;
 
 use actix_web::{get, web, Responder};
 
 use crate::{
     indexer::SafeItemRecord,
-    server::{auth::FirebaseUser, state::AppData},
+    server::{auth::FirebaseUser, state::AppState},
 };
 
-#[get("/item/{id}")]
+#[get("/api/item/{id}")]
 pub async fn item(
-    data: web::Data<Arc<Mutex<AppData>>>,
+    data: web::Data<AppState>,
     path: web::Path<String>,
     _user: FirebaseUser,
 ) -> io::Result<impl Responder> {
@@ -21,7 +18,7 @@ pub async fn item(
 }
 
 pub async fn library_path(
-    data: web::Data<Arc<Mutex<AppData>>>,
+    data: web::Data<AppState>,
     id: String,
     _user: FirebaseUser,
 ) -> io::Result<impl Responder> {

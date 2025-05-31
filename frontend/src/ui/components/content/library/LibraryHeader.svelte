@@ -63,10 +63,16 @@
 
     align-items: center;
 
-    margin-left: 3rem;
-    margin-right: 3rem;
+    margin-left: 2rem;
+    margin-right: 2rem;
 
     overflow: hidden;
+  }
+
+  .item-title .back-button {
+    margin-right: 1rem;
+    --btn-height: 1.4rem;
+    cursor: pointer;
   }
 
   .item-title h3 {
@@ -161,6 +167,7 @@
   import SearchBox from './search/SearchBox.svelte'
   import SortMenu from './sort/SortMenu.svelte'
   import ViewMenu from './view-options/ViewMenu.svelte'
+  import LeftChevron from '../../../icons/LeftChevron.svelte'
 
   export let title = ''
 
@@ -173,6 +180,7 @@
   export let showToolbar = true
 
   export let onHandle = () => {}
+  export let onBack = () => {}
 
   let searchFocused = false
 
@@ -190,6 +198,13 @@
 <div class="wrapper">
   <div class="header" class:hide="{!showToolbar}">
     <div class="item-title">
+      {#if title !== ''}
+        <!-- svelte-ignore a11y-click-events-have-key-events -->
+        <div class="back-button" on:click="{onBack}" role="button" tabindex="-1">
+          <LeftChevron primaryColor="var(--text-color-default)" height="var(--btn-height)"></LeftChevron>
+        </div>
+      {/if}
+
       <h3 title="{title}">{title}</h3>
     </div>
     <div class="header-main">
