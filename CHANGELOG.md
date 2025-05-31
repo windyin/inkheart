@@ -1,3 +1,7 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
 ## [1.0.0] - Ever-Faithful (2025-05-31)
 
 ### Added
@@ -35,10 +39,6 @@
 ### Added
 
 - Lazy loading of images.
-
-# Changelog
-
-All notable changes to this project will be documented in this file.
 
 ## [0.8.3] - Crispin (2024-12-31)
 
