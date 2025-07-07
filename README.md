@@ -41,6 +41,10 @@
 - Light and dark color themes
 - Basic search
 
+## Project Status
+
+Inkheart is considered **stable**, and I am confident enough in its current state to bump the version to 1.0.0. I use it regularly for my own reading and reference. Bug reports, issue submissions, and even feature requests are welcome, and I try to respond to them in a timely manner. However, please note that this is a personal side project among several others, and my motivation to work on it comes and goes. As a result, **new features or enhancements may take time** (or may not happen at all). Thanks for your understanding!
+
 ## Limitations
 
 - Does not store metadata
