@@ -81,6 +81,29 @@ services:
     restart: always
 ```
 
+## Serving from a Subdirectory
+
+To serve Inkheart from a subdirectory (e.g., `/pdfs`), set the `BASE_PATH` environment variable:
+
+```yaml
+environment:
+  - BASE_PATH=/pdfs
+```
+
+Then configure your reverse proxy to forward requests. Example nginx configuration:
+
+```nginx
+location /pdfs {
+    proxy_pass http://inkheart:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+Inkheart will be accessible at `http://yourserver/pdfs`.
+
 ## Config
 
 The configuration is cumulative, meaning that values from different configuration sources are merged. Higher-priority sources take precedence over values from previous sources. The supported configuration sources are:
@@ -103,11 +126,12 @@ The configuration is cumulative, meaning that values from different configuratio
 | **MEDIA_DIR**            | Directory for media files.                                                                     | `"/media"`                     |
 | **IMAGE_DIR**            | Directory for cover images.                                                                    | `"/covers"`                    |
 | **THUMBNAIL_DIR**        | Directory for thumbnails.                                                                      | `"/thumbnails"`                |
-| **BIND_ADDR**            | Address to bind the server to.                                                                 | `"127.0.0.1"`                    |
+| **BIND_ADDR**            | Address to bind the server to.                                                                 | `"127.0.0.1"`                  |
 | **BIND_PORT**            | Port to bind the server to.                                                                    | `"8080"`                       |
 | **SCAN_INTERVAL**        | Scan interval for re-indexing (in seconds).                                                    | `"600"`                        |
 | **COVER_WIDTH**          | Width in pixels for the cover images.                                                          | `900`                          |
 | **THUMBNAIL_WIDTH**      | Width in pixels for page thumbnails used in previews.                                          | `300`                          |
+| **BASE_PATH**            | Base path for serving the application (e.g., `/pdfs` for multi-SPA setups).                   | `"/"` (optional)               |
 | **FIREBASE_CONFIG_PATH** | Firebase config json for authentication.                                                       | `"./firebase.json"` (optional) |
 | **FIREBASE_WHITELIST**   | File path for the whitelist of account IDs from Firebase.                                      | none (optional)                |
 
@@ -132,6 +156,10 @@ SCAN_INTERVAL = 600
 # Image dimensions
 COVER_WIDTH = 900
 THUMBNAIL_WIDTH = 300
+
+# Base path for multi-SPA hosting (optional)
+# Useful when serving inkheart from a subdirectory via reverse proxy
+BASE_PATH = "/pdfs"
 
 # Firebase authentication (optional)
 FIREBASE_CONFIG_PATH = "/config/firebase.json"

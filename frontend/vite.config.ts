@@ -24,6 +24,7 @@ export default defineConfig({
     postcss,
   },
   plugins: [svelte()],
+  base: process.env.BASE_PATH || './',
   publicDir: 'public',
   optimizeDeps: { exclude: ['svelte-navigator'] },
   build: {

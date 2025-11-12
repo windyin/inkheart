@@ -1,12 +1,18 @@
 param(
     [switch]$basicauth,
     [switch]$firebase,
+    [switch]$basepath,
     [string]$credentials = "user:password"
 )
 
 # Validate exclusive switches
-if ($basicauth -and $firebase) {
-    Write-Host "-basicauth and -firebase are exclusive switches. Please provide only one of them."
+$switchCount = 0
+if ($basicauth) { $switchCount++ }
+if ($firebase) { $switchCount++ }
+if ($basepath) { $switchCount++ }
+
+if ($switchCount -gt 1) {
+    Write-Host "-basicauth, -firebase, and -basepath are exclusive switches. Please provide only one of them."
     exit
 }
 
@@ -70,6 +76,13 @@ if ($firebase) {
         Write-Host "Warning: Firebase config file not found at $firebaseConfigPath"
         Write-Host "Continuing with standard Firebase env file without config"
     }
+}
+
+if ($basepath) {
+    Write-Host "loading basepath env - testing subdirectory hosting"
+    $envFile = "dev/.env.basepath"
+    $envFileName = ".env.basepath"
+    Write-Host "App will be available at http://localhost/pdfs"
 }
 
 Write-Host "Using env file: $envFile (docker compose) / $envFileName (for container)"

@@ -10,7 +10,10 @@ use serde::Deserialize;
 
 use crate::{
     indexer::{extract_pdf_thumbnail, LookupMap},
-    server::{state::AppState, utils::escape_html_attribute},
+    server::{
+        state::AppState,
+        utils::{escape_html_attribute, hydrate_index_html},
+    },
 };
 
 #[derive(Deserialize)]
@@ -93,13 +96,17 @@ pub async fn multihandler(
 
     let escaped_firebase_config = escape_html_attribute(&firebase_config);
 
-    let hydrated = html
-        .replace("$OGTITLE", &title)
-        .replace("$OGIMAGE", &img)
-        .replace("$INK:USEAUTH", &use_auth)
-        .replace("$INK:FIREBASE_CONFIG", &escaped_firebase_config);
+    let basepath = config.basepath.clone().unwrap_or_else(|| "".to_string());
 
-    // response
+    let hydrated = hydrate_index_html(
+        &html,
+        &title,
+        &img,
+        use_auth,
+        &escaped_firebase_config,
+        &basepath,
+    );
+
     Ok(HttpResponse::build(StatusCode::OK)
         .content_type("text/html; charset=utf-8")
         .insert_header(("X-Clacks-Overhead", config.clacks_overhead_msg.clone()))

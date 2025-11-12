@@ -1,7 +1,18 @@
 #!/bin/bash
 
 if [ "$VITE_ENV" = "dev" ]; then
-  # Development mode - inject Firebase config if available
+  # Development mode - inject Firebase config and basepath if available
+  
+  # Inject BASE_PATH
+  if [ -n "$BASE_PATH" ]; then
+    echo "Injecting BASE_PATH: $BASE_PATH"
+    sed -i "s|\$INK:BASEPATH|$BASE_PATH|g" index.html
+  else
+    echo "No BASE_PATH provided, using default '/'"
+    sed -i 's/\$INK:BASEPATH//g' index.html
+  fi
+  
+  # Inject Firebase config if available
   if [ -n "$FIREBASE_CONFIG" ]; then
     echo "Using provided Firebase config from environment variable"
     # Replace auth flag

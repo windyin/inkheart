@@ -151,7 +151,7 @@
           »
         {/if}
       </button>
-      <img alt="logo" class="logo" src="/static/logo.png" />
+      <img alt="logo" class="logo" src="static/logo.png" />
     </div>
     <nav>
       <h2>Inkheart</h2>

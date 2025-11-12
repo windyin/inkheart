@@ -20,6 +20,7 @@ pub struct Config {
     pub firebase_project_id: Option<String>,
     pub whitelist: Option<String>,
     pub clacks_overhead_msg: String,
+    pub basepath: Option<String>, // Add this
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -48,6 +49,8 @@ pub struct ConfigToml {
     pub whitelist: Option<String>,
     #[serde(alias = "CLACKS_OVERHEAD")]
     pub clacks_overhead_msg: Option<String>,
+    #[serde(alias = "BASE_PATH")]
+    pub basepath: Option<String>, // Add this
 }
 
 impl Source for Config {
@@ -106,6 +109,11 @@ impl Config {
             .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or("GNU Terry Pratchet".to_string());
 
+        // Add this
+        let basepath = env::var_os("BASE_PATH")
+            .map(|s| s.to_string_lossy().into_owned())
+            .filter(|s| !s.is_empty());
+
         let mut config = Config {
             config_path,
             media_root,
@@ -120,6 +128,7 @@ impl Config {
             firebase_project_id: None,
             whitelist,
             clacks_overhead_msg,
+            basepath, // Add this
         };
 
         // Try to load Firebase Project ID from config file

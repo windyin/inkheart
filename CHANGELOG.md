@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.2] - Ever-Faithful (2025-11-12)
+
+### Added
+
+- Runtime configurable basepath support for subdirectory hosting (multi-SPA server deployments)
+- `BASE_PATH` environment variable and config option for serving from subdirectories
+
+### Changed
+
+- Updated Vite configuration to use relative asset paths for runtime basepath flexibility
+- Refactored API route scoping to handle basepath at application level
+- Updated routing to support both root and subdirectory deployments
+
+### Fixed
+
+- Static asset loading when serving from subdirectories
+- Route path resolution with basepath configuration
+
+## [1.0.1] - Ever-Faithful (2025-06-01)
+
+### Fixed
+
+- Improved indexer status checking reliability
+- Minor code cleanup and consistency improvements
+
 ## [1.0.0] - Ever-Faithful (2025-05-31)
 
 ### Added

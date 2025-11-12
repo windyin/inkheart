@@ -14,6 +14,7 @@
   import { useLocation } from 'svelte-navigator'
   import IframePdf from '../ui/components/pdf/IframePdf.svelte'
   import queryString from 'query-string'
+  import { fileUrl } from '../utils/api'
 
   let location = useLocation()
 
@@ -28,5 +29,5 @@
 </script>
 
 <main>
-  <IframePdf file="{`/api/file/${file}`}" page="{parseInt(page)}" showBackButton="{false}" />
+  <IframePdf file="{fileUrl(file)}" page="{parseInt(page)}" showBackButton="{false}" />
 </main>

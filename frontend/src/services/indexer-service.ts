@@ -1,9 +1,10 @@
 import { toast } from '@zerodevx/svelte-toast'
 import { createPostRequest } from '../lib/create-request'
 import IndexerFinishedToast from '../ui/toasts/IndexerFinishedToast.svelte'
+import { apiUrl } from '../utils/api'
 
 const startIndexer = async (): Promise<void> => {
-  const response = await fetch(...createPostRequest('/api/indexer/start'))
+  const response = await fetch(...createPostRequest(apiUrl('api/indexer/start')))
 
   if (!response.ok) {
     throw new Error(`Failed to start indexer: ${response.statusText}`)

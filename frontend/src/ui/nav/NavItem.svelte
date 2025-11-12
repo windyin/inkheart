@@ -21,26 +21,26 @@
     align-items: center;
   }
 
-  a {
+  .navitem {
     color: var(--text-color-light);
     font-size: 1.3rem;
   }
 
-  a:hover {
+  .navitem:hover {
     color: var(--text-color-default);
   }
 </style>
 
 <script lang="ts">
-  import { link } from 'svelte-navigator'
+  import { link, Link } from 'svelte-navigator'
 
   export let path
 </script>
 
-<a href="{path}" use:link>
-  <div class="container">
+<Link to="{path}">
+  <div class="container navitem">
     <div class="content">
       <slot />
     </div>
   </div>
-</a>
+</Link>

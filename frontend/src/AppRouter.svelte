@@ -3,8 +3,10 @@
   import App from './App.svelte'
 
   export let useAuth = false
+  export let basepath = '/' // Add this
 </script>
 
-<Router>
+<Router basepath="{basepath}">
+  <!-- Add basepath here -->
   <App useAuth="{useAuth}"></App>
 </Router>

@@ -218,7 +218,7 @@
     bind:this="{iframe}"
     on:load="{handleIframeLoad}"
     class="viewer"
-    src="/static/pdfjs/web/viewer.html?file={file}#page={page_internal}"
+    src="static/pdfjs/web/viewer.html?file={file}#page={page_internal}"
     title="viewer"
   >
   </iframe>
