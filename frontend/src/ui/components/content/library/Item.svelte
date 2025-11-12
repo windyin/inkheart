@@ -23,7 +23,7 @@
 </style>
 
 <script lang="ts">
-  import { link } from 'svelte-navigator'
+  import { Link, link } from 'svelte-navigator'
   import type { LibraryItem } from '../../../../types/library-item'
   import CoverCard from '../../card/CoverCard.svelte'
   import FolderCard from '../../card/FolderCard.svelte'
@@ -35,12 +35,12 @@
 
 <div class="module {small ? 'small' : ''}">
   {#if item.is_dir}
-    <a href="{`/library/${item.id}`}" use:link>
+    <Link to="{`/library/${item.id}`}">
       <FolderCard small="{small}" title="{item.title}" />
-    </a>
+    </Link>
   {:else}
-    <a href="{`/reader/${item.id}`}" use:link>
-      <CoverCard small="{small}" src="{`/cover/${item.cover_name}`}" title="{item.title}" />
-    </a>
+    <Link to="{`/reader/${item.id}`}">
+      <CoverCard small="{small}" src="{`cover/${item.cover_name}`}" title="{item.title}" />
+    </Link>
   {/if}
 </div>

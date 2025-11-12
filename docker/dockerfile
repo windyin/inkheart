@@ -54,6 +54,7 @@ RUN cargo build --target x86_64-unknown-linux-gnu --release
 ####################################################################################################
 ARG FIREBASE_CONFIG
 ARG VITE_ENV
+ARG BASE_PATH
 FROM node:20.11-slim AS node_builder
 
 WORKDIR /inkheart
@@ -68,9 +69,11 @@ COPY ["frontend", "./"]
 
 ARG FIREBASE_CONFIG
 ARG VITE_ENV
+ARG BASE_PATH
 
 ENV FIREBASE_CONFIG=${FIREBASE_CONFIG}
 ENV VITE_ENV=${VITE_ENV}
+ENV BASE_PATH=${BASE_PATH}
 
 COPY ./docker/scripts/frontend.sh .
 

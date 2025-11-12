@@ -1,6 +1,7 @@
 import { writable } from 'svelte/store'
 import { createGetRequest } from '../lib/create-request'
 import { showIndexerFinishedToast } from './indexer-service'
+import { apiUrl } from '../utils/api'
 
 const createIndexerWatcher = () => {
   const { subscribe, set } = writable(false)
@@ -8,7 +9,7 @@ const createIndexerWatcher = () => {
   let isPolling = false
 
   const checkIndexer = async (): Promise<boolean> => {
-    const res = await fetch(...createGetRequest('/api/indexer/status'))
+    const res = await fetch(...createGetRequest(apiUrl('api/indexer/status')))
     const { running } = await res.json()
     return running
   }

@@ -47,8 +47,10 @@
 <script lang="ts">
   import IframePdf from '../ui/components/pdf/IframePdf.svelte'
   import EmbedModal from '../ui/components/modal/EmbedModal.svelte'
-  import { link, useLocation } from 'svelte-navigator'
+  import { Link, link, useLocation } from 'svelte-navigator'
   import queryString from 'query-string'
+  import { fileUrl } from '../utils/api'
+  import { routeUrl } from '../utils/path'
 
   export let file = ''
 
@@ -72,9 +74,9 @@
 </script>
 
 <main>
-  <IframePdf file="{`/api/file/${file}`}" bind:page="{currentPage}" bind:previewTitle="{previewTitle}" />
+  <IframePdf file="{fileUrl(file)}" bind:page="{currentPage}" bind:previewTitle="{previewTitle}" />
   <div class="toolbar">
-    <a use:link href="/fullscreen/{file}?page={currentPage}" target="_blank"
+    <a use:link href="fullscreen/{file}?page={currentPage}" target="_blank"
       ><div class="openMozviewer">Fullscreen</div></a
     >
 
@@ -85,7 +87,7 @@
   </div>
   <EmbedModal
     bind:open="{modalOpen}"
-    baseUrl="{`${window.location.origin}/embed/${file}`}"
+    baseUrl="{`${window.location.origin}${routeUrl(`/embed/${file}`)}`}"
     pageNumber="{currentPage}"
     previewText="{previewTitle}"
   />

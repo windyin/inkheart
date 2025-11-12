@@ -102,6 +102,7 @@
   import type { LibraryItem } from '../../../../types/library-item'
   import SearchResults from './search/SearchResults.svelte'
   import { useNavigate } from 'svelte-navigator'
+  import { apiUrl } from '../../../../utils/api'
 
   export let directory: string = ''
 
@@ -165,7 +166,7 @@
   })()
 
   const loadDirectory = async (dir: string) => {
-    const endpoint = directory ? `/api/item/${directory}` : `/api/mediaroot`
+    const endpoint = directory ? apiUrl(`api/item/${directory}`) : apiUrl('api/mediaroot')
 
     try {
       loadingLibrary = true
@@ -194,7 +195,7 @@
       searchActive = true
       loadingSearch = true
       try {
-        const response = await fetch(...createGetRequest('/api/search'))
+        const response = await fetch(...createGetRequest(apiUrl('api/search')))
         const data = await response.json()
         searchResults = sortItems(data, 'asc', 'title')
         loadingSearch = false

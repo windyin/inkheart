@@ -1,4 +1,4 @@
-version: '3.7'
+version: "3.7"
 
 networks:
   inknet:
@@ -14,6 +14,9 @@ services:
       args:
         VITE_ENV: dev
         FIREBASE_CONFIG: ${FIREBASE_CONFIG}
+        BASE_PATH: ${BASE_PATH}
+    environment:
+      - BASE_PATH=${BASE_PATH}
     develop:
       watch:
         - action: sync

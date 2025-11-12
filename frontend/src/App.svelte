@@ -89,7 +89,7 @@
 </style>
 
 <script lang="ts">
-  import { Router, Link, Route, useNavigate } from 'svelte-navigator'
+  import { Router, Link, Route, useNavigate, useLocation } from 'svelte-navigator'
 
   import { Jumper } from 'svelte-loading-spinners'
   import { SvelteToast } from '@zerodevx/svelte-toast'
@@ -110,14 +110,13 @@
   export let useAuth = false
 
   const navigate = useNavigate()
+  const location = useLocation()
 
   $: loading = true
 
   $: logged_in = false
 
-  $: show_sidebar = !(
-    window.location.pathname.startsWith('/fullscreen') || window.location.pathname.startsWith('/embed')
-  )
+  $: show_sidebar = !($location.pathname.startsWith('/fullscreen') || $location.pathname.startsWith('/embed'))
 
   let sidebarOpen: boolean
 
@@ -179,7 +178,9 @@
       <Route path="/fullscreen/:file" let:params>
         <FullscreenReader file="{params.file}" /></Route
       >
-      <Route path="/embed/:file" let:params><FullscreenReader file="{params.file}" /></Route>
+      <Route path="/embed/:file" let:params>
+        <FullscreenReader file="{params.file}" />
+      </Route>
       <Route path="/reader/:file" let:params>
         <PdfReader file="{params.file}" />
       </Route>

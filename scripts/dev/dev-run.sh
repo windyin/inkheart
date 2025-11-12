@@ -4,6 +4,7 @@
 credentials="user:password"
 basicauth=false
 firebase=false
+basepath=false
 
 # Parse command line arguments
 while [[ $# -gt 0 ]]; do
@@ -14,6 +15,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --firebase)
             firebase=true
+            shift
+            ;;
+        --basepath)
+            basepath=true
             shift
             ;;
         --credentials)
@@ -28,8 +33,13 @@ while [[ $# -gt 0 ]]; do
 done
 
 # Validate exclusive switches
-if [ "$basicauth" = true ] && [ "$firebase" = true ]; then
-    echo "--basicauth and --firebase are exclusive switches. Please provide only one of them."
+switch_count=0
+[ "$basicauth" = true ] && ((switch_count++))
+[ "$firebase" = true ] && ((switch_count++))
+[ "$basepath" = true ] && ((switch_count++))
+
+if [ $switch_count -gt 1 ]; then
+    echo "--basicauth, --firebase, and --basepath are exclusive switches. Please provide only one of them."
     exit 1
 fi
 
@@ -38,6 +48,7 @@ env_file="dev/.env"
 env_file_name=".env"  # For COMPOSE_ENV_FILE (no dev/ prefix)
 
 if [ "$basicauth" = true ]; then
+    echo "Loading basic auth env"
     # Split credentials into username and password
     IFS=':' read -r username password <<< "$credentials"
 
@@ -89,6 +100,13 @@ if [ "$firebase" = true ]; then
         echo "Warning: Firebase config file not found at $firebase_config_path"
         echo "Continuing with standard Firebase env file without config"
     fi
+fi
+
+if [ "$basepath" = true ]; then
+    echo "Loading basepath env - testing subdirectory hosting"
+    env_file="dev/.env.basepath"
+    env_file_name=".env.basepath"
+    echo "App will be available at http://localhost/pdfs"
 fi
 
 echo "Using env file: $env_file (docker compose) / $env_file_name (for container)"
