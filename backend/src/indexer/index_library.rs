@@ -54,20 +54,51 @@ pub fn scan_library(state: AppState) -> Result<(), String> {
         }
     };
 
+    let mut failed_pdfs = Vec::new();
+    let mut success_count = 0;
+    let total_items = lookup.get_map().len();
+
     for (_, item) in lookup.get_map() {
         if !item.is_dir {
-            extract_pdf_cover(
+            match extract_pdf_cover(
                 &cover_root,
                 &item.cover_name,
                 &item.file_path,
                 pdfium.clone(),
                 Some(&item.cover_name_legacy),
                 cover_width,
-            )?;
+            ) {
+                Ok(_) => {
+                    success_count += 1;
+                    if success_count % 10 == 0 {
+                        println!(
+                            "Progress: {}/{} covers extracted",
+                            success_count, total_items
+                        );
+                    }
+                }
+                Err(e) => {
+                    eprintln!("Failed to extract cover from '{}': {}", item.file_path, e);
+                    failed_pdfs.push((item.file_path.clone(), e));
+                    // Continue to next PDF instead of crashing
+                }
+            }
         }
     }
 
-    drop(guard); // Explicitly reset indexer status here
+    // Report results
+    println!("\n=== Indexer Results ===");
+    println!("✓ Successfully processed: {}", success_count);
+    println!("✗ Failed: {}", failed_pdfs.len());
+
+    if !failed_pdfs.is_empty() {
+        println!("\nFailed PDFs:");
+        for (path, error) in &failed_pdfs {
+            println!("  - {}: {}", path, error);
+        }
+    }
+
+    drop(guard);
     println!("Indexer finished.");
 
     Ok(())
