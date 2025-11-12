@@ -61,38 +61,48 @@ fn extract_pdf_page(
     height: i32,
     pdfium: Arc<BindingsWrapper>,
 ) -> Result<(), String> {
-    // Check if the cover image already exists in the root dir for covers
     if output.exists() {
         return Ok(());
     }
 
-    println!("Extracting page from {}", file_path);
+    println!("Extracting page {} from {}", page_index, file_path);
+
+    // Check file exists and is readable
+    if !Path::new(file_path).exists() {
+        return Err(format!("File not found: {}", file_path));
+    }
 
     let document = pdfium
         .0
         .load_pdf_from_file(Path::new(file_path), None)
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| format!("Failed to load PDF '{}': {:?}", file_path, e))?;
 
-    // ... set rendering options that will be applied to all pages...
+    let page_count = document.pages().len();
+    if page_index >= page_count {
+        return Err(format!(
+            "Page index {} out of range (PDF has {} pages)",
+            page_index, page_count
+        ));
+    }
 
     let render_config = PdfRenderConfig::new()
         .set_target_width(width)
         .set_maximum_height(height)
         .rotate_if_landscape(PdfPageRenderRotation::Degrees90, true);
 
-    let page = document
+    let _page = document
         .pages()
         .get(page_index)
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| format!("Failed to get page {}: {:?}", page_index, e))?;
 
-    page.render_with_config(&render_config)
-        .map_err(|e| e.to_string())?
-        .as_image() // Renders this page to an image::DynamicImage...
-        .as_rgba8() // ... then converts it to an image::Image...
-        .ok_or(PdfiumError::ImageError)
-        .map_err(|e| e.to_string())?
-        .save_with_format(output, image::ImageFormat::Jpeg) // ... and saves it to a file.
-        .map_err(|e| e.to_string())?;
+    _page
+        .render_with_config(&render_config)
+        .map_err(|e| format!("Failed to render page: {:?}", e))?
+        .as_image()
+        .as_rgba8()
+        .ok_or_else(|| "Failed to convert rendered page to RGBA8 image".to_string())?
+        .save_with_format(output, image::ImageFormat::Jpeg)
+        .map_err(|e| format!("Failed to save image to {:?}: {}", output, e))?;
 
     Ok(())
 }
@@ -105,9 +115,19 @@ mod tests {
 
     use super::*;
 
+    /// Helper to ensure test directory is clean before and after tests
+    fn cleanup_test_file(path: &str) {
+        let _ = fs::remove_file(Path::new(path));
+    }
+
     #[test]
     fn pdfium_extract() {
         let pdfium = init_pdfium();
+        let output_path = "./test/sample.jpg";
+
+        // Cleanup before test
+        cleanup_test_file(output_path);
+
         let result = extract_pdf_cover(
             &"./test".to_string(),
             &"sample.jpg".to_string(),
@@ -116,8 +136,53 @@ mod tests {
             None,
             900,
         );
+
         assert!(result.is_ok(), "Failed to extract pdf cover! {:?}", result);
-        fs::remove_file(Path::new("./test/sample.jpg")).ok();
+        assert!(
+            Path::new(output_path).exists(),
+            "Cover file was not created"
+        );
+
+        // Cleanup after test
+        cleanup_test_file(output_path);
+    }
+
+    #[test]
+    fn pdfium_extract_broken_pdf() {
+        let pdfium = init_pdfium();
+        let output_path = "./test/sample-broken.jpg";
+
+        // Cleanup before test
+        cleanup_test_file(output_path);
+
+        let result = extract_pdf_cover(
+            &"./test".to_string(),
+            &"sample-broken.jpg".to_string(),
+            &"./test/sample-broken.pdf".to_string(),
+            pdfium,
+            None,
+            900,
+        );
+
+        // Should fail gracefully, not panic
+        assert!(
+            result.is_err(),
+            "Expected error when processing broken PDF, got Ok"
+        );
+
+        // Verify error message is informative
+        let error_msg = result.unwrap_err();
+        assert!(!error_msg.is_empty(), "Error message should not be empty");
+        println!("Broken PDF error (expected): {}", error_msg);
+
+        // Cover should NOT be created
+        assert!(
+            !Path::new(output_path).exists(),
+            "Cover file should not exist for broken PDF"
+        );
+
+        // Cleanup (shouldn't be necessary, but just in case)
+        cleanup_test_file(output_path);
     }
 
     #[test]
@@ -132,12 +197,8 @@ mod tests {
         let new_cover_path = Path::new(cover_path).join(new_cover);
 
         // Ensure clean state before test
-        if legacy_cover_path.exists() {
-            fs::remove_file(&legacy_cover_path).unwrap();
-        }
-        if new_cover_path.exists() {
-            fs::remove_file(&new_cover_path).unwrap();
-        }
+        cleanup_test_file(legacy_cover_path.to_str().unwrap());
+        cleanup_test_file(new_cover_path.to_str().unwrap());
 
         // Create dummy legacy cover file
         fs::write(&legacy_cover_path, b"dummy legacy content").unwrap();
@@ -163,6 +224,85 @@ mod tests {
         );
 
         // Cleanup
-        fs::remove_file(&new_cover_path).ok();
+        cleanup_test_file(new_cover_path.to_str().unwrap());
+    }
+
+    #[test]
+    fn scan_continues_after_broken_pdf() {
+        // Simulate the scan loop behavior with mixed valid/broken PDFs
+        let pdfium = init_pdfium();
+
+        let test_files = vec![
+            ("./test/sample.pdf", "./test/test-valid-1.jpg", true),
+            ("./test/sample-broken.pdf", "./test/test-broken.jpg", false),
+            ("./test/sample.pdf", "./test/test-valid-2.jpg", true),
+        ];
+
+        // Cleanup
+        for (_, output, _) in &test_files {
+            cleanup_test_file(output);
+        }
+
+        let mut successful = 0;
+        let mut failed = 0;
+
+        // Simulate scan loop
+        for (input, output, should_succeed) in &test_files {
+            let filename = Path::new(output).file_name().unwrap().to_str().unwrap();
+
+            let result = extract_pdf_cover(
+                &"./test".to_string(),
+                &filename.to_string(),
+                &input.to_string(),
+                pdfium.clone(),
+                None,
+                900,
+            );
+
+            match result {
+                Ok(_) => {
+                    successful += 1;
+                    assert!(should_succeed, "Unexpected success for {}", input);
+                }
+                Err(e) => {
+                    failed += 1;
+                    assert!(!should_succeed, "Unexpected failure for {}: {}", input, e);
+                    eprintln!("Expected failure for {}: {}", input, e);
+                }
+            }
+        }
+
+        assert_eq!(successful, 2, "Should have 2 successful extractions");
+        assert_eq!(failed, 1, "Should have 1 failed extraction");
+
+        // Verify successful files were created
+        assert!(Path::new("./test/test-valid-1.jpg").exists());
+        assert!(Path::new("./test/test-valid-2.jpg").exists());
+        assert!(!Path::new("./test/test-broken.jpg").exists());
+
+        // Cleanup
+        for (_, output, _) in &test_files {
+            cleanup_test_file(output);
+        }
+    }
+
+    #[test]
+    fn extract_handles_nonexistent_file() {
+        let pdfium = init_pdfium();
+
+        let result = extract_pdf_cover(
+            &"./test".to_string(),
+            &"nonexistent.jpg".to_string(),
+            &"./test/this-file-does-not-exist.pdf".to_string(),
+            pdfium,
+            None,
+            900,
+        );
+
+        assert!(result.is_err(), "Should fail for nonexistent file");
+
+        let error_msg = result.unwrap_err();
+        // Error should mention the file issue (depends on your error handling)
+        println!("Nonexistent file error: {}", error_msg);
     }
 }
