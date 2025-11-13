@@ -39,15 +39,23 @@ CMD ["cargo", "test"]
 ####################################################################################################
 FROM chef AS rust_builder
 
+# Automatically detect the target architecture
+ARG TARGETPLATFORM
+ARG BUILDPLATFORM
+
+RUN echo "Building on $BUILDPLATFORM for $TARGETPLATFORM"
+
 COPY --from=planner /inkheart/recipe.json recipe.json
 
-RUN cargo chef cook --target x86_64-unknown-linux-gnu --release --recipe-path recipe.json
+# Let cargo auto-detect the target instead of hardcoding x86_64
+RUN cargo chef cook --release --recipe-path recipe.json
 
 COPY ["VERSION", "../"]
 
 COPY ["./backend", "./"]
 
-RUN cargo build --target x86_64-unknown-linux-gnu --release
+# Build without explicit --target flag (cargo will use native target)
+RUN cargo build --release
 
 ####################################################################################################
 ## Vite Builder
@@ -85,8 +93,8 @@ RUN ./frontend.sh
 ####################################################################################################
 FROM scratch AS export
 
-# Copy our build artifacts
-COPY --from=rust_builder /inkheart/target/x86_64-unknown-linux-gnu/release/inkheart ./
+# Copy our build artifacts from release directory (not target-specific subdir)
+COPY --from=rust_builder /inkheart/target/release/inkheart ./
 COPY --from=rust_builder /inkheart/lib/libpdfium.so .
 COPY --from=rust_builder /inkheart/lib/VERSION .
 COPY --from=node_builder /inkheart/dist ./public

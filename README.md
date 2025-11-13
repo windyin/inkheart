@@ -32,6 +32,14 @@
   </a>
 </p>
 
+## Platform Support
+
+Inkheart is available as multi-architecture Docker images supporting:
+- **AMD64** (x86_64) - Standard Intel/AMD processors
+- **ARM64** (aarch64) - ARM-based systems including Raspberry Pi 4+, Apple Silicon, and ARM servers
+
+Docker will automatically pull the correct image for your platform.
+
 ## Features
 
 - Filesystem based navigation
