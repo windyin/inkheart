@@ -2,23 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.4] - Ever-Faithful (2025-01-XX)
+
+### Added
+
+- Multi-architecture Docker image support (AMD64 and ARM64)
+
+## [1.0.3] - Ever-Faithful (2025-01-XX)
+
+### Fixed
+
+- Library scanning no longer crashes when encountering corrupted or malformed PDFs
+
 ## [1.0.2] - Ever-Faithful (2025-11-12)
 
 ### Added
 
-- Runtime configurable basepath support for subdirectory hosting (multi-SPA server deployments)
-- `BASE_PATH` environment variable and config option for serving from subdirectories
-
-### Changed
-
-- Updated Vite configuration to use relative asset paths for runtime basepath flexibility
-- Refactored API route scoping to handle basepath at application level
-- Updated routing to support both root and subdirectory deployments
-
-### Fixed
-
-- Static asset loading when serving from subdirectories
-- Route path resolution with basepath configuration
+- Subdirectory hosting support via `BASE_PATH` configuration.
 
 ## [1.0.1] - Ever-Faithful (2025-06-01)
 

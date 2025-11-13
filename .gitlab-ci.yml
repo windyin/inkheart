@@ -5,20 +5,17 @@ services:
 
 variables:
   DOCKER_HOST: tcp://docker:2376
-  DOCKER_TLS_CERTDIR: '/certs' # GitLab Runner's default cert directory
-  DOCKER_CERT_PATH: '/certs/client' # GitLab Runner specific path
+  DOCKER_TLS_CERTDIR: '/certs'
+  DOCKER_CERT_PATH: '/certs/client'
   DOCKER_TLS_VERIFY: 1
-  # Enable BuildKit
   DOCKER_BUILDKIT: 1
   DOCKER_CLI_EXPERIMENTAL: enabled
 
 before_script:
-  # Wait for certs with the correct path
   - until [ -f /certs/client/ca.pem ]; do echo "Waiting for certs..."; sleep 1; done
   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-  # Create context with GitLab Runner's cert paths
   - docker context create builder --docker "host=$DOCKER_HOST,ca=/certs/client/ca.pem,cert=/certs/client/cert.pem,key=/certs/client/key.pem"
-  - docker buildx create --use --driver docker-container builder
+  - docker buildx create --use --driver docker-container builder --platform linux/amd64,linux/arm64
   - docker buildx inspect --bootstrap
   - apk update
   - apk add git
@@ -48,6 +45,7 @@ preemptive-merge-unit-tests:
 preemptive-merge-build:
   stage: build
   needs: []
+  timeout: 1h
   variables:
     GIT_CHECKOUT: 'false'
     GIT_STRATEGY: 'clone'
@@ -57,9 +55,9 @@ preemptive-merge-build:
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git merge $CI_COMMIT_SHA --allow-unrelated-histories
-    - ./ci-cd/build.cicd.sh
-    - mkdir image
-    - docker save $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA > image/inkheart.tar
+    - ./ci-cd/build-amd64.cicd.sh
+    # REMOVED: mkdir -p image
+    # REMOVED: docker save line
   artifacts:
     paths:
       - image
@@ -95,10 +93,11 @@ unit-tests:
 build:
   stage: build
   needs: []
+  timeout: 1h
   script:
-    - ./ci-cd/build.cicd.sh
-    - mkdir image
-    - docker save $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA > image/inkheart.tar
+    - ./ci-cd/build-amd64.cicd.sh
+    # REMOVED: mkdir -p image
+    # REMOVED: docker save line
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: never
@@ -109,6 +108,31 @@ build:
     paths:
       - image
       - build
+    expire_in: 1 day
+    when: on_success
+
+build-arm64:
+  stage: build
+  needs: []
+  timeout: 4h
+  script:
+    - ./ci-cd/build-arm64.cicd.sh
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - if: $CI_PIPELINE_SOURCE != "push"
+      when: never
+    - if: $CI_COMMIT_REF_NAME != "main"
+      when: never
+    - changes:
+        - VERSION
+      when: always
+    - if: $BUILD_ARM64 == "true"
+      when: always
+    - when: never
+  artifacts:
+    paths:
+      - image/inkheart-arm64.tar
     expire_in: 1 day
     when: on_success
 
@@ -128,26 +152,18 @@ push-to-registry:
   stage: push
   needs:
     - build
+    - job: build-arm64
+      optional: true
     - integration-tests
   script:
-    - docker load -i image/inkheart.tar
-    - PACKAGE_VERSION=$(grep ^version= VERSION | cut -d'=' -f2 | tr -d '[:space:]')
-    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA "$DOCKERHUB_USER/inkheart:${PACKAGE_VERSION}"
-    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA "$DOCKERHUB_USER/inkheart:latest"
-    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:${PACKAGE_VERSION}
-    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:latest
-    - docker push $CI_REGISTRY_IMAGE:${PACKAGE_VERSION}
-    - docker push $CI_REGISTRY_IMAGE:latest
-    - docker login -u $DOCKERHUB_USER -p $DOCKERHUB_PASSWORD $DOCKERHUB_REGISTRY
-    - docker push $DOCKERHUB_USER/inkheart:${PACKAGE_VERSION}
-    - docker push $DOCKERHUB_USER/inkheart:latest
+    - ./ci-cd/push.cicd.sh
   rules:
-    - if: $CI_PIPELINE_SOURCE != "push" # only after a merge
+    - if: $CI_PIPELINE_SOURCE != "push"
       when: never
-    - if: $CI_COMMIT_REF_NAME != "main" #$CI_DEFAULT_BRANCH # only on main
+    - if: $CI_COMMIT_REF_NAME != "main"
       when: never
     - changes:
-        - VERSION # only if version has changed
+        - VERSION
     - when: never
   artifacts:
     name: 'pdfium binary'
