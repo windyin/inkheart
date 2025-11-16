@@ -64,15 +64,12 @@ impl FromRequest for FirebaseUser {
             let token_data = jwk_auth.verify(&_token);
 
             match token_data {
-                Some(data) => {
-                    //println!("data.claims.sub: {}", data.claims.sub);
-                    match validate_user(&data.claims.sub, config) {
-                        true => ok(FirebaseUser {
-                            uid: data.claims.sub,
-                        }),
-                        false => err(ErrorUnauthorized("user not whitelisted")),
-                    }
-                }
+                Some(data) => match validate_user(&data.claims.sub, config) {
+                    true => ok(FirebaseUser {
+                        uid: data.claims.sub,
+                    }),
+                    false => err(ErrorUnauthorized("user not whitelisted")),
+                },
                 _ => err(ErrorUnauthorized("verification failed")),
             }
         } else {

@@ -15,7 +15,6 @@ pub fn start_scheduled_indexer(state: &AppState) -> io::Result<()> {
 
     let state = state.clone();
 
-    //let s = state.clone();
     // Add some tasks to it
     scheduler.every(10.seconds()).run(move || {
         let s = state.clone();

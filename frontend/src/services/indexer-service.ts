@@ -21,9 +21,8 @@ const showIndexerFinishedToast = () => {
     toast.push({
       component: {
         src: IndexerFinishedToast,
-        // you can pass props here if needed
         props: {},
-        sendIdTo: 'toastId', // optional, if you want the toast id
+        sendIdTo: 'toastId',
       },
       dismissable: true,
       duration: 5000,

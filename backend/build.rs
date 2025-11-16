@@ -91,7 +91,7 @@ fn inject_version() -> Result<(), BuildError> {
     }
 
     if version.is_empty() || codename.is_empty() {
-        return Err(BuildError::VersionFileNotFound); // You might want to create a more specific error type
+        return Err(BuildError::VersionFileNotFound);
     }
 
     let out_dir = env::var("OUT_DIR")?;
@@ -107,7 +107,6 @@ fn inject_version() -> Result<(), BuildError> {
 
     fs::write(dest_path, version_content)?;
 
-    // Optional: Print debug information during build
     println!("cargo:warning=Injecting version {} ({})", version, codename);
 
     Ok(())

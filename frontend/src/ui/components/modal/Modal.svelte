@@ -1,11 +1,17 @@
 <style>
   .modal {
     position: fixed;
-    top: 40vh;
+
     background: none;
     padding: 0;
     border: none;
-    transform: translateY(-40%);
+    transform: translateY(-5%);
+  }
+
+  @media (max-width: 768px) {
+    .modal {
+      transform: translateY(-10%);
+    }
   }
 </style>
 

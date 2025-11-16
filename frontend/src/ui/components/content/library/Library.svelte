@@ -179,7 +179,6 @@
       loadingLibrary = false
     } catch (e) {
       loadingLibrary = false
-      //console.log(e)
       unauthorized = true
     }
   }

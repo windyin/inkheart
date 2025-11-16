@@ -2,6 +2,8 @@ mod config;
 mod indexer;
 mod pdfium;
 mod server;
+mod telemetry;
+mod user_settings;
 
 use std::path::Path;
 

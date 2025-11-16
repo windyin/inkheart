@@ -1,14 +1,17 @@
 <style>
   .body {
-    width: 20vw;
+    width: 30rem;
+    max-width: 90vw;
     color: var(--text-color-default);
-
     display: flex;
     flex-direction: column;
     justify-content: space-evenly;
     align-items: start;
     padding: 2rem;
-    background-color: var(--foreground);
+    background-color: var(--background);
+    border: 2px solid var(--card-color);
+
+    box-sizing: border-box;
   }
 
   .form-field {
@@ -76,6 +79,22 @@
 
   .embed-btn:hover {
     box-shadow: 0 0 0.5rem var(--separator-1);
+  }
+
+  @media (max-width: 768px) {
+    .body {
+      width: 90vw;
+      padding: 1.5rem;
+    }
+
+    .embed-footer {
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    button {
+      width: 100%;
+    }
   }
 </style>
 

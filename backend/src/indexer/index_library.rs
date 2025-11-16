@@ -50,7 +50,7 @@ pub fn scan_library(state: AppState) -> Result<(), String> {
         }
         Err(e) => {
             println!("Failed to acquire lock: {}", e);
-            return Ok(()); // Or Err(e.to_string()) if you'd rather treat it as a failure
+            return Ok(());
         }
     };
 
@@ -80,7 +80,6 @@ pub fn scan_library(state: AppState) -> Result<(), String> {
                 Err(e) => {
                     eprintln!("Failed to extract cover from '{}': {}", item.file_path, e);
                     failed_pdfs.push((item.file_path.clone(), e));
-                    // Continue to next PDF instead of crashing
                 }
             }
         }

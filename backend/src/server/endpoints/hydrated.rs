@@ -38,8 +38,6 @@ pub async fn multihandler(
     let id = path.into_inner();
     let html = fs::read_to_string("./public/index.html")?;
 
-    //let data = data.clone();
-
     let config = data.get_config()?;
     let pdfium = data.get_pdfium()?;
 
@@ -57,9 +55,6 @@ pub async fn multihandler(
     if let Some(mut lookup) = lookup {
         let record = lookup.get_map().get(&id).ok_or(io::ErrorKind::NotFound)?;
         title = record.title.clone();
-
-        //let cover_file = std::path::Path::new(&thumbnail_root).join(&record.cover_name);
-
         let page = info.page.map(|n| cmp::max(n - 1, 0)).unwrap_or(0);
 
         let filename = extract_pdf_thumbnail(
