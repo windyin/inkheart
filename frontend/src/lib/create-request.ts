@@ -16,7 +16,7 @@ const createRequest = (
 
   // Prepare the options object
   const options: RequestInit = {
-    method,
+    method: method.toUpperCase(),
     headers: Object.keys(headerObject).length > 0 ? new Headers(headerObject) : undefined,
   }
 
@@ -41,4 +41,12 @@ const createPostRequest = (
   return createRequest(endpoint, 'post', body, headers)
 }
 
-export { createRequest, createGetRequest, createPostRequest }
+const createPatchRequest = (
+  endpoint: string,
+  body?: unknown,
+  headers?: { [key: string]: string }
+): [string, RequestInit] => {
+  return createRequest(endpoint, 'patch', body, headers)
+}
+
+export { createRequest, createGetRequest, createPostRequest, createPatchRequest }

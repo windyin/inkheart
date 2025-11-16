@@ -14,7 +14,6 @@ const useAuth = metaTags['inkheart:use-auth'] === '$INK:USEAUTH' ? false : metaT
 
 const basepath = metaTags['inkheart:basepath'] === '$INK:BASEPATH' ? '/' : metaTags['inkheart:basepath'] || '/'
 
-// Set the store
 basepathStore.set(basepath)
 
 const app = new AppRouter({

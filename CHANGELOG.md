@@ -2,13 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
-## [1.0.4] - Ever-Faithful (2025-01-XX)
+## [1.0.5] - Ever-Faithful (2025-01-15)
+
+### Added
+
+- Optional anonymous usage telemetry using self-hosted Plausible Analytics
+  - Tracks active instances, version numbers, CPU architecture, and library size buckets to guide development
+  - Can be disabled via `TELEMETRY_ENABLED=false` config, consent banner, or Settings
+  - Telemetry code can be compiled out entirely with `--no-default-features` build flag
+- Ko-fi donation link in Settings and README for users who want to support development
+- Expanded Privacy & Telemetry documentation section in README
+
+## [1.0.4] - Ever-Faithful (2025-01-13)
 
 ### Added
 
 - Multi-architecture Docker image support (AMD64 and ARM64)
 
-## [1.0.3] - Ever-Faithful (2025-01-XX)
+## [1.0.3] - Ever-Faithful (2025-11-12)
 
 ### Fixed
 

@@ -32,9 +32,14 @@
   </a>
 </p>
 
+## Project Status
+
+Inkheart is considered **stable**, and I am confident enough in its current state to bump the version to 1.0.0. I use it regularly for my own reading and reference. Bug reports, issue submissions, and feature requests are welcome, and I try to respond to them in a timely manner. However, please note that this is a personal side project among several others, and my motivation to work on it comes and goes. As a result, **new features or enhancements may take time** (or may not happen at all). Thanks for your understanding!
+
 ## Platform Support
 
 Inkheart is available as multi-architecture Docker images supporting:
+
 - **AMD64** (x86_64) - Standard Intel/AMD processors
 - **ARM64** (aarch64) - ARM-based systems including Raspberry Pi 4+, Apple Silicon, and ARM servers
 
@@ -49,9 +54,44 @@ Docker will automatically pull the correct image for your platform.
 - Light and dark color themes
 - Basic search
 
-## Project Status
+## Privacy & Telemetry
 
-Inkheart is considered **stable**, and I am confident enough in its current state to bump the version to 1.0.0. I use it regularly for my own reading and reference. Bug reports, issue submissions, and even feature requests are welcome, and I try to respond to them in a timely manner. However, please note that this is a personal side project among several others, and my motivation to work on it comes and goes. As a result, **new features or enhancements may take time** (or may not happen at all). Thanks for your understanding!
+Inkheart sends **non-identifying usage statistics** to count active installations and guide development priorities.
+
+**What is tracked:**
+
+- Server ping when index page loads (counted as one "active instance")
+- Version number
+- Library size bucket (e.g., "100-500 PDFs" - not exact counts)
+- Country-level location data
+- CPU architecture (e.g., x86_64, arm64)
+
+**Technical details:**
+
+- Self-hosted Plausible Analytics (privacy-focused, no cookies, no persistent IDs)
+- Events labeled "pageview" represent instance activity, not user browsing
+
+**What is NOT tracked:**
+
+- User pageviews, navigation, or reading behavior
+- File names, paths, or PDF contents
+- Any personally identifying information
+
+**Disabling telemetry:**
+
+Telemetry is **enabled by default** but easily disabled:
+
+- **Before deployment:** Set `TELEMETRY_ENABLED=false` in config
+- **On first access:** Click "Disable" in the consent banner
+- **After setup:** Toggle off in Settings → Privacy
+
+**For developers:**
+
+To build without any telemetry code:
+
+```bash
+cargo build --release --no-default-features
+```
 
 ## Limitations
 
@@ -139,7 +179,8 @@ The configuration is cumulative, meaning that values from different configuratio
 | **SCAN_INTERVAL**        | Scan interval for re-indexing (in seconds).                                                    | `"600"`                        |
 | **COVER_WIDTH**          | Width in pixels for the cover images.                                                          | `900`                          |
 | **THUMBNAIL_WIDTH**      | Width in pixels for page thumbnails used in previews.                                          | `300`                          |
-| **BASE_PATH**            | Base path for serving the application (e.g., `/pdfs` for multi-SPA setups).                   | `"/"` (optional)               |
+| **BASE_PATH**            | Base path for serving the application (e.g., `/pdfs` for multi-SPA setups).                    | `"/"` (optional)               |
+| **TELEMETRY_ENABLED**    | Enable anonymous usage statistics. See Privacy & Telemetry section for details.                | `true`                         |
 | **FIREBASE_CONFIG_PATH** | Firebase config json for authentication.                                                       | `"./firebase.json"` (optional) |
 | **FIREBASE_WHITELIST**   | File path for the whitelist of account IDs from Firebase.                                      | none (optional)                |
 
@@ -165,9 +206,12 @@ SCAN_INTERVAL = 600
 COVER_WIDTH = 900
 THUMBNAIL_WIDTH = 300
 
-# Base path for multi-SPA hosting (optional)
-# Useful when serving inkheart from a subdirectory via reverse proxy
+# Base path (optional)
+# Useful when serving inkheart from a subdirectory
 BASE_PATH = "/pdfs"
+
+# Telemetry (see Privacy & Telemetry section for details)
+TELEMETRY_ENABLED = true
 
 # Firebase authentication (optional)
 FIREBASE_CONFIG_PATH = "/config/firebase.json"
@@ -222,3 +266,9 @@ After signing in once you can open the Firebase Console and find the ID of the u
 - ~~add search~~ Done!
 - ~~dynamic OpenGraph image preview, using the actual page linked instead of cover~~ Done!
 - add support for custom collections or favourites
+
+## Support
+
+If Inkheart is useful to you, consider supporting development:
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/U7U06VWIR)

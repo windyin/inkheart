@@ -172,6 +172,10 @@ impl LookupMap {
     pub fn get_map(&mut self) -> &mut HashMap<String, ItemRecord> {
         &mut self.0
     }
+
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
 }
 
 fn build_map(dir: &Path, mut map: &mut HashMap<String, ItemRecord>) -> () {

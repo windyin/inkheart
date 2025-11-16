@@ -144,7 +144,6 @@
     } else {
       $searchModeStore = mode
     }
-    //isOpen = false
   }
 </script>
 

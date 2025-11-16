@@ -1,15 +1,14 @@
 <style>
   .container {
     height: 100%;
-
     position: relative;
   }
 
   .nav {
     z-index: 100;
-
     height: 100%;
     width: 13rem;
+    position: relative;
 
     display: grid;
     grid-template-rows: auto 1fr auto;
@@ -40,6 +39,7 @@
   .version-wrapper {
     grid-area: version;
     padding: 2rem;
+    margin-bottom: 1rem;
   }
 
   .separator {
@@ -94,6 +94,7 @@
   .collapsed .version-wrapper {
     width: 4rem;
     padding: 2rem 0;
+    margin-bottom: 0;
   }
 
   .logo {
@@ -128,6 +129,7 @@
 </style>
 
 <script lang="ts">
+  import SettingsButton from '../components/settings/SettingsButton.svelte'
   import Version from './Version.svelte'
 
   export let open
@@ -161,5 +163,6 @@
     <div class="version-wrapper">
       <Version compact="{collapseSideBar}"></Version>
     </div>
+    <SettingsButton compact="{collapseSideBar}" />
   </div>
 </div>

@@ -50,8 +50,6 @@
   const getPreviewTitle = () => {
     const metaTags = getMeta()
 
-    //console.log(metaTags)
-
     return metaTags['inkheart:preview-title'] === '$OGTITLE' ? 'Inkheart' : metaTags['inkheart:preview-title']
   }
 
@@ -78,8 +76,6 @@
       }
     }
     outline = map
-
-    //console.log(outline)
   }
 
   const walkOutline = async (item: OutlineItem, acc: any) => {

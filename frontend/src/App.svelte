@@ -99,6 +99,7 @@
   import NavItem from './ui/nav/NavItem.svelte'
   import PdfReader from './pages/pdfreader.svelte'
   import Login from './pages/login.svelte'
+  import TelemetryBanner from './ui/components/banner/TelemetryBanner.svelte'
 
   import { onMount } from 'svelte'
   import { initFirebase } from './lib/firebase'
@@ -106,6 +107,8 @@
   import { setToken, setUsingAuth } from './lib/localstorage'
   import FullscreenReader from './pages/fullscreen-reader.svelte'
   import { Hamburger } from 'svelte-hamburgers'
+  import { createGetRequest } from './lib/create-request'
+  import { apiUrl } from './utils/api'
 
   export let useAuth = false
 
@@ -119,6 +122,30 @@
   $: show_sidebar = !($location.pathname.startsWith('/fullscreen') || $location.pathname.startsWith('/embed'))
 
   let sidebarOpen: boolean
+  let showTelemetryBanner = false
+
+  interface UserSettingsResponse {
+    telemetry_enabled: boolean
+    telemetry_banner_shown: boolean
+    telemetry_config_override: boolean
+  }
+
+  const checkTelemetryBanner = async () => {
+    try {
+      const response = await fetch(...createGetRequest(apiUrl('api/settings')))
+      if (response.ok) {
+        const data: UserSettingsResponse = await response.json()
+        // Show banner if it hasn't been shown yet and telemetry is not overridden by config
+        showTelemetryBanner = !data.telemetry_banner_shown && !data.telemetry_config_override
+      }
+    } catch (e) {
+      console.error('Failed to check telemetry banner status:', e)
+    }
+  }
+
+  const handleBannerClose = () => {
+    showTelemetryBanner = false
+  }
 
   onMount(() => {
     usingAuth.set(useAuth)
@@ -131,6 +158,7 @@
     } else {
       loading = false
       logged_in = true
+      checkTelemetryBanner()
     }
   })
 
@@ -145,6 +173,7 @@
         user.getIdToken().then((idToken) => {
           setToken(idToken)
           loading = false
+          checkTelemetryBanner()
         })
       }
     })
@@ -188,6 +217,9 @@
         <Main directory="{params.item}" />
       </Route>
     </div>
+    {#if showTelemetryBanner && logged_in}
+      <TelemetryBanner on:close="{handleBannerClose}" />
+    {/if}
   {:else}
     <div class="loader-container">
       <div class="loader">
