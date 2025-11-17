@@ -1,4 +1,8 @@
 <style>
+  .pin-container {
+    position: relative;
+  }
+
   .container {
     width: 15rem;
     height: 12rem;
@@ -66,16 +70,23 @@
 <script lang="ts">
   import Folder from '../../icons/Folder.svelte'
   import Card from './Card.svelte'
+  import PinButton from './PinButton.svelte'
 
   export let title = ''
   export let small = false
+  export let itemId = ''
 </script>
 
 <Card padding="{false}">
-  <div class="container {small ? 'small' : ''}">
-    <Folder primaryColor="var(--card-contrast)" width="60%" height="auto" />
+  <div class="pin-container">
+    {#if itemId}
+      <PinButton itemId="{itemId}" itemName="{title}" />
+    {/if}
+    <div class="container {small ? 'small' : ''}">
+      <Folder primaryColor="var(--card-contrast)" width="60%" height="auto" />
+    </div>
+    {#if title}
+      <div class="details {small ? 'small' : ''}"><span class="title">{title}</span></div>
+    {/if}
   </div>
-  {#if title}
-    <div class="details {small ? 'small' : ''}"><span class="title">{title}</span></div>
-  {/if}
 </Card>

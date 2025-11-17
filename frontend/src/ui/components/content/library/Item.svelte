@@ -36,7 +36,7 @@
 <div class="module {small ? 'small' : ''}">
   {#if item.is_dir}
     <Link to="{`/library/${item.id}`}">
-      <FolderCard small="{small}" title="{item.title}" />
+      <FolderCard small="{small}" title="{item.title}" itemId="{item.id}" />
     </Link>
   {:else}
     <Link to="{`/reader/${item.id}`}">

@@ -1,8 +1,9 @@
 use actix_web::{web, App, HttpServer};
 
 use crate::server::endpoints::{
-    file, get_user_settings, health_check, image, index, indexer_start, indexer_status, item,
-    mediaroot, multihandler, search, thumbnail, update_user_settings,
+    add_pin, file, get_pins, get_user_settings, health_check, image, index, indexer_start,
+    indexer_status, item, mediaroot, multihandler, remove_missing_pin, remove_pin, search,
+    thumbnail, update_user_settings,
 };
 
 use super::state::AppState;
@@ -26,6 +27,10 @@ pub async fn start_server(state: &AppState) -> std::io::Result<()> {
                 .service(item)
                 .service(file)
                 .service(search)
+                .service(get_pins)
+                .service(add_pin)
+                .service(remove_pin)
+                .service(remove_missing_pin)
                 .service(image)
                 .service(thumbnail)
                 .service(multihandler)
