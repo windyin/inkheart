@@ -128,6 +128,7 @@
   import PinnedFolders from './ui/nav/PinnedFolders.svelte'
   import Collections from './ui/nav/Collections.svelte'
   import PdfReader from './pages/pdfreader.svelte'
+  import CollectionPage from './pages/collection.svelte'
   import Login from './pages/login.svelte'
   import TelemetryBanner from './ui/components/banner/TelemetryBanner.svelte'
 
@@ -250,6 +251,9 @@
       </Route>
       <Route path="/reader/:file" let:params>
         <PdfReader file="{params.file}" />
+      </Route>
+      <Route path="/collection/:id" let:params>
+        <CollectionPage collectionId="{params.id}" />
       </Route>
       <Route path="/library/:item" let:params>
         <Main directory="{params.item}" />

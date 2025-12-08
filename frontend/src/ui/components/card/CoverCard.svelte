@@ -85,15 +85,25 @@
     animation: shimmer 1.5s infinite;
     border-radius: 4px;
   }
+
+  .pin-container {
+    position: relative;
+  }
 </style>
 
 <script lang="ts">
   import { onMount } from 'svelte'
   import Card from './Card.svelte'
+  import CollectionButton from './CollectionButton.svelte'
+  import { activeCollectionId } from '../../../stores/collections'
 
   export let src = ''
   export let title = ''
   export let small = false
+  export let itemId = ''
+  export let showCollectionButton = false
+  export let collectionButtonMode: 'toggle' | 'popover' = 'toggle'
+  export let onShowModal: (() => void) | null = null
 
   let containerElement: HTMLDivElement
   let isVisible = false
@@ -127,18 +137,23 @@
 </script>
 
 <Card padding="{false}">
-  <div bind:this="{containerElement}" class="container {small ? 'small' : ''}">
-    {#if !loaded}
-      <div class="skeleton"></div>
+  <div class="pin-container">
+    {#if showCollectionButton && itemId}
+      <CollectionButton itemId="{itemId}" mode="{collectionButtonMode}" onShowModal="{onShowModal}" />
     {/if}
-    {#if isVisible}
-      <img src="{src}" alt="{title}" on:load="{onLoad}" style="display: {loaded ? 'block' : 'none'}" />
+    <div bind:this="{containerElement}" class="container {small ? 'small' : ''}">
+      {#if !loaded}
+        <div class="skeleton"></div>
+      {/if}
+      {#if isVisible}
+        <img src="{src}" alt="{title}" on:load="{onLoad}" style="display: {loaded ? 'block' : 'none'}" />
+      {/if}
+    </div>
+
+    {#if title}
+      <div class="details {small ? 'small' : ''}">
+        <span title="{title}" class="title">{title}</span>
+      </div>
     {/if}
   </div>
-
-  {#if title}
-    <div class="details {small ? 'small' : ''}">
-      <span title="{title}" class="title">{title}</span>
-    </div>
-  {/if}
 </Card>

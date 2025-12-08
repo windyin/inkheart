@@ -92,7 +92,7 @@
 
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { searchModeStore, sortModeStore, sortPropStore, type SearchMode } from '../../../../stores/options'
+  import { sortModeStore, sortPropStore } from '../../../../stores/options'
 
   import { SyncLoader } from 'svelte-loading-spinners'
   import BookGrid from './BookGrid.svelte'
@@ -103,14 +103,15 @@
   import SearchResults from './search/SearchResults.svelte'
   import { useNavigate } from 'svelte-navigator'
   import { apiUrl } from '../../../../utils/api'
+  import { createSearchManager } from '../../../../lib/search'
 
   export let directory: string = ''
 
   const navigate = useNavigate()
+  const { searchActive, loadingSearch, filteredResults, onSearchChange, onSearch, onClear } = createSearchManager()
 
   let unauthorized = false
   $: loadingLibrary = false
-  $: loadingSearch = false
 
   let title = ''
   let items: LibraryItem[] = []
@@ -120,21 +121,6 @@
     { key: 'last_modified', display: 'modified' },
     { key: 'created', display: 'created' },
   ]
-
-  let searchActive = false
-  let searchFilter = ''
-
-  let searchResults: LibraryItem[] = []
-
-  $: filteredResults = filterByType(searchResults, $searchModeStore).filter((item) => {
-    return item.title
-      .toLowerCase()
-      .replace(/[^\w\s]/g, '')
-      .includes(searchFilter.toLowerCase().replace(/[^\w\s]/g, ''))
-  })
-
-  const filterByType = (items: LibraryItem[], mode: SearchMode) =>
-    items.filter((it) => (mode === 'file' ? !it.is_dir : mode === 'dir' ? it.is_dir : true))
 
   const sortItems = (items: LibraryItem[], order: 'asc' | 'dsc', prop: string) => {
     items.sort((a, b) => {
@@ -188,46 +174,6 @@
   onMount(async () => {
     await loadDirectory(directory)
   })
-
-  const doSearch = async (query: string) => {
-    if (!searchActive) {
-      searchActive = true
-      loadingSearch = true
-      try {
-        const response = await fetch(...createGetRequest(apiUrl('api/search')))
-        const data = await response.json()
-        searchResults = sortItems(data, 'asc', 'title')
-        loadingSearch = false
-      } catch (e) {
-        loadingSearch = false
-        console.log(e)
-        // show search error
-      }
-    } else if (query === '') {
-      console.log('clearing search')
-      searchActive = false
-      searchResults = []
-      //clear other stuff?
-    }
-
-    searchFilter = query
-  }
-
-  const onSearch = (e: Event) => {
-    const target = e.target as HTMLInputElement
-    doSearch(target.value)
-  }
-
-  const onSearchChange = (e: Event) => {
-    const target = e.target as HTMLInputElement
-    doSearch(target.value)
-  }
-
-  const onClear = () => {
-    searchResults = []
-    searchActive = false
-    searchFilter = ''
-  }
 
   const scrollRevealDistance = 200
   let lastScrollPosition = 0
@@ -286,16 +232,16 @@
         bind:showToolbar="{showToolbar}"
       >
         <div class="header-attached">
-          {#if loadingSearch}
+          {#if $loadingSearch}
             <div class="loader">
               <SyncLoader size="5" color="var(--button-primary)" unit="rem" duration="1s" />
             </div>
-          {:else if searchActive && filteredResults.length === 0}
+          {:else if $searchActive && $filteredResults.length === 0}
             <div class="no-results">
               <span>No results found</span>
             </div>
           {:else}
-            <SearchResults results="{filteredResults}"></SearchResults>
+            <SearchResults results="{$filteredResults}"></SearchResults>
           {/if}
         </div>
       </LibraryHeader>

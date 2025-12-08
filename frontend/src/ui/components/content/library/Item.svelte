@@ -27,10 +27,19 @@
   import type { LibraryItem } from '../../../../types/library-item'
   import CoverCard from '../../card/CoverCard.svelte'
   import FolderCard from '../../card/FolderCard.svelte'
+  import NewCollectionModal from '../../collections/NewCollectionModal.svelte'
 
   export let item: LibraryItem
 
   export let small: boolean = false
+  export let showCollectionButton: boolean = false
+  export let collectionButtonMode: 'toggle' | 'popover' = 'popover'
+
+  let showNewCollectionModal = false
+
+  const handleShowModal = () => {
+    showNewCollectionModal = true
+  }
 </script>
 
 <div class="module {small ? 'small' : ''}">
@@ -40,7 +49,17 @@
     </Link>
   {:else}
     <Link to="{`/reader/${item.id}`}">
-      <CoverCard small="{small}" src="{`cover/${item.cover_name}`}" title="{item.title}" />
+      <CoverCard
+        small="{small}"
+        src="{`cover/${item.cover_name}`}"
+        title="{item.title}"
+        itemId="{item.id}"
+        showCollectionButton="{showCollectionButton}"
+        collectionButtonMode="{collectionButtonMode}"
+        onShowModal="{collectionButtonMode === 'popover' ? handleShowModal : null}"
+      />
     </Link>
   {/if}
 </div>
+
+<NewCollectionModal bind:open="{showNewCollectionModal}" />

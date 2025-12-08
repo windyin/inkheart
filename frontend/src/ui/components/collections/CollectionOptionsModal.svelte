@@ -126,12 +126,21 @@
 
 <script lang="ts">
   import Modal from '../modal/Modal.svelte'
+  import ConfirmDialog from '../modal/ConfirmDialog.svelte'
+  import { renameCollection, deleteCollection } from '../../../services/collection-service'
+  import { loadCollections } from '../../../stores/collections'
+  import { toast } from '@zerodevx/svelte-toast'
+  import { useNavigate } from 'svelte-navigator'
 
   export let open = false
   export let collectionName = ''
   export let collectionId = ''
 
+  const navigate = useNavigate()
+
   let newName = ''
+  let saving = false
+  let showDeleteConfirm = false
 
   // Initialize name when modal opens
   $: if (open) {
@@ -139,25 +148,50 @@
   }
 
   const handleClose = () => {
-    open = false
+    if (!saving) {
+      open = false
+    }
   }
 
-  const handleSave = () => {
-    // TODO: Call API to rename collection
-    console.log('Rename collection', collectionId, 'to', newName)
-    handleClose()
+  const handleSave = async () => {
+    if (!newName.trim() || newName === collectionName || saving) return
+
+    try {
+      saving = true
+      await renameCollection(collectionId, newName.trim())
+      await loadCollections()
+      toast.push('Collection renamed')
+      open = false
+    } catch (error) {
+      console.error('Failed to rename collection:', error)
+      toast.push('Failed to rename collection')
+    } finally {
+      saving = false
+    }
   }
 
-  const handleDelete = () => {
-    if (window.confirm(`Are you sure you want to delete "${collectionName}"?`)) {
-      // TODO: Call API to delete collection
-      console.log('Delete collection', collectionId)
-      handleClose()
+  const handleDeleteClick = () => {
+    showDeleteConfirm = true
+  }
+
+  const handleConfirmDelete = async () => {
+    saving = true
+    try {
+      await deleteCollection(collectionId)
+      toast.push('Collection deleted')
+      await loadCollections()
+      open = false
+      navigate('/') // Navigate to library root after deletion
+    } catch (error) {
+      console.error('Failed to delete collection:', error)
+      toast.push('Failed to delete collection')
+    } finally {
+      saving = false
     }
   }
 
   const handleKeydown = (e: KeyboardEvent) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && !saving) {
       e.preventDefault()
       if (newName.trim()) {
         handleSave()
@@ -170,17 +204,36 @@
   <div class="body">
     <div class="header">
       <h2 title="{collectionName}">Edit Collection</h2>
-      <button class="close-button" on:click="{handleClose}" aria-label="Close">×</button>
+      <button class="close-button" on:click="{handleClose}" aria-label="Close" disabled="{saving}">×</button>
     </div>
 
     <div class="content">
       <label for="collection-name">Collection Name</label>
-      <input type="text" id="collection-name" bind:value="{newName}" on:keydown="{handleKeydown}" />
+      <input type="text" id="collection-name" bind:value="{newName}" on:keydown="{handleKeydown}" disabled="{saving}" />
     </div>
 
     <div class="footer">
-      <button class="btn-delete" on:click="{handleDelete}"> Delete </button>
-      <button class="btn-save" on:click="{handleSave}" disabled="{!newName.trim()}"> Save </button>
+      <button class="btn-delete" on:click="{handleDeleteClick}" disabled="{saving}">
+        {saving ? 'Deleting...' : 'Delete'}
+      </button>
+      <button
+        class="btn-save"
+        on:click="{handleSave}"
+        disabled="{!newName.trim() || newName === collectionName || saving}"
+      >
+        {saving ? 'Saving...' : 'Save'}
+      </button>
     </div>
   </div>
 </Modal>
+
+<ConfirmDialog
+  bind:open="{showDeleteConfirm}"
+  title="Delete Collection"
+  confirmText="Delete"
+  cancelText="Cancel"
+  onConfirm="{handleConfirmDelete}"
+>
+  <p>Are you sure you want to delete <strong>"{collectionName}"</strong>?</p>
+  <p>This action cannot be undone.</p>
+</ConfirmDialog>

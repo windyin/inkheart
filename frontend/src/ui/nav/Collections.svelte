@@ -25,18 +25,44 @@
     letter-spacing: 0.05em;
     text-align: start;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
 
     cursor: pointer;
+  }
+
+  .summary-content {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+  }
+
+  .add-btn {
+    padding: 0.2rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    color: var(--text-color-light);
+    opacity: 0.7;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+  }
+
+  .add-btn:hover {
+    opacity: 1;
   }
 
   .collections-header summary::after {
     content: '▸';
     display: inline-block;
     transition: transform 0.2s;
-    margin-left: auto;
     cursor: pointer;
+    flex-shrink: 0;
   }
 
   .collections-header[open] summary::after {
@@ -116,50 +142,55 @@
   import { useNavigate, useLocation } from 'svelte-navigator'
   import Icon from '@iconify/svelte'
   import CollectionOptionsModal from '../components/collections/CollectionOptionsModal.svelte'
+  import NewCollectionModal from '../components/collections/NewCollectionModal.svelte'
+  import { collections, loadCollections } from '../../stores/collections'
 
   const navigate = useNavigate()
   const location = useLocation()
 
-  // TODO: Replace with actual collections store
-  let collections: Array<{ id: string; name: string }> = []
-
   // Modal state
-  let modalOpen = false
+  let optionsModalOpen = false
+  let newCollectionModalOpen = false
   let selectedCollectionId = ''
   let selectedCollectionName = ''
 
   onMount(() => {
-    // TODO: Load collections from store
-    // For now, using mock data for testing
-    collections = [
-      { id: '1', name: 'Research Papers' },
-      { id: '2', name: 'Technical Documentation' },
-      { id: '3', name: 'Very Long Collection Name That Should Truncate With Ellipsis' },
-    ]
+    loadCollections()
   })
 
   const goToCollection = (id: string) => {
-    // TODO: Implement navigation to collection view
-    console.log('Navigate to collection:', id)
-    // navigate(`/collection/${id}`)
+    navigate(`/collection/${id}`)
   }
 
   const handleMenuClick = (id: string, name: string, event: Event) => {
     event.stopPropagation()
     selectedCollectionId = id
     selectedCollectionName = name
-    modalOpen = true
+    optionsModalOpen = true
+  }
+
+  const handleAddClick = (event: Event) => {
+    event.stopPropagation()
+    event.preventDefault()
+    newCollectionModalOpen = true
   }
 
   $: currentPath = $location.pathname
   $: isActive = (id: string) => currentPath === `/collection/${id}`
 </script>
 
-{#if collections.length > 0}
-  <details class="collections-header" open>
-    <summary>Collections</summary>
+<details class="collections-header" open>
+  <summary>
+    <div class="summary-content">
+      <span>Collections</span>
+    </div>
+    <button class="add-btn" on:click="{handleAddClick}" title="New collection">
+      <Icon icon="mdi:plus" width="1rem" />
+    </button>
+  </summary>
+  {#if $collections.length > 0}
     <div class="collections-section">
-      {#each collections as collection}
+      {#each $collections as collection}
         <div
           class="collection-item"
           class:active="{isActive(collection.id)}"
@@ -182,11 +213,12 @@
         </div>
       {/each}
     </div>
-  </details>
-{/if}
+  {/if}
+</details>
 
 <CollectionOptionsModal
-  bind:open="{modalOpen}"
+  bind:open="{optionsModalOpen}"
   collectionId="{selectedCollectionId}"
   collectionName="{selectedCollectionName}"
 />
+<NewCollectionModal bind:open="{newCollectionModalOpen}" />

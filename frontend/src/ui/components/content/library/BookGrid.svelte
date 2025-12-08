@@ -37,6 +37,6 @@
 
 <div class="grid">
   {#each items as item}
-    <Item item="{item}"></Item>
+    <Item item="{item}" showCollectionButton="{true}" collectionButtonMode="popover"></Item>
   {/each}
 </div>
