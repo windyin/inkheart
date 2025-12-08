@@ -5,7 +5,8 @@ import type { CollectionsResponse } from '../types/collections'
 export const getCollections = async (): Promise<CollectionsResponse> => {
   const response = await fetch(...createGetRequest(apiUrl('api/collections')))
   if (!response.ok) {
-    throw new Error('Failed to fetch collections')
+    const text = await response.text()
+    throw new Error(text || `Failed to fetch collections: ${response.statusText}`)
   }
   return response.json()
 }
@@ -17,7 +18,8 @@ export const createCollection = async (name: string): Promise<{ id: string }> =>
     }),
   )
   if (!response.ok) {
-    throw new Error('Failed to create collection')
+    const text = await response.text()
+    throw new Error(text || `Failed to create collection: ${response.statusText}`)
   }
   return response.json()
 }
@@ -29,14 +31,16 @@ export const renameCollection = async (id: string, name: string): Promise<void> 
     }),
   )
   if (!response.ok) {
-    throw new Error('Failed to rename collection')
+    const text = await response.text()
+    throw new Error(text || `Failed to rename collection: ${response.statusText}`)
   }
 }
 
 export const deleteCollection = async (id: string): Promise<void> => {
   const response = await fetch(...createDeleteRequest(apiUrl(`api/collections/${id}`)))
   if (!response.ok) {
-    throw new Error('Failed to delete collection')
+    const text = await response.text()
+    throw new Error(text || `Failed to delete collection: ${response.statusText}`)
   }
 }
 
@@ -51,13 +55,15 @@ export const addItemToCollection = async (collectionId: string, itemId: string):
     ),
   )
   if (!response.ok) {
-    throw new Error('Failed to add item to collection')
+    const text = await response.text()
+    throw new Error(text || `Failed to add item to collection: ${response.statusText}`)
   }
 }
 
 export const removeItemFromCollection = async (collectionId: string, itemId: string): Promise<void> => {
   const response = await fetch(...createDeleteRequest(apiUrl(`api/collections/${collectionId}/items/${itemId}`)))
   if (!response.ok) {
-    throw new Error('Failed to remove item from collection')
+    const text = await response.text()
+    throw new Error(text || `Failed to remove item from collection: ${response.statusText}`)
   }
 }

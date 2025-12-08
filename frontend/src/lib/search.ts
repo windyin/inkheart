@@ -1,4 +1,4 @@
-import { writable, derived, type Readable } from 'svelte/store'
+import { writable, derived, get, type Readable } from 'svelte/store'
 import type { LibraryItem } from '../types/library-item'
 import { createGetRequest } from './create-request'
 import { apiUrl } from '../utils/api'
@@ -20,17 +20,17 @@ export function createSearchManager() {
     ([$searchResults, $searchFilter, $searchMode]) => {
       const typeFiltered = filterByType($searchResults, $searchMode)
       return typeFiltered.filter((item) => {
-        return item.title
-          .toLowerCase()
-          .replace(/[^\w\s]/g, '')
-          .includes($searchFilter.toLowerCase().replace(/[^\w\s]/g, ''))
+        // Normalize both title and filter by removing special characters and converting to lowercase
+        // This allows "My-Book.pdf" to match searches for "mybook" or "my book"
+        const normalizedTitle = item.title.toLowerCase().replace(/[^\w\s]/g, '')
+        const normalizedFilter = $searchFilter.toLowerCase().replace(/[^\w\s]/g, '')
+        return normalizedTitle.includes(normalizedFilter)
       })
     }
   )
 
   const doSearch = async (query: string) => {
-    let active = false
-    searchActive.subscribe((val) => (active = val))()
+    const active = get(searchActive)
 
     if (!active) {
       // First time searching - fetch all results

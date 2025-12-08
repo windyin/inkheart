@@ -5,6 +5,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::indexer::{utils::hash_string, ItemRecord, LookupMap, SafeItemRecord};
 
+const MAX_NAME_LENGTH: usize = 100;
+
 #[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct CollectionsConfig {
     pub version: u32,
@@ -100,8 +102,15 @@ impl CollectionsConfig {
 
     /// Create a new collection
     pub fn create_collection(&mut self, name: String) -> Result<String, String> {
-        if name.trim().is_empty() {
+        let trimmed = name.trim();
+        if trimmed.is_empty() {
             return Err("Collection name cannot be empty".to_string());
+        }
+        if trimmed.len() > MAX_NAME_LENGTH {
+            return Err(format!(
+                "Collection name too long (max {} characters)",
+                MAX_NAME_LENGTH
+            ));
         }
 
         let now = current_unix_timestamp();
@@ -122,8 +131,15 @@ impl CollectionsConfig {
 
     /// Rename a collection
     pub fn rename_collection(&mut self, id: &str, name: String) -> Result<(), String> {
-        if name.trim().is_empty() {
+        let trimmed = name.trim();
+        if trimmed.is_empty() {
             return Err("Collection name cannot be empty".to_string());
+        }
+        if trimmed.len() > MAX_NAME_LENGTH {
+            return Err(format!(
+                "Collection name too long (max {} characters)",
+                MAX_NAME_LENGTH
+            ));
         }
 
         let collection = self

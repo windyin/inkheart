@@ -5,6 +5,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::indexer::{ItemRecord, LookupMap};
 
+const MAX_DISPLAY_NAME_LENGTH: usize = 100;
+
 #[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct PinConfig {
     pub version: u32,
@@ -96,6 +98,16 @@ impl PinConfig {
         // Check if already pinned
         if self.pinned.iter().any(|p| p.id == item.id) {
             return Err("Folder already pinned".to_string());
+        }
+
+        // Validate display name length if provided
+        if let Some(ref name) = custom_name {
+            if name.len() > MAX_DISPLAY_NAME_LENGTH {
+                return Err(format!(
+                    "Display name too long (max {} characters)",
+                    MAX_DISPLAY_NAME_LENGTH
+                ));
+            }
         }
 
         let pinned = PinnedItem {
