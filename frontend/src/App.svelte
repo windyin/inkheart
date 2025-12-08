@@ -126,6 +126,7 @@
   import SideNav from './ui/nav/SideNav.svelte'
   import NavItem from './ui/nav/NavItem.svelte'
   import PinnedFolders from './ui/nav/PinnedFolders.svelte'
+  import Collections from './ui/nav/Collections.svelte'
   import PdfReader from './pages/pdfreader.svelte'
   import Login from './pages/login.svelte'
   import TelemetryBanner from './ui/components/banner/TelemetryBanner.svelte'
@@ -231,6 +232,7 @@
             </div>
             <div class="scroll-container">
               <PinnedFolders />
+              <Collections />
             </div>
           {/if}
         </SideNav>

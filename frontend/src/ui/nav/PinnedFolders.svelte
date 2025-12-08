@@ -96,7 +96,7 @@
 
   .remove-btn:hover {
     opacity: 1 !important;
-    background-color: var(--error-color);
+    background-color: var(--danger-color);
     color: white;
   }
 

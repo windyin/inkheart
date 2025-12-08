@@ -31,6 +31,13 @@
   --color-primary-500: #a688fa;
   --color-primary-600: #ba9ffb;
 
+  --primary-green: #39b54a;
+  --primary-red: #f24333;
+  --primary-blue: #507dbc;
+
+  --error-color: var(--primary-red);
+  --danger-color: var(--primary-red);
+
   --separator-1: var(--light-4);
 
   --text-color-light: var(--light-5);
@@ -60,10 +67,6 @@
   --button-primary-glow: var(--color-primary-600);
 
   --separator-1: var(--dark-5);
-
-  --primary-green: #39b54a;
-  --primary-red: #f24333;
-  --primary-blue: #507dbc;
 
   --background: var(--dark-1);
   --foreground: var(--dark-3);
@@ -127,10 +130,6 @@
     --button-primary-glow: var(--color-primary-600);
 
     --separator-1: var(--dark-5);
-
-    --primary-green: #39b54a;
-    --primary-red: #f24333;
-    --primary-blue: #507dbc;
 
     --background: var(--dark-1);
     --foreground: var(--dark-3);
