@@ -50,6 +50,8 @@ Docker will automatically pull the correct image for your platform.
 - Filesystem based navigation
 - Embedded PDF.js reader
 - Direct linking to specific pages
+- Collections for organizing PDFs into custom groups
+- Pinned folders for quick sidebar access
 - Optional authentication via Firebase Auth with whitelisting
 - Light and dark color themes
 - Basic search
@@ -265,7 +267,7 @@ After signing in once you can open the Firebase Console and find the ID of the u
 - set up build procedure for running without Docker
 - ~~add search~~ Done!
 - ~~dynamic OpenGraph image preview, using the actual page linked instead of cover~~ Done!
-- add support for custom collections or favourites
+- ~~add support for custom collections or favourites~~ Done!
 
 ## Support
 

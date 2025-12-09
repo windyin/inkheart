@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0] - Arbiter (2025-12-09)
+
+### Added
+
+- Collections for organizing PDFs into custom groups
+- Pinned folders for quick sidebar access to frequently used directories
+- Input validation for collection and folder names
+
+### Changed
+
+- Improved error handling in collection and pin operations
+
+### Fixed
+
+- Simplified store subscription pattern in search
+
 ## [1.0.5] - Ever-Faithful (2025-01-15)
 
 ### Added

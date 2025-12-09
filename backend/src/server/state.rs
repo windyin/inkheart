@@ -66,7 +66,7 @@ impl AppState {
         Ok(data.lookup_table.clone())
     }
 
-    fn get_config_dir(&self) -> io::Result<String> {
+    pub fn get_config_dir(&self) -> io::Result<String> {
         let config = self.get_config()?;
         let path = Path::new(&config.config_path)
             .parent()

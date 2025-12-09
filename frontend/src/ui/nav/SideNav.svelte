@@ -34,6 +34,10 @@
 
   .nav nav {
     grid-area: nav;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
   }
 
   .version-wrapper {
@@ -133,8 +137,7 @@
   import Version from './Version.svelte'
 
   export let open
-
-  let isOpen = true
+  export let isOpen = true
 
   $: collapseSideBar = !isOpen && !open
 
@@ -158,7 +161,7 @@
     <nav>
       <h2>Inkheart</h2>
       <div class="separator"></div>
-      <slot />
+      <slot isOpen="{isOpen}" />
     </nav>
     <div class="version-wrapper">
       <Version compact="{collapseSideBar}"></Version>

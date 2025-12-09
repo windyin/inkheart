@@ -31,6 +31,13 @@
   --color-primary-500: #a688fa;
   --color-primary-600: #ba9ffb;
 
+  --primary-green: #39b54a;
+  --primary-red: #f24333;
+  --primary-blue: #507dbc;
+
+  --error-color: var(--primary-red);
+  --danger-color: var(--primary-red);
+
   --separator-1: var(--light-4);
 
   --text-color-light: var(--light-5);
@@ -60,10 +67,6 @@
   --button-primary-glow: var(--color-primary-600);
 
   --separator-1: var(--dark-5);
-
-  --primary-green: #39b54a;
-  --primary-red: #f24333;
-  --primary-blue: #507dbc;
 
   --background: var(--dark-1);
   --foreground: var(--dark-3);
@@ -111,10 +114,9 @@
   --toastBackground: var(--card-color);
   --toastColor: var(--text-color-default);
 
-  
   --toastBarBackground: var(--button-primary);
 
-  --toastBarHeight:0.15rem;
+  --toastBarHeight: 0.15rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -129,10 +131,6 @@
 
     --separator-1: var(--dark-5);
 
-    --primary-green: #39b54a;
-    --primary-red: #f24333;
-    --primary-blue: #507dbc;
-
     --background: var(--dark-1);
     --foreground: var(--dark-3);
     --card-color: var(--dark-2);
@@ -145,7 +143,6 @@
     --elevation-1: 0px 5px 15px -3px rgba(0, 0, 0, 0.2);
     --elevation-2: 0px 5px 15px -3px rgba(0, 0, 0, 0.3);
   }
-
 }
 
 @media (prefers-color-scheme: light) {

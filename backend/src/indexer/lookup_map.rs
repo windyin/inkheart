@@ -173,6 +173,10 @@ impl LookupMap {
         &mut self.0
     }
 
+    pub fn get_map_ref(&self) -> &HashMap<String, ItemRecord> {
+        &self.0
+    }
+
     pub fn len(&self) -> usize {
         self.0.len()
     }

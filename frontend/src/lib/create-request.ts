@@ -49,4 +49,11 @@ const createPatchRequest = (
   return createRequest(endpoint, 'patch', body, headers)
 }
 
-export { createRequest, createGetRequest, createPostRequest, createPatchRequest }
+const createDeleteRequest = (
+  endpoint: string,
+  headers?: { [key: string]: string }
+): [string, RequestInit] => {
+  return createRequest(endpoint, 'delete', undefined, headers)
+}
+
+export { createRequest, createGetRequest, createPostRequest, createPatchRequest, createDeleteRequest }

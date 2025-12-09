@@ -31,14 +31,19 @@
 <script lang="ts">
   import type { LibraryItem } from '../../../../../types/library-item'
   import Item from '../Item.svelte'
+  import { activeCollectionId } from '../../../../../stores/collections'
 
   export let results: LibraryItem[] = []
+
+  // Use toggle mode when in collection, popover mode otherwise
+  let buttonMode: 'toggle' | 'popover'
+  $: buttonMode = $activeCollectionId ? 'toggle' : 'popover'
 </script>
 
 <div class="wrapper">
   <div class="inner-wrapper {results.length > 0 ? 'with-content' : ''}">
     {#each results as item}
-      <Item item="{item}" small="{true}"></Item>
+      <Item item="{item}" small="{true}" showCollectionButton="{true}" collectionButtonMode="{buttonMode}"></Item>
     {/each}
   </div>
 </div>

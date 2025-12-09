@@ -71,6 +71,34 @@
     display: none;
   }
 
+  .nav-item-wrapper {
+    flex-shrink: 0;
+  }
+
+  .scroll-container {
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .scroll-container::-webkit-scrollbar {
+    width: 0.5rem;
+  }
+
+  .scroll-container::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scroll-container::-webkit-scrollbar-thumb {
+    background: var(--card-subtle);
+    border-radius: 0.25rem;
+  }
+
+  .scroll-container::-webkit-scrollbar-thumb:hover {
+    background: var(--text-color-light);
+  }
+
   @media (--small-viewport) {
     .container {
       grid-template-columns: auto 1fr;
@@ -97,7 +125,10 @@
   import Main from './pages/main.svelte'
   import SideNav from './ui/nav/SideNav.svelte'
   import NavItem from './ui/nav/NavItem.svelte'
+  import PinnedFolders from './ui/nav/PinnedFolders.svelte'
+  import Collections from './ui/nav/Collections.svelte'
   import PdfReader from './pages/pdfreader.svelte'
+  import CollectionPage from './pages/collection.svelte'
   import Login from './pages/login.svelte'
   import TelemetryBanner from './ui/components/banner/TelemetryBanner.svelte'
 
@@ -195,8 +226,16 @@
     </div>
     {#if logged_in && show_sidebar}
       <div class="sidebar">
-        <SideNav bind:open="{sidebarOpen}">
-          <NavItem path="{'/'}">Files</NavItem>
+        <SideNav bind:open="{sidebarOpen}" let:isOpen>
+          {#if isOpen}
+            <div class="nav-item-wrapper">
+              <NavItem path="{'/'}">Files</NavItem>
+            </div>
+            <div class="scroll-container">
+              <PinnedFolders />
+              <Collections />
+            </div>
+          {/if}
         </SideNav>
       </div>
     {/if}
@@ -212,6 +251,9 @@
       </Route>
       <Route path="/reader/:file" let:params>
         <PdfReader file="{params.file}" />
+      </Route>
+      <Route path="/collection/:id" let:params>
+        <CollectionPage collectionId="{params.id}" />
       </Route>
       <Route path="/library/:item" let:params>
         <Main directory="{params.item}" />

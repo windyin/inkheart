@@ -3,6 +3,7 @@ use std::path::Path;
 use crate::{
     indexer::{pdf_extract::extract_pdf_cover, LookupMap},
     server::state::AppState,
+    user_settings::PinConfig,
 };
 
 struct IndexerStatusGuard(AppState);
@@ -53,6 +54,25 @@ pub fn scan_library(state: AppState) -> Result<(), String> {
             return Ok(());
         }
     };
+
+    // Get config_dir after releasing the lock
+    let config_dir = state.get_config_dir().map_err(|e| e.to_string())?;
+
+    // Reconcile pins with the updated lookup table
+    println!("Reconciling pinned folders...");
+    match PinConfig::load(&config_dir) {
+        Ok(mut pins) => {
+            pins.reconcile_with_index(&lookup);
+            if let Err(e) = pins.save(&config_dir) {
+                eprintln!("Failed to save pins after reconciliation: {}", e);
+            } else {
+                println!("Pinned folders reconciled");
+            }
+        }
+        Err(e) => {
+            eprintln!("Failed to load pins for reconciliation: {}", e);
+        }
+    }
 
     let mut failed_pdfs = Vec::new();
     let mut success_count = 0;
