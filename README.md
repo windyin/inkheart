@@ -173,6 +173,7 @@ The configuration is cumulative, meaning that values from different configuratio
 | Variable                 | Description                                                                                    | Default Value                  |
 | ------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------ |
 | **CONFIG_PATH**          | Path to configuration file. _Only loaded from environment, ignored when read from config file_ | `"./inkheart.toml"`            |
+| **CONFIG_DIR**           | Directory for user data (pins, collections, settings).                                         | `"/config"`                    |
 | **MEDIA_DIR**            | Directory for media files.                                                                     | `"/media"`                     |
 | **IMAGE_DIR**            | Directory for cover images.                                                                    | `"/covers"`                    |
 | **THUMBNAIL_DIR**        | Directory for thumbnails.                                                                      | `"/thumbnails"`                |
@@ -198,6 +199,7 @@ Instead of setting all configuration options via environment variables, you can 
 MEDIA_DIR = "/media"
 IMAGE_DIR = "/covers"
 THUMBNAIL_DIR = "/thumbnails"
+CONFIG_DIR = "/config"
 
 # Server configuration
 BIND_ADDR = "0.0.0.0"

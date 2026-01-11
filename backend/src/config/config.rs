@@ -11,6 +11,7 @@ pub struct Config {
     pub cover_root: String,
     pub thumbnail_root: String,
     pub config_path: String,
+    pub config_dir: String,
     pub bind_addr: String,
     pub bind_port: u16,
     pub scan_interval: u64,
@@ -34,6 +35,8 @@ pub struct ConfigToml {
     pub thumbnail_root: Option<String>,
     #[serde(alias = "CONFIG_PATH")]
     pub config_path: Option<String>,
+    #[serde(alias = "CONFIG_DIR")]
+    pub config_dir: Option<String>,
     #[serde(alias = "BIND_ADDR")]
     pub bind_addr: Option<String>,
     #[serde(alias = "BIND_PORT")]
@@ -120,8 +123,13 @@ impl Config {
             .and_then(|s| s.to_string_lossy().parse().ok())
             .unwrap_or(true);
 
+        let config_dir = env::var_os("CONFIG_DIR")
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or("/config".to_string());
+
         let mut config = Config {
             config_path,
+            config_dir,
             media_root,
             cover_root,
             thumbnail_root,
