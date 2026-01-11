@@ -125,7 +125,14 @@ impl Config {
 
         let config_dir = env::var_os("CONFIG_DIR")
             .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or("/config".to_string());
+            .unwrap_or_else(|| {
+                // Backward compatibility: derive from config_path parent directory
+                Path::new(&config_path)
+                    .parent()
+                    .and_then(|p| p.to_str())
+                    .unwrap_or(".")
+                    .to_string()
+            });
 
         let mut config = Config {
             config_path,

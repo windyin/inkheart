@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.2] - Arbiter (2026-01-11)
+
+### Fixed
+
+- `CONFIG_DIR` now defaults to parent directory of `CONFIG_PATH` when not explicitly set, ensuring backward compatibility with existing deployments
+
 ## [1.1.1] - Arbiter (2026-01-11)
 
 ### Added
