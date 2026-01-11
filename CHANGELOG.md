@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.1] - Arbiter (2026-01-11)
+
+### Added
+
+- `CONFIG_DIR` configuration variable for user data storage location
+
 ## [1.1.0] - Arbiter (2025-12-09)
 
 ### Added

@@ -1,7 +1,6 @@
 use std::{
     io,
     ops::Deref,
-    path::Path,
     sync::{Arc, Mutex},
 };
 
@@ -68,13 +67,7 @@ impl AppState {
 
     pub fn get_config_dir(&self) -> io::Result<String> {
         let config = self.get_config()?;
-        let path = Path::new(&config.config_path)
-            .parent()
-            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "Config path has no parent"))?
-            .to_str()
-            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "Invalid config path"))?;
-
-        Ok(path.to_string())
+        Ok(config.config_dir.clone())
     }
 }
 
