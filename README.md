@@ -170,22 +170,22 @@ The configuration is cumulative, meaning that values from different configuratio
 
 ### Variables
 
-| Variable                 | Description                                                                                    | Default Value                  |
-| ------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------ |
-| **CONFIG_PATH**          | Path to configuration file. _Only loaded from environment, ignored when read from config file_ | `"./inkheart.toml"`            |
-| **CONFIG_DIR**           | Directory for user data (pins, collections, settings).                                         | `"/config"`                    |
-| **MEDIA_DIR**            | Directory for media files.                                                                     | `"/media"`                     |
-| **IMAGE_DIR**            | Directory for cover images.                                                                    | `"/covers"`                    |
-| **THUMBNAIL_DIR**        | Directory for thumbnails.                                                                      | `"/thumbnails"`                |
-| **BIND_ADDR**            | Address to bind the server to.                                                                 | `"127.0.0.1"`                  |
-| **BIND_PORT**            | Port to bind the server to.                                                                    | `"8080"`                       |
-| **SCAN_INTERVAL**        | Scan interval for re-indexing (in seconds).                                                    | `"600"`                        |
-| **COVER_WIDTH**          | Width in pixels for the cover images.                                                          | `900`                          |
-| **THUMBNAIL_WIDTH**      | Width in pixels for page thumbnails used in previews.                                          | `300`                          |
-| **BASE_PATH**            | Base path for serving the application (e.g., `/pdfs` for multi-SPA setups).                    | `"/"` (optional)               |
-| **TELEMETRY_ENABLED**    | Enable anonymous usage statistics. See Privacy & Telemetry section for details.                | `true`                         |
-| **FIREBASE_CONFIG_PATH** | Firebase config json for authentication.                                                       | `"./firebase.json"` (optional) |
-| **FIREBASE_WHITELIST**   | File path for the whitelist of account IDs from Firebase.                                      | none (optional)                |
+| Variable                 | Description                                                                                         | Default Value                  |
+| ------------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------ |
+| **CONFIG_PATH**          | Path to configuration file. _Only loaded from environment, ignored when read from config file_      | `"./inkheart.toml"`            |
+| **CONFIG_DIR**           | Directory for user data (pins, collections, settings). Defaults to parent directory of CONFIG_PATH. | Parent dir of CONFIG_PATH      |
+| **MEDIA_DIR**            | Directory for media files.                                                                          | `"/media"`                     |
+| **IMAGE_DIR**            | Directory for cover images.                                                                         | `"/covers"`                    |
+| **THUMBNAIL_DIR**        | Directory for thumbnails.                                                                           | `"/thumbnails"`                |
+| **BIND_ADDR**            | Address to bind the server to.                                                                      | `"127.0.0.1"`                  |
+| **BIND_PORT**            | Port to bind the server to.                                                                         | `"8080"`                       |
+| **SCAN_INTERVAL**        | Scan interval for re-indexing (in seconds).                                                         | `"600"`                        |
+| **COVER_WIDTH**          | Width in pixels for the cover images.                                                               | `900`                          |
+| **THUMBNAIL_WIDTH**      | Width in pixels for page thumbnails used in previews.                                               | `300`                          |
+| **BASE_PATH**            | Base path for serving the application (e.g., `/pdfs` for multi-SPA setups).                         | `"/"` (optional)               |
+| **TELEMETRY_ENABLED**    | Enable anonymous usage statistics. See Privacy & Telemetry section for details.                     | `true`                         |
+| **FIREBASE_CONFIG_PATH** | Firebase config json for authentication.                                                            | `"./firebase.json"` (optional) |
+| **FIREBASE_WHITELIST**   | File path for the whitelist of account IDs from Firebase.                                           | none (optional)                |
 
 ### TOML Configuration Example
 
