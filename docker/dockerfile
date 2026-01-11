@@ -69,7 +69,12 @@ WORKDIR /inkheart
 
 # Run install before copying code in order to cache dependencies
 COPY ["frontend/package.json", "frontend/package-lock.json", "./"]
-RUN npm install
+# Configure npm timeouts for slow ARM64 QEMU emulation and add retry logic
+RUN npm config set fetch-timeout 600000 && \
+    npm config set fetch-retries 5 && \
+    npm config set fetch-retry-mintimeout 20000 && \
+    npm config set fetch-retry-maxtimeout 120000 && \
+    (npm install || npm install || npm install)
 
 COPY ["VERSION", "../"]
 
