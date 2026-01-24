@@ -26,7 +26,7 @@ Dockerfile text eol=lf
 *.rs text
 *.js text
 *.jsx text
-*.ts text
+*.ts text eol=lf
 *.tsx text
 *.css text
 *.scss text
