@@ -51,6 +51,7 @@
   import queryString from 'query-string'
   import { fileUrl } from '../utils/api'
   import { routeUrl } from '../utils/path'
+  import { loadPageProgress, savePageProgress } from '../stores/reader'
 
   export let file = ''
 
@@ -65,8 +66,15 @@
 
   let page: string = (queryString.parse($location.search)['page'] as string) || getHashValue('page') || ''
 
-  let currentPage = parseInt(page) || 1
+  // Load saved progress if no explicit page in URL
+  const savedPage = page ? null : loadPageProgress(file)
+  let currentPage = parseInt(page) || savedPage || 1
   let previewTitle
+
+  // Save reading progress when page changes
+  $: if (currentPage && file) {
+    savePageProgress(file, currentPage)
+  }
 
   const handleEmbedClick = () => {
     modalOpen = !modalOpen
