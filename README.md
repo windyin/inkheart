@@ -50,6 +50,8 @@ Docker will automatically pull the correct image for your platform.
 - Filesystem based navigation
 - Embedded PDF.js reader
 - Direct linking to specific pages
+- Reading progress tracking with automatic page position saving
+- Configurable page spread mode (single page, odd spreads, even spreads)
 - Collections for organizing PDFs into custom groups
 - Pinned folders for quick sidebar access
 - Optional authentication via Firebase Auth with whitelisting
@@ -159,7 +161,6 @@ Inkheart will be accessible at `http://yourserver/pdfs`.
 The configuration is cumulative, meaning that values from different configuration sources are merged. Higher-priority sources take precedence over values from previous sources. The supported configuration sources are:
 
 1. **Environment Variables**
-
    - Hardcoded defaults are applied for variables not defined in the environment.
 
 2. **Config File**

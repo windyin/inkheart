@@ -15,6 +15,7 @@
   import IframePdf from '../ui/components/pdf/IframePdf.svelte'
   import queryString from 'query-string'
   import { fileUrl } from '../utils/api'
+  import { loadPageProgress, savePageProgress } from '../stores/reader'
 
   let location = useLocation()
 
@@ -26,8 +27,17 @@
   }
 
   let page: string = (queryString.parse($location.search)['page'] as string) || getHashValue('page') || ''
+
+  // Load saved progress if no explicit page in URL
+  const savedPage = page ? null : loadPageProgress(file)
+  let currentPage = parseInt(page) || savedPage || 1
+
+  // Save reading progress when page changes
+  $: if (currentPage && file) {
+    savePageProgress(file, currentPage)
+  }
 </script>
 
 <main>
-  <IframePdf file="{fileUrl(file)}" page="{parseInt(page)}" showBackButton="{false}" />
+  <IframePdf file="{fileUrl(file)}" bind:page="{currentPage}" showBackButton="{false}" />
 </main>

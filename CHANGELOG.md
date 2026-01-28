@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0] - Memorious (2026-01-28)
+
+### Added
+
+- Reading progress tracking for PDFs with localStorage persistence
+- Page spread mode configuration (No spreads, Odd spreads, Even spreads) synced with PDF.js preferences
+- Reader settings section in Settings modal for browser-only preferences
+
 ## [1.1.2] - Arbiter (2026-01-11)
 
 ### Fixed

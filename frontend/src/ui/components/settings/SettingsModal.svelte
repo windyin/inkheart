@@ -57,6 +57,47 @@
     color: var(--text-color-default);
   }
 
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .section-header h3 {
+    margin: 0;
+  }
+
+  .browser-only {
+    font-size: 0.75rem;
+    color: var(--text-color-light);
+    font-weight: 300;
+  }
+
+  .section {
+    margin-bottom: 2rem;
+  }
+
+  select {
+    padding: 0.4rem 0.6rem;
+    border: 2px solid var(--separator-1);
+    background: var(--card-color);
+    color: var(--text-color-default);
+    border-radius: 0.25rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+    margin-top: 0.5rem;
+  }
+
+  select:hover {
+    border-color: var(--text-color-light);
+  }
+
+  select:focus {
+    outline: none;
+    border-color: var(--button-primary);
+  }
+
   .setting-item {
     display: flex;
     gap: 0.75rem;
@@ -154,6 +195,7 @@
   import { createGetRequest, createPatchRequest } from '../../../lib/create-request'
   import { apiUrl } from '../../../utils/api'
   import TelemetryInfoModal from '../banner/TelemetryInfoModal.svelte'
+  import { progressTrackingStore, pageSpreadModeStore } from '../../../stores/reader'
 
   export let open = false
 
@@ -232,36 +274,71 @@
     </div>
 
     <div class="content">
-      <h3>Privacy</h3>
-
-      {#if loading}
-        <div class="loader">
-          <SyncLoader size="3" color="var(--button-primary)" unit="rem" duration="1s" />
+      <div class="section">
+        <div class="section-header">
+          <h3>Reader</h3>
+          <span class="browser-only">(Browser only)</span>
         </div>
-      {:else}
+
         <div class="setting-item">
-          <input
-            type="checkbox"
-            bind:checked="{telemetryEnabled}"
-            id="telemetry-setting"
-            disabled="{telemetryConfigOverride || loading}"
-          />
+          <input type="checkbox" bind:checked="{$progressTrackingStore}" id="progress-tracking" />
           <div>
-            <label for="telemetry-setting">Enable Telemetry</label>
+            <label for="progress-tracking">Reading progress tracking</label>
             <div class="description">
-              Help improve Inkheart by sending anonymous instance telemetry (version, library size range, country-level
-              location, and CPU architecture). This information helps guide development priorities and understand how
-              Inkheart is used, without tracking individual users or documents.
-              <br />
-              <button type="button" class="learn-more" on:click="{() => (showTelemetryInfo = true)}">Learn more</button>
-              {#if telemetryConfigOverride}
-                <br />
-                <strong>Note:</strong> Telemetry has been disabled in the application configuration.
-              {/if}
+              Remember your reading position in each document. Progress is saved locally in your browser.
             </div>
           </div>
         </div>
-      {/if}
+
+        <div class="setting-item" style="margin-top: 1rem;">
+          <div style="flex: 1;">
+            <label for="page-spread-mode">Default page spread mode</label>
+            <div class="description" style="margin-bottom: 0.5rem;">
+              Choose how pages are displayed in the reader by default.
+            </div>
+            <select id="page-spread-mode" bind:value="{$pageSpreadModeStore}">
+              <option value="none">No spreads</option>
+              <option value="odd">Odd spreads</option>
+              <option value="even">Even spreads</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Privacy</h3>
+
+        {#if loading}
+          <div class="loader">
+            <SyncLoader size="3" color="var(--button-primary)" unit="rem" duration="1s" />
+          </div>
+        {:else}
+          <div class="setting-item">
+            <input
+              type="checkbox"
+              bind:checked="{telemetryEnabled}"
+              id="telemetry-setting"
+              disabled="{telemetryConfigOverride || loading}"
+            />
+            <div>
+              <label for="telemetry-setting">Enable Telemetry</label>
+              <div class="description">
+                Help improve Inkheart by sending anonymous instance telemetry (version, library size range,
+                country-level location, and CPU architecture). This information helps guide development priorities and
+                understand how Inkheart is used, without tracking individual users or documents.
+                <br />
+                <button type="button" class="learn-more" on:click="{() => (showTelemetryInfo = true)}"
+                  >Learn more</button
+                >
+                {#if telemetryConfigOverride}
+                  <br />
+                  <strong>Note:</strong> Telemetry has been disabled in the application configuration.
+                {/if}
+              </div>
+            </div>
+          </div>
+        {/if}
+      </div>
     </div>
     <div class="footer">
       <a href="https://ko-fi.com/U7U06VWIR" target="_blank" rel="noreferrer">
