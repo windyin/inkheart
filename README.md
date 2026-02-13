@@ -117,7 +117,7 @@ example docker-compose.yml:
 ```yaml
 services:
   inkheart:
-    image: inkheart:latest
+    image: nobbe/inkheart:latest
     container_name: inkheart
     network_mode: bridge
     ports:
