@@ -19,7 +19,7 @@ use crate::{
 #[derive(Deserialize)]
 pub struct Info {
     preview: Option<String>,
-    page: Option<u16>,
+    page: Option<i32>,
 }
 
 // TODO: add setting to make this a secure route

@@ -38,7 +38,7 @@ pub fn extract_pdf_cover(
 pub async fn extract_pdf_thumbnail(
     thumbnail_path: &String,
     id: &String,
-    page_index: u16,
+    page_index: i32,
     file_path: &String,
     pdfium: Arc<BindingsWrapper>,
     width: i32,
@@ -56,7 +56,7 @@ pub async fn extract_pdf_thumbnail(
 fn extract_pdf_page(
     file_path: &String,
     output: &PathBuf,
-    page_index: u16,
+    page_index: i32,
     width: i32,
     height: i32,
     pdfium: Arc<BindingsWrapper>,
@@ -95,12 +95,14 @@ fn extract_pdf_page(
         .get(page_index)
         .map_err(|e| format!("Failed to get page {}: {:?}", page_index, e))?;
 
-    _page
+    let dynamic_image = _page
         .render_with_config(&render_config)
         .map_err(|e| format!("Failed to render page: {:?}", e))?
         .as_image()
-        .as_rgba8()
-        .ok_or_else(|| "Failed to convert rendered page to RGBA8 image".to_string())?
+        .map_err(|e| format!("Failed to convert render to image: {:?}", e))?;
+
+    let rgb_image = dynamic_image.to_rgb8();
+    rgb_image
         .save_with_format(output, image::ImageFormat::Jpeg)
         .map_err(|e| format!("Failed to save image to {:?}: {}", output, e))?;
 
