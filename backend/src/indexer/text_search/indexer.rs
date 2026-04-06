@@ -114,6 +114,7 @@ pub fn start_text_indexer(
                         &doc_id, &title, &cover_name, &file_path, last_modified,
                         &text_index, &mut writer, &mut tracker, &pdfium,
                     );
+                    let _ = state.increment_text_index_processed();
                 }
 
                 TextIndexJob::RemoveDoc { doc_id } => {

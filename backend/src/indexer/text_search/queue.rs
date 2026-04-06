@@ -25,6 +25,8 @@ pub fn queue_text_indexing(state: &AppState, lookup: &LookupMap, config_dir: &st
     let removed_count = remove_deleted_docs(&sender, &mut tracker, &current_ids, state);
     let (queued_count, send_failed) = queue_changed_docs(&sender, &mut tracker, lookup);
 
+    let _ = state.set_text_index_progress(queued_count, 0);
+
     if !send_failed {
         if sender.send(TextIndexJob::Flush).is_err() {
             eprintln!("Text indexer worker disconnected, failed to flush");

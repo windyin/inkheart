@@ -40,6 +40,8 @@ async fn main() -> std::io::Result<()> {
         text_index: None,
         text_index_sender: None,
         is_text_indexer_running: false,
+        text_index_total: 0,
+        text_index_processed: 0,
     });
 
     let text_search = text_search::init_text_search(&config, pdfium, &state)?;

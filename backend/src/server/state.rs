@@ -25,6 +25,8 @@ pub struct AppData {
     pub text_index: Option<Arc<TextSearchIndex>>,
     pub text_index_sender: Option<mpsc::Sender<TextIndexJob>>,
     pub is_text_indexer_running: bool,
+    pub text_index_total: usize,
+    pub text_index_processed: usize,
 }
 
 #[derive(Clone)]
@@ -103,6 +105,24 @@ impl AppState {
         let mut data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
         data.is_text_indexer_running = status;
         Ok(())
+    }
+
+    pub fn set_text_index_progress(&self, total: usize, processed: usize) -> io::Result<()> {
+        let mut data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
+        data.text_index_total = total;
+        data.text_index_processed = processed;
+        Ok(())
+    }
+
+    pub fn increment_text_index_processed(&self) -> io::Result<()> {
+        let mut data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
+        data.text_index_processed += 1;
+        Ok(())
+    }
+
+    pub fn get_text_index_progress(&self) -> io::Result<(usize, usize)> {
+        let data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
+        Ok((data.text_index_total, data.text_index_processed))
     }
 }
 
