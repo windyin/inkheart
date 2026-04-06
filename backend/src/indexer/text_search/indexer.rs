@@ -1,0 +1,176 @@
+use std::{
+    path::{Path, PathBuf},
+    sync::{mpsc, Arc},
+    thread,
+};
+
+use tantivy::{doc, IndexWriter, Term};
+
+use crate::{pdfium::bindings::BindingsWrapper, server::state::AppState};
+
+use super::{ChangeTracker, TextSearchIndex};
+
+pub enum TextIndexJob {
+    IndexPdf {
+        doc_id: String,
+        title: String,
+        cover_name: String,
+        file_path: String,
+        last_modified: u64,
+    },
+    RemoveDoc {
+        doc_id: String,
+    },
+    Flush,
+    Shutdown,
+}
+
+pub type TextIndexSender = mpsc::Sender<TextIndexJob>;
+
+fn index_pdf(
+    doc_id: &str,
+    title: &str,
+    cover_name: &str,
+    file_path: &str,
+    last_modified: u64,
+    text_index: &TextSearchIndex,
+    writer: &mut IndexWriter,
+    tracker: &mut ChangeTracker,
+    pdfium: &Arc<BindingsWrapper>,
+) {
+    let term = Term::from_field_text(text_index.doc_id_field, doc_id);
+    writer.delete_term(term);
+
+    match extract_pdf_text(pdfium, file_path) {
+        Ok(pages) => {
+            let page_count = pages.len();
+            let mut indexed_pages = 0;
+
+            for (page_num, page_text) in pages.into_iter().enumerate() {
+                if !page_text.trim().is_empty() {
+                    writer
+                        .add_document(doc!(
+                            text_index.doc_id_field => doc_id.to_string(),
+                            text_index.page_num_field => page_num as u64,
+                            text_index.title_field => title.to_string(),
+                            text_index.content_field => page_text,
+                            text_index.cover_name_field => cover_name.to_string(),
+                        ))
+                        .ok();
+
+                    indexed_pages += 1;
+                }
+            }
+
+            tracker.mark_indexed(doc_id.to_string(), last_modified);
+            println!(
+                "Text indexed: {} ({}/{} pages)",
+                title, indexed_pages, page_count
+            );
+        }
+        Err(e) => {
+            eprintln!("Text extraction failed for '{}': {}", file_path, e);
+        }
+    }
+}
+
+pub fn start_text_indexer(
+    index_dir: PathBuf,
+    config_dir: PathBuf,
+    pdfium: Arc<BindingsWrapper>,
+    state: AppState,
+) -> TextIndexSender {
+    let (tx, rx) = mpsc::channel::<TextIndexJob>();
+
+    thread::spawn(move || {
+        let text_index = match TextSearchIndex::open_or_create(&index_dir) {
+            Ok(idx) => idx,
+            Err(e) => {
+                eprintln!("Text indexer failed to open index: {}", e);
+                return;
+            }
+        };
+
+        let mut writer = match text_index.index.writer(50_000_000) {
+            Ok(w) => w,
+            Err(e) => {
+                eprintln!("Text indexer failed to create writer: {}", e);
+                return;
+            }
+        };
+
+        let mut tracker = ChangeTracker::load(&config_dir);
+
+        for job in rx {
+            match job {
+                TextIndexJob::IndexPdf {
+                    doc_id,
+                    title,
+                    cover_name,
+                    file_path,
+                    last_modified,
+                } => {
+                    index_pdf(
+                        &doc_id, &title, &cover_name, &file_path, last_modified,
+                        &text_index, &mut writer, &mut tracker, &pdfium,
+                    );
+                }
+
+                TextIndexJob::RemoveDoc { doc_id } => {
+                    let term = Term::from_field_text(text_index.doc_id_field, &doc_id);
+                    writer.delete_term(term);
+                    tracker.remove(&doc_id);
+                }
+
+                TextIndexJob::Flush => {
+                    match writer.commit() {
+                        Ok(_) => println!("Text index committed"),
+                        Err(e) => eprintln!("Text index commit failed: {}", e),
+                    }
+
+                    if let Err(e) = tracker.save() {
+                        eprintln!("Failed to save change tracker: {}", e);
+                    }
+
+                    let _ = state.set_text_indexer_status(false);
+                }
+
+                TextIndexJob::Shutdown => {
+                    let _ = writer.commit();
+                    let _ = tracker.save();
+                    break;
+                }
+            }
+        }
+
+        println!("Text indexer thread exiting");
+    });
+
+    tx
+}
+
+fn extract_pdf_text(pdfium: &Arc<BindingsWrapper>, file_path: &str) -> Result<Vec<String>, String> {
+    let path = Path::new(file_path);
+
+    if !path.exists() {
+        return Err(format!("File not found: {}", file_path));
+    }
+
+    let document = pdfium
+        .0
+        .load_pdf_from_file(path, None)
+        .map_err(|e| format!("Failed to load PDF '{}': {:?}", file_path, e))?;
+
+    let mut pages = Vec::new();
+
+    for page in document.pages().iter() {
+        let text = page
+            .text()
+            .map_err(|e| format!("Failed to get text from page: {:?}", e))?
+            .all();
+
+        pages.push(text);
+    }
+
+    Ok(pages)
+}

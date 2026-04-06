@@ -1,13 +1,18 @@
 use std::{
     io,
     ops::Deref,
-    sync::{Arc, Mutex},
+    sync::{mpsc, Arc, Mutex},
 };
 
 use firebase_admin_auth_rs::jwk_auth::JwkAuth;
 
 use crate::{
-    config::Config, indexer::LookupMap, pdfium::bindings::BindingsWrapper,
+    config::Config,
+    indexer::{
+        text_search::{TextIndexJob, TextSearchIndex},
+        LookupMap,
+    },
+    pdfium::bindings::BindingsWrapper,
     user_settings::UserSettings,
 };
 
@@ -17,6 +22,9 @@ pub struct AppData {
     pub auth: Option<JwkAuth>,
     pub pdfium: Arc<BindingsWrapper>,
     pub is_indexer_running: bool,
+    pub text_index: Option<Arc<TextSearchIndex>>,
+    pub text_index_sender: Option<mpsc::Sender<TextIndexJob>>,
+    pub is_text_indexer_running: bool,
 }
 
 #[derive(Clone)]
@@ -68,6 +76,33 @@ impl AppState {
     pub fn get_config_dir(&self) -> io::Result<String> {
         let config = self.get_config()?;
         Ok(config.config_dir.clone())
+    }
+
+    pub fn get_text_index(&self) -> io::Result<Option<Arc<TextSearchIndex>>> {
+        let data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
+        Ok(data.text_index.clone())
+    }
+
+    pub fn set_text_index_sender(&self, sender: mpsc::Sender<TextIndexJob>) -> io::Result<()> {
+        let mut data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
+        data.text_index_sender = Some(sender);
+        Ok(())
+    }
+
+    pub fn get_text_index_sender(&self) -> io::Result<Option<mpsc::Sender<TextIndexJob>>> {
+        let data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
+        Ok(data.text_index_sender.clone())
+    }
+
+    pub fn get_text_indexer_status(&self) -> io::Result<bool> {
+        let data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
+        Ok(data.is_text_indexer_running)
+    }
+
+    pub fn set_text_indexer_status(&self, status: bool) -> io::Result<()> {
+        let mut data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
+        data.is_text_indexer_running = status;
+        Ok(())
     }
 }
 

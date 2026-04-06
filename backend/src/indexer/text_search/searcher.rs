@@ -1,0 +1,89 @@
+use std::collections::HashMap;
+
+use serde::Serialize;
+use tantivy::{collector::TopDocs, query::QueryParser, schema::document::Value, TantivyDocument};
+
+use super::TextSearchIndex;
+
+#[derive(Clone, Serialize, Debug)]
+pub struct FullTextResult {
+    pub doc_id: String,
+    pub page_num: u64,
+    pub title: String,
+    pub cover_name: String,
+}
+
+impl TextSearchIndex {
+    pub fn search(&self, query_str: &str, limit: usize) -> Result<Vec<FullTextResult>, String> {
+        if query_str.trim().is_empty() {
+            return Ok(Vec::new());
+        }
+
+        let searcher = self.reader.searcher();
+
+        let query_parser =
+            QueryParser::for_index(&self.index, vec![self.content_field, self.title_field]);
+
+        let query = query_parser
+            .parse_query(query_str)
+            .map_err(|e| format!("Failed to parse query: {}", e))?;
+
+        let top_docs = searcher
+            .search(&query, &TopDocs::with_limit(limit * 5).order_by_score())
+            .map_err(|e| format!("Search failed: {}", e))?;
+
+        let mut best_per_doc: HashMap<String, (f32, FullTextResult)> = HashMap::new();
+
+        for (score, doc_address) in top_docs {
+            let doc: TantivyDocument = searcher
+                .doc(doc_address)
+                .map_err(|e| format!("Failed to retrieve document: {}", e))?;
+
+            let doc_id = doc
+                .get_first(self.doc_id_field)
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+
+            let page_num = doc
+                .get_first(self.page_num_field)
+                .and_then(|v| v.as_u64())
+                .unwrap_or(0);
+
+            let title = doc
+                .get_first(self.title_field)
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+
+            let cover_name = doc
+                .get_first(self.cover_name_field)
+                .and_then(|v| v.as_str())
+                .unwrap_or("")
+                .to_string();
+
+            let result = FullTextResult {
+                doc_id: doc_id.clone(),
+                page_num,
+                title,
+                cover_name,
+            };
+
+            best_per_doc
+                .entry(doc_id)
+                .and_modify(|(best_score, best_result)| {
+                    if score > *best_score {
+                        *best_score = score;
+                        *best_result = result.clone();
+                    }
+                })
+                .or_insert((score, result));
+        }
+
+        let mut results: Vec<(f32, FullTextResult)> = best_per_doc.into_values().collect();
+        results.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
+        results.truncate(limit);
+
+        Ok(results.into_iter().map(|(_, r)| r).collect())
+    }
+}

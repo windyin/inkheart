@@ -15,6 +15,22 @@
     padding: 2rem 4rem;
   }
 
+  .result-item {
+    position: relative;
+  }
+
+  .page-badge {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.5rem;
+    background: var(--button-primary, #4a6fa5);
+    color: white;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 0.25rem;
+    pointer-events: none;
+  }
+
   @media (--small-viewport) {
     .inner-wrapper {
       grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
@@ -29,11 +45,11 @@
 </style>
 
 <script lang="ts">
-  import type { LibraryItem } from '../../../../../types/library-item'
+  import type { SearchResultItem } from '../../../../../types/library-item'
   import Item from '../Item.svelte'
   import { activeCollectionId } from '../../../../../stores/collections'
 
-  export let results: LibraryItem[] = []
+  export let results: SearchResultItem[] = []
 
   // Use toggle mode when in collection, popover mode otherwise
   let buttonMode: 'toggle' | 'popover'
@@ -43,7 +59,19 @@
 <div class="wrapper">
   <div class="inner-wrapper {results.length > 0 ? 'with-content' : ''}">
     {#each results as item}
-      <Item item="{item}" small="{true}" showCollectionButton="{true}" collectionButtonMode="{buttonMode}"></Item>
+      <div class="result-item">
+        <Item
+          item="{item}"
+          small="{true}"
+          showCollectionButton="{true}"
+          collectionButtonMode="{buttonMode}"
+          pageNum="{item.page_num}"
+        />
+
+        {#if item.search_source === 'content' && item.page_num !== undefined}
+          <span class="page-badge">p. {item.page_num + 1}</span>
+        {/if}
+      </div>
     {/each}
   </div>
 </div>

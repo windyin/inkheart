@@ -4,7 +4,7 @@ use crate::server::endpoints::{
     add_item_to_collection, add_pin, create_collection, delete_collection, file, get_collections,
     get_pins, get_user_settings, health_check, image, index, indexer_start, indexer_status, item,
     mediaroot, multihandler, remove_item_from_collection, remove_missing_pin, remove_pin,
-    rename_collection, search, thumbnail, update_user_settings,
+    rename_collection, search, search_fulltext, thumbnail, update_user_settings,
 };
 
 use super::state::AppState;
@@ -28,6 +28,7 @@ pub async fn start_server(state: &AppState) -> std::io::Result<()> {
                 .service(item)
                 .service(file)
                 .service(search)
+                .service(search_fulltext)
                 .service(get_pins)
                 .service(add_pin)
                 .service(remove_pin)

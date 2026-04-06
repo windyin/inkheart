@@ -10,7 +10,7 @@ use std::path::Path;
 use config::Config;
 use firebase_admin_auth_rs::jwk_auth::JwkAuth;
 
-use indexer::{start_scheduled_indexer, LookupMap};
+use indexer::{start_scheduled_indexer, text_search, LookupMap};
 use server::{start_server, state::AppData};
 
 use crate::{pdfium::bindings::init_pdfium, server::state::AppState};
@@ -33,11 +33,21 @@ async fn main() -> std::io::Result<()> {
 
     let state = AppState::new(AppData {
         lookup_table: LookupMap::from_dir(&Path::new(&config.media_root.clone())),
-        config,
+        config: config.clone(),
         auth,
-        pdfium,
+        pdfium: pdfium.clone(),
         is_indexer_running: false,
+        text_index: None,
+        text_index_sender: None,
+        is_text_indexer_running: false,
     });
+
+    let text_search = text_search::init_text_search(&config, pdfium, &state)?;
+
+    if let Some(text_index) = text_search.text_index {
+        let mut data = state.lock().map_err(|_| std::io::ErrorKind::Other)?;
+        data.text_index = Some(text_index);
+    }
 
     match start_scheduled_indexer(&state) {
         Ok(_) => (),

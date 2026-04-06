@@ -1,33 +1,108 @@
 use std::io;
 
 use actix_web::{get, web, Responder};
+use serde::{Deserialize, Serialize};
 
 use crate::{
     indexer::{utils::hash_string, SafeItemRecord},
     server::{auth::FirebaseUser, state::AppState},
 };
 
+#[derive(Deserialize)]
+struct SearchQuery {
+    q: Option<String>,
+}
+
+fn normalize_search_term(input: &str) -> String {
+    input
+        .to_lowercase()
+        .chars()
+        .filter(|c| c.is_alphanumeric() || c.is_whitespace())
+        .collect()
+}
+
 #[get("/api/search")]
-pub async fn search(data: web::Data<AppState>, _user: FirebaseUser) -> io::Result<impl Responder> {
+pub async fn search(
+    data: web::Data<AppState>,
+    _user: FirebaseUser,
+    query: web::Query<SearchQuery>,
+) -> io::Result<impl Responder> {
     let config = data.get_config()?;
     let root_id = hash_string(&config.media_root);
 
     let data = data.clone();
-    let mut data = data.lock().map_err(|_e| io::ErrorKind::Other)?;
+    let data = data.lock().map_err(|_e| io::ErrorKind::Other)?;
 
-    let mut map_copy = data.lookup_table.get_map().clone();
-    let removed = map_copy.remove(&root_id);
+    let map = data.lookup_table.get_map_ref();
+    let normalized_query = query.q.as_deref().map(normalize_search_term);
 
-    println!("removed {:?}", removed);
+    let safe_vec: Vec<SafeItemRecord> = map
+        .iter()
+        .filter(|(id, _)| *id != &root_id)
+        .filter(|(_, record)| {
+            if let Some(ref q) = normalized_query {
+                if q.is_empty() {
+                    return true;
+                }
 
-    let safe_vec = map_copy
-        .values()
-        .map(|record| {
+                let normalized_title = normalize_search_term(&record.title);
+                normalized_title.contains(q.as_str())
+            } else {
+                true
+            }
+        })
+        .map(|(_, record)| {
             let mut safe: SafeItemRecord = record.into();
             safe.children.clear();
             safe
         })
-        .collect::<Vec<SafeItemRecord>>();
+        .collect();
 
     Ok(web::Json(safe_vec))
+}
+
+#[derive(Clone, Serialize, Debug)]
+struct FullTextSearchResponse {
+    doc_id: String,
+    page_num: u64,
+    title: String,
+    cover_name: String,
+    is_dir: bool,
+}
+
+#[get("/api/search/fulltext")]
+pub async fn search_fulltext(
+    data: web::Data<AppState>,
+    _user: FirebaseUser,
+    query: web::Query<SearchQuery>,
+) -> io::Result<impl Responder> {
+    let q = match query.q.as_deref() {
+        Some(q) if !q.trim().is_empty() => q,
+        _ => return Ok(web::Json(Vec::<FullTextSearchResponse>::new())),
+    };
+
+    let text_index = data.get_text_index()?;
+
+    let results = match text_index {
+        Some(index) => {
+            index
+                .search(q, 50)
+                .map_err(|e| {
+                    eprintln!("Fulltext search error: {}", e);
+                    io::Error::new(io::ErrorKind::Other, e)
+                })?
+                .into_iter()
+                .map(|r| FullTextSearchResponse {
+                    doc_id: r.doc_id,
+                    page_num: r.page_num,
+                    title: r.title,
+                    cover_name: r.cover_name,
+                    is_dir: false,
+                })
+                .collect()
+        }
+        None => Vec::new(),
+    };
+
+    Ok(web::Json(results))
 }
