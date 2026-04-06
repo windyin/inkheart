@@ -54,3 +54,76 @@ impl ChangeTracker {
         self.entries.keys().cloned().collect()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::TempDir;
+
+    #[test]
+    fn needs_update_unknown_doc() {
+        let tmp = TempDir::new().unwrap();
+        let tracker = ChangeTracker::load(tmp.path());
+
+        assert!(tracker.needs_update("unknown_id", 12345));
+    }
+
+    #[test]
+    fn needs_update_modified_changed() {
+        let tmp = TempDir::new().unwrap();
+        let mut tracker = ChangeTracker::load(tmp.path());
+
+        tracker.mark_indexed("doc1".to_string(), 100);
+
+        assert!(tracker.needs_update("doc1", 200));
+    }
+
+    #[test]
+    fn needs_update_modified_unchanged() {
+        let tmp = TempDir::new().unwrap();
+        let mut tracker = ChangeTracker::load(tmp.path());
+
+        tracker.mark_indexed("doc1".to_string(), 100);
+
+        assert!(!tracker.needs_update("doc1", 100));
+    }
+
+    #[test]
+    fn remove_makes_doc_unknown() {
+        let tmp = TempDir::new().unwrap();
+        let mut tracker = ChangeTracker::load(tmp.path());
+
+        tracker.mark_indexed("doc1".to_string(), 100);
+        assert!(!tracker.needs_update("doc1", 100));
+
+        tracker.remove("doc1");
+        assert!(tracker.needs_update("doc1", 100));
+    }
+
+    #[test]
+    fn load_nonexistent_returns_empty() {
+        let tmp = TempDir::new().unwrap();
+        let tracker = ChangeTracker::load(tmp.path());
+
+        assert!(tracker.tracked_ids().is_empty());
+    }
+
+    #[test]
+    fn save_then_load_roundtrips() {
+        let tmp = TempDir::new().unwrap();
+
+        {
+            let mut tracker = ChangeTracker::load(tmp.path());
+            tracker.mark_indexed("doc1".to_string(), 100);
+            tracker.mark_indexed("doc2".to_string(), 200);
+            tracker.save().unwrap();
+        }
+
+        let tracker = ChangeTracker::load(tmp.path());
+
+        assert!(!tracker.needs_update("doc1", 100));
+        assert!(!tracker.needs_update("doc2", 200));
+        assert!(tracker.needs_update("doc1", 999));
+        assert!(tracker.needs_update("doc3", 300));
+    }
+}

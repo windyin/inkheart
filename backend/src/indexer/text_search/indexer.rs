@@ -176,3 +176,37 @@ fn extract_pdf_text(pdfium: &Arc<BindingsWrapper>, file_path: &str) -> Result<Ve
 
     Ok(pages)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pdfium::bindings::init_pdfium;
+
+    #[test]
+    fn extract_text_from_valid_pdf() {
+        let pdfium = init_pdfium();
+        let result = extract_pdf_text(&pdfium, "./test/sample.pdf");
+
+        assert!(result.is_ok(), "Failed to extract text: {:?}", result);
+
+        let pages = result.unwrap();
+        assert!(!pages.is_empty(), "Expected at least one page");
+    }
+
+    #[test]
+    fn extract_text_nonexistent_file() {
+        let pdfium = init_pdfium();
+        let result = extract_pdf_text(&pdfium, "./test/does-not-exist.pdf");
+
+        assert!(result.is_err());
+        assert!(result.unwrap_err().contains("File not found"));
+    }
+
+    #[test]
+    fn extract_text_broken_pdf() {
+        let pdfium = init_pdfium();
+        let result = extract_pdf_text(&pdfium, "./test/sample-broken.pdf");
+
+        assert!(result.is_err());
+    }
+}

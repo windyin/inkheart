@@ -87,3 +87,119 @@ impl TextSearchIndex {
         Ok(results.into_iter().map(|(_, r)| r).collect())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use tantivy::{doc, Term};
+    use tempfile::TempDir;
+
+    use super::*;
+    use crate::indexer::text_search::TextSearchIndex;
+
+    fn create_test_index() -> (TempDir, TextSearchIndex) {
+        let tmp = TempDir::new().unwrap();
+        let index = TextSearchIndex::open_or_create(tmp.path()).unwrap();
+        (tmp, index)
+    }
+
+    fn add_page(
+        index: &TextSearchIndex,
+        writer: &mut tantivy::IndexWriter,
+        doc_id: &str,
+        page_num: u64,
+        title: &str,
+        content: &str,
+        cover_name: &str,
+    ) {
+        writer
+            .add_document(doc!(
+                index.doc_id_field => doc_id.to_string(),
+                index.page_num_field => page_num,
+                index.title_field => title.to_string(),
+                index.content_field => content.to_string(),
+                index.cover_name_field => cover_name.to_string(),
+            ))
+            .unwrap();
+    }
+
+    #[test]
+    fn search_finds_indexed_document() {
+        let (_tmp, index) = create_test_index();
+        let mut writer = index.index.writer(15_000_000).unwrap();
+
+        add_page(&index, &mut writer, "doc1", 3, "My Book", "dragons and goblins attack the village", "cover.jpg");
+        writer.commit().unwrap();
+        index.reader.reload().unwrap();
+
+        let results = index.search("dragons", 10).unwrap();
+
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].doc_id, "doc1");
+        assert_eq!(results[0].page_num, 3);
+        assert_eq!(results[0].title, "My Book");
+        assert_eq!(results[0].cover_name, "cover.jpg");
+    }
+
+    #[test]
+    fn search_nonexistent_term_returns_empty() {
+        let (_tmp, index) = create_test_index();
+        let mut writer = index.index.writer(15_000_000).unwrap();
+
+        add_page(&index, &mut writer, "doc1", 1, "My Book", "some content here", "cover.jpg");
+        writer.commit().unwrap();
+        index.reader.reload().unwrap();
+
+        let results = index.search("nonexistent", 10).unwrap();
+
+        assert!(results.is_empty());
+    }
+
+    #[test]
+    fn search_empty_query_returns_empty() {
+        let (_tmp, index) = create_test_index();
+        let mut writer = index.index.writer(15_000_000).unwrap();
+
+        add_page(&index, &mut writer, "doc1", 1, "My Book", "some content", "cover.jpg");
+        writer.commit().unwrap();
+        index.reader.reload().unwrap();
+
+        assert!(index.search("", 10).unwrap().is_empty());
+        assert!(index.search("   ", 10).unwrap().is_empty());
+    }
+
+    #[test]
+    fn search_deduplicates_by_doc_id() {
+        let (_tmp, index) = create_test_index();
+        let mut writer = index.index.writer(15_000_000).unwrap();
+
+        add_page(&index, &mut writer, "doc1", 1, "My Book", "dragons on page one", "cover.jpg");
+        add_page(&index, &mut writer, "doc1", 2, "My Book", "more dragons on page two", "cover.jpg");
+        add_page(&index, &mut writer, "doc1", 3, "My Book", "even more dragons here", "cover.jpg");
+        writer.commit().unwrap();
+        index.reader.reload().unwrap();
+
+        let results = index.search("dragons", 10).unwrap();
+
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].doc_id, "doc1");
+    }
+
+    #[test]
+    fn search_after_delete_returns_empty() {
+        let (_tmp, index) = create_test_index();
+        let mut writer = index.index.writer(15_000_000).unwrap();
+
+        add_page(&index, &mut writer, "doc1", 1, "My Book", "unique findable content", "cover.jpg");
+        writer.commit().unwrap();
+        index.reader.reload().unwrap();
+
+        assert_eq!(index.search("findable", 10).unwrap().len(), 1);
+
+        let term = Term::from_field_text(index.doc_id_field, "doc1");
+        writer.delete_term(term);
+        writer.commit().unwrap();
+        index.reader.reload().unwrap();
+
+        assert!(index.search("findable", 10).unwrap().is_empty());
+    }
+}
