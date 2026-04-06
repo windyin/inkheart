@@ -115,6 +115,15 @@ pub fn start_text_indexer(
                         &doc_id, &title, &cover_name, &file_path, last_modified,
                         &text_index, &mut writer, &mut tracker, &pdfium,
                     );
+
+                    if let Err(e) = writer.commit() {
+                        eprintln!("Text index commit failed: {}", e);
+                    }
+
+                    if let Err(e) = tracker.save() {
+                        eprintln!("Failed to save change tracker: {}", e);
+                    }
+
                     let _ = state.increment_text_index_processed();
                 }
 
@@ -125,15 +134,6 @@ pub fn start_text_indexer(
                 }
 
                 TextIndexJob::Flush => {
-                    match writer.commit() {
-                        Ok(_) => println!("Text index committed"),
-                        Err(e) => eprintln!("Text index commit failed: {}", e),
-                    }
-
-                    if let Err(e) = tracker.save() {
-                        eprintln!("Failed to save change tracker: {}", e);
-                    }
-
                     let _ = state.set_text_indexer_status(false);
                 }
 

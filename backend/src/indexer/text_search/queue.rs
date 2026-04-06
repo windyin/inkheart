@@ -5,6 +5,11 @@ use crate::{indexer::LookupMap, server::state::AppState};
 use super::{ChangeTracker, TextIndexJob};
 
 pub fn queue_text_indexing(state: &AppState, lookup: &LookupMap, config_dir: &str) {
+    if let Ok(true) = state.get_text_indexer_status() {
+        println!("Text indexer already running, skipping queue");
+        return;
+    }
+
     let sender = match state.get_text_index_sender() {
         Ok(Some(sender)) => sender,
         _ => return,
