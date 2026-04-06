@@ -69,7 +69,7 @@
         />
 
         {#if item.search_source === 'content' && item.page_num !== undefined}
-          <span class="page-badge">p. {item.page_num + 1}</span>
+          <span class="page-badge">p. {item.page_num}</span>
         {/if}
       </div>
     {/each}

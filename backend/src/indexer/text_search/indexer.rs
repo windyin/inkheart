@@ -52,7 +52,7 @@ fn index_pdf(
                     writer
                         .add_document(doc!(
                             text_index.doc_id_field => doc_id.to_string(),
-                            text_index.page_num_field => page_num as u64,
+                            text_index.page_num_field => (page_num + 1) as u64,
                             text_index.title_field => title.to_string(),
                             text_index.content_field => page_text,
                             text_index.cover_name_field => cover_name.to_string(),
