@@ -2,7 +2,9 @@
   .container {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 0.5rem;
+    padding: 0 0.3rem;
   }
 
   .progress-text {
@@ -45,5 +47,5 @@
       Building search index...
     {/if}
   </span>
-  <button on:click={dismiss}>&#x2715;</button>
+  <button on:click="{dismiss}">&#x2715;</button>
 </div>
