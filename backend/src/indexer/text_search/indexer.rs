@@ -22,6 +22,7 @@ pub enum TextIndexJob {
         doc_id: String,
     },
     Flush,
+    #[allow(dead_code)]
     Shutdown,
 }
 

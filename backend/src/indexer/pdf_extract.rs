@@ -192,8 +192,8 @@ mod tests {
         let pdfium = init_pdfium();
 
         let cover_path = "./test";
-        let legacy_cover = "legacy-sample.jpg";
-        let new_cover = "sample.jpg";
+        let legacy_cover = "legacy-migration-old.jpg";
+        let new_cover = "legacy-migration-new.jpg";
 
         let legacy_cover_path = Path::new(cover_path).join(legacy_cover);
         let new_cover_path = Path::new(cover_path).join(new_cover);
