@@ -13,6 +13,11 @@ pub fn init_text_search(
     pdfium: Arc<BindingsWrapper>,
     state: &AppState,
 ) -> std::io::Result<TextSearchComponents> {
+    if !config.text_index_enabled {
+        println!("Text indexing disabled by configuration");
+        return Ok(TextSearchComponents { text_index: None });
+    }
+
     let index_dir = Path::new(&config.config_dir).join("text_index");
 
     let text_index = match TextSearchIndex::open_or_create(&index_dir) {

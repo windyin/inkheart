@@ -185,6 +185,7 @@ The configuration is cumulative, meaning that values from different configuratio
 | **THUMBNAIL_WIDTH**      | Width in pixels for page thumbnails used in previews.                                               | `300`                          |
 | **BASE_PATH**            | Base path for serving the application (e.g., `/pdfs` for multi-SPA setups).                         | `"/"` (optional)               |
 | **TELEMETRY_ENABLED**    | Enable anonymous usage statistics. See Privacy & Telemetry section for details.                     | `true`                         |
+| **TEXT_INDEX_ENABLED**   | Enable full-text PDF content search. Extracts text from PDFs and builds a search index.             | `true`                         |
 | **FIREBASE_CONFIG_PATH** | Firebase config json for authentication.                                                            | `"./firebase.json"` (optional) |
 | **FIREBASE_WHITELIST**   | File path for the whitelist of account IDs from Firebase.                                           | none (optional)                |
 
@@ -217,6 +218,9 @@ BASE_PATH = "/pdfs"
 
 # Telemetry (see Privacy & Telemetry section for details)
 TELEMETRY_ENABLED = true
+
+# Full-text search indexing (extracts text from PDFs for content search)
+TEXT_INDEX_ENABLED = true
 
 # Firebase authentication (optional)
 FIREBASE_CONFIG_PATH = "/config/firebase.json"
