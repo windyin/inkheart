@@ -56,6 +56,7 @@ fn index_pdf(
                             text_index.title_field => title.to_string(),
                             text_index.content_field => page.content,
                             text_index.headings_field => page.headings,
+                            text_index.bookmarks_field => page.bookmarks,
                             text_index.cover_name_field => cover_name.to_string(),
                         ))
                         .ok();
@@ -163,6 +164,7 @@ pub fn start_text_indexer(
 pub struct PageContent {
     pub content: String,
     pub headings: String,
+    pub bookmarks: String,
 }
 
 fn extract_pdf_text(
@@ -180,27 +182,57 @@ fn extract_pdf_text(
         .load_pdf_from_file(path, None)
         .map_err(|e| format!("Failed to load PDF '{}': {:?}", file_path, e))?;
 
+    let bookmarks_by_page = collect_bookmarks_by_page(&document);
+
     let mut pages = Vec::new();
 
-    for page in document.pages().iter() {
+    for (page_idx, page) in document.pages().iter().enumerate() {
         let text = page
             .text()
             .map_err(|e| format!("Failed to get text from page: {:?}", e))?
             .all();
 
         let headings = detect_headings(&text);
+        let bookmarks = bookmarks_by_page
+            .get(&(page_idx as i32))
+            .map(|titles| titles.join("\n"))
+            .unwrap_or_default();
 
         pages.push(PageContent {
             content: text,
             headings,
+            bookmarks,
         });
     }
 
     Ok(pages)
 }
 
-/// Detects heading-like lines in extracted PDF text and returns them
-/// joined by newlines. Heuristic: short, mostly-uppercase lines.
+/// Walks the PDF outline and returns a map of page index to bookmark titles pointing at that page.
+fn collect_bookmarks_by_page(
+    document: &pdfium_render::prelude::PdfDocument,
+) -> std::collections::HashMap<i32, Vec<String>> {
+    let mut map: std::collections::HashMap<i32, Vec<String>> = std::collections::HashMap::new();
+
+    for bookmark in document.bookmarks().iter() {
+        let title = match bookmark.title() {
+            Some(t) if !t.trim().is_empty() => t,
+            _ => continue,
+        };
+
+        let page_index = match bookmark.destination().and_then(|d| d.page_index().ok()) {
+            Some(idx) => idx as i32,
+            None => continue,
+        };
+
+        map.entry(page_index).or_default().push(title);
+    }
+
+    map
+}
+
+/// Detects heading-like lines in extracted PDF text and returns them joined by newlines.
+/// Heuristic: short, mostly-uppercase lines.
 fn detect_headings(text: &str) -> String {
     text.lines()
         .filter(|line| is_heading_like(line))

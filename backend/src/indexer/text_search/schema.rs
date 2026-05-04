@@ -14,6 +14,7 @@ pub struct TextSearchIndex {
     pub title_field: Field,
     pub content_field: Field,
     pub headings_field: Field,
+    pub bookmarks_field: Field,
     pub cover_name_field: Field,
 }
 
@@ -28,6 +29,7 @@ impl TextSearchIndex {
         let title_field = schema_builder.add_text_field("title", TEXT | STORED);
         let content_field = schema_builder.add_text_field("content", TEXT);
         let headings_field = schema_builder.add_text_field("headings", TEXT);
+        let bookmarks_field = schema_builder.add_text_field("bookmarks", TEXT);
         let cover_name_field = schema_builder.add_text_field("cover_name", STRING | STORED);
         let schema = schema_builder.build();
 
@@ -51,6 +53,7 @@ impl TextSearchIndex {
             title_field,
             content_field,
             headings_field,
+            bookmarks_field,
             cover_name_field,
         })
     }

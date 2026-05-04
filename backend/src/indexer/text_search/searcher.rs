@@ -24,10 +24,17 @@ impl TextSearchIndex {
 
         let mut query_parser = QueryParser::for_index(
             &self.index,
-            vec![self.content_field, self.headings_field, self.title_field],
+            vec![
+                self.content_field,
+                self.headings_field,
+                self.bookmarks_field,
+                self.title_field,
+            ],
         );
 
-        // Boost heading matches in scoring to prioritize them over body matches
+        // Bookmaks gets the highest boost since they are explicitly created by users to point to important sections.
+        // Headings are detected from body text using heuristics.
+        query_parser.set_field_boost(self.bookmarks_field, 10.0);
         query_parser.set_field_boost(self.headings_field, 5.0);
 
         let query = query_parser
@@ -127,8 +134,8 @@ mod tests {
         content: &str,
         cover_name: &str,
     ) {
-        add_page_with_headings(
-            index, writer, doc_id, page_num, title, content, "", cover_name,
+        add_page_with_fields(
+            index, writer, doc_id, page_num, title, content, "", "", cover_name,
         );
     }
 
@@ -142,6 +149,22 @@ mod tests {
         headings: &str,
         cover_name: &str,
     ) {
+        add_page_with_fields(
+            index, writer, doc_id, page_num, title, content, headings, "", cover_name,
+        );
+    }
+
+    fn add_page_with_fields(
+        index: &TextSearchIndex,
+        writer: &mut tantivy::IndexWriter,
+        doc_id: &str,
+        page_num: u64,
+        title: &str,
+        content: &str,
+        headings: &str,
+        bookmarks: &str,
+        cover_name: &str,
+    ) {
         writer
             .add_document(doc!(
                 index.doc_id_field => doc_id.to_string(),
@@ -149,6 +172,7 @@ mod tests {
                 index.title_field => title.to_string(),
                 index.content_field => content.to_string(),
                 index.headings_field => headings.to_string(),
+                index.bookmarks_field => bookmarks.to_string(),
                 index.cover_name_field => cover_name.to_string(),
             ))
             .unwrap();
@@ -333,5 +357,69 @@ mod tests {
             "Document with term in heading should rank first"
         );
         assert_eq!(results[1].doc_id, "doc_body");
+    }
+
+    #[test]
+    fn search_boosts_bookmark_matches_above_heading_matches() {
+        let (_tmp, index) = create_test_index();
+        let mut writer = index.index.writer(15_000_000).unwrap();
+
+        // Doc with term only in body
+        add_page_with_fields(
+            &index,
+            &mut writer,
+            "doc_body",
+            1,
+            "Body Doc",
+            "candlekeep is mentioned in body text here.",
+            "",
+            "",
+            "body.jpg",
+        );
+
+        // Doc with term in heading
+        add_page_with_fields(
+            &index,
+            &mut writer,
+            "doc_heading",
+            1,
+            "Heading Doc",
+            "the section talks about it.",
+            "CANDLEKEEP",
+            "",
+            "heading.jpg",
+        );
+
+        // Doc with term in bookmark
+        add_page_with_fields(
+            &index,
+            &mut writer,
+            "doc_bookmark",
+            1,
+            "Bookmark Doc",
+            "the section talks about it.",
+            "",
+            "Candlekeep",
+            "bookmark.jpg",
+        );
+
+        writer.commit().unwrap();
+        index.reader.reload().unwrap();
+
+        let results = index.search("candlekeep", 10).unwrap();
+
+        assert_eq!(results.len(), 3);
+        assert_eq!(
+            results[0].doc_id, "doc_bookmark",
+            "Bookmark match should rank first"
+        );
+        assert_eq!(
+            results[1].doc_id, "doc_heading",
+            "Heading match should rank second"
+        );
+        assert_eq!(
+            results[2].doc_id, "doc_body",
+            "Body-only match should rank last"
+        );
     }
 }
