@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use serde::Serialize;
-use tantivy::{collector::TopDocs, query::QueryParser, schema::document::Value, TantivyDocument};
+use tantivy::{TantivyDocument, collector::TopDocs, query::QueryParser, schema::document::Value};
 
 use super::TextSearchIndex;
 
@@ -22,8 +22,13 @@ impl TextSearchIndex {
 
         let searcher = self.reader.searcher();
 
-        let query_parser =
-            QueryParser::for_index(&self.index, vec![self.content_field, self.title_field]);
+        let mut query_parser = QueryParser::for_index(
+            &self.index,
+            vec![self.content_field, self.headings_field, self.title_field],
+        );
+
+        // Boost heading matches in scoring to prioritize them over body matches
+        query_parser.set_field_boost(self.headings_field, 5.0);
 
         let query = query_parser
             .parse_query(query_str)
@@ -101,7 +106,7 @@ impl TextSearchIndex {
 
 #[cfg(test)]
 mod tests {
-    use tantivy::{doc, Term};
+    use tantivy::{Term, doc};
     use tempfile::TempDir;
 
     use super::*;
@@ -122,12 +127,28 @@ mod tests {
         content: &str,
         cover_name: &str,
     ) {
+        add_page_with_headings(
+            index, writer, doc_id, page_num, title, content, "", cover_name,
+        );
+    }
+
+    fn add_page_with_headings(
+        index: &TextSearchIndex,
+        writer: &mut tantivy::IndexWriter,
+        doc_id: &str,
+        page_num: u64,
+        title: &str,
+        content: &str,
+        headings: &str,
+        cover_name: &str,
+    ) {
         writer
             .add_document(doc!(
                 index.doc_id_field => doc_id.to_string(),
                 index.page_num_field => page_num,
                 index.title_field => title.to_string(),
                 index.content_field => content.to_string(),
+                index.headings_field => headings.to_string(),
                 index.cover_name_field => cover_name.to_string(),
             ))
             .unwrap();
@@ -138,7 +159,15 @@ mod tests {
         let (_tmp, index) = create_test_index();
         let mut writer = index.index.writer(15_000_000).unwrap();
 
-        add_page(&index, &mut writer, "doc1", 3, "My Book", "dragons and goblins attack the village", "cover.jpg");
+        add_page(
+            &index,
+            &mut writer,
+            "doc1",
+            3,
+            "My Book",
+            "dragons and goblins attack the village",
+            "cover.jpg",
+        );
         writer.commit().unwrap();
         index.reader.reload().unwrap();
 
@@ -157,7 +186,15 @@ mod tests {
         let (_tmp, index) = create_test_index();
         let mut writer = index.index.writer(15_000_000).unwrap();
 
-        add_page(&index, &mut writer, "doc1", 1, "My Book", "some content here", "cover.jpg");
+        add_page(
+            &index,
+            &mut writer,
+            "doc1",
+            1,
+            "My Book",
+            "some content here",
+            "cover.jpg",
+        );
         writer.commit().unwrap();
         index.reader.reload().unwrap();
 
@@ -171,7 +208,15 @@ mod tests {
         let (_tmp, index) = create_test_index();
         let mut writer = index.index.writer(15_000_000).unwrap();
 
-        add_page(&index, &mut writer, "doc1", 1, "My Book", "some content", "cover.jpg");
+        add_page(
+            &index,
+            &mut writer,
+            "doc1",
+            1,
+            "My Book",
+            "some content",
+            "cover.jpg",
+        );
         writer.commit().unwrap();
         index.reader.reload().unwrap();
 
@@ -184,9 +229,33 @@ mod tests {
         let (_tmp, index) = create_test_index();
         let mut writer = index.index.writer(15_000_000).unwrap();
 
-        add_page(&index, &mut writer, "doc1", 1, "My Book", "dragons on page one", "cover.jpg");
-        add_page(&index, &mut writer, "doc1", 2, "My Book", "more dragons on page two", "cover.jpg");
-        add_page(&index, &mut writer, "doc1", 3, "My Book", "even more dragons here", "cover.jpg");
+        add_page(
+            &index,
+            &mut writer,
+            "doc1",
+            1,
+            "My Book",
+            "dragons on page one",
+            "cover.jpg",
+        );
+        add_page(
+            &index,
+            &mut writer,
+            "doc1",
+            2,
+            "My Book",
+            "more dragons on page two",
+            "cover.jpg",
+        );
+        add_page(
+            &index,
+            &mut writer,
+            "doc1",
+            3,
+            "My Book",
+            "even more dragons here",
+            "cover.jpg",
+        );
         writer.commit().unwrap();
         index.reader.reload().unwrap();
 
@@ -202,7 +271,15 @@ mod tests {
         let (_tmp, index) = create_test_index();
         let mut writer = index.index.writer(15_000_000).unwrap();
 
-        add_page(&index, &mut writer, "doc1", 1, "My Book", "unique findable content", "cover.jpg");
+        add_page(
+            &index,
+            &mut writer,
+            "doc1",
+            1,
+            "My Book",
+            "unique findable content",
+            "cover.jpg",
+        );
         writer.commit().unwrap();
         index.reader.reload().unwrap();
 
@@ -214,5 +291,47 @@ mod tests {
         index.reader.reload().unwrap();
 
         assert!(index.search("findable", 10).unwrap().is_empty());
+    }
+
+    #[test]
+    fn search_boosts_heading_matches_above_body_matches() {
+        let (_tmp, index) = create_test_index();
+        let mut writer = index.index.writer(15_000_000).unwrap();
+
+        // Doc 1: term appears in body multiple times but not in headings
+        add_page_with_headings(
+            &index,
+            &mut writer,
+            "doc_body",
+            1,
+            "Body Doc",
+            "the avowed are mentioned. the avowed appear here too. the avowed once more.",
+            "SOMETHING ELSE",
+            "body.jpg",
+        );
+
+        // Doc 2: term appears in a heading and once in body
+        add_page_with_headings(
+            &index,
+            &mut writer,
+            "doc_heading",
+            1,
+            "Heading Doc",
+            "the section describes the avowed.",
+            "THE AVOWED",
+            "heading.jpg",
+        );
+
+        writer.commit().unwrap();
+        index.reader.reload().unwrap();
+
+        let results = index.search("the avowed", 10).unwrap();
+
+        assert_eq!(results.len(), 2);
+        assert_eq!(
+            results[0].doc_id, "doc_heading",
+            "Document with term in heading should rank first"
+        );
+        assert_eq!(results[1].doc_id, "doc_body");
     }
 }

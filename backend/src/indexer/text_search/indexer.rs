@@ -1,10 +1,10 @@
 use std::{
     path::{Path, PathBuf},
-    sync::{mpsc, Arc},
+    sync::{Arc, mpsc},
     thread,
 };
 
-use tantivy::{doc, IndexWriter, Term};
+use tantivy::{IndexWriter, Term, doc};
 
 use crate::{pdfium::bindings::BindingsWrapper, server::state::AppState};
 
@@ -47,14 +47,15 @@ fn index_pdf(
             let page_count = pages.len();
             let mut indexed_pages = 0;
 
-            for (page_num, page_text) in pages.into_iter().enumerate() {
-                if !page_text.trim().is_empty() {
+            for (page_num, page) in pages.into_iter().enumerate() {
+                if !page.content.trim().is_empty() {
                     writer
                         .add_document(doc!(
                             text_index.doc_id_field => doc_id.to_string(),
                             text_index.page_num_field => (page_num + 1) as u64,
                             text_index.title_field => title.to_string(),
-                            text_index.content_field => page_text,
+                            text_index.content_field => page.content,
+                            text_index.headings_field => page.headings,
                             text_index.cover_name_field => cover_name.to_string(),
                         ))
                         .ok();
@@ -112,8 +113,15 @@ pub fn start_text_indexer(
                     last_modified,
                 } => {
                     index_pdf(
-                        &doc_id, &title, &cover_name, &file_path, last_modified,
-                        &text_index, &mut writer, &mut tracker, &pdfium,
+                        &doc_id,
+                        &title,
+                        &cover_name,
+                        &file_path,
+                        last_modified,
+                        &text_index,
+                        &mut writer,
+                        &mut tracker,
+                        &pdfium,
                     );
 
                     if let Err(e) = writer.commit() {
@@ -151,7 +159,16 @@ pub fn start_text_indexer(
     tx
 }
 
-fn extract_pdf_text(pdfium: &Arc<BindingsWrapper>, file_path: &str) -> Result<Vec<String>, String> {
+#[derive(Debug)]
+pub struct PageContent {
+    pub content: String,
+    pub headings: String,
+}
+
+fn extract_pdf_text(
+    pdfium: &Arc<BindingsWrapper>,
+    file_path: &str,
+) -> Result<Vec<PageContent>, String> {
     let path = Path::new(file_path);
 
     if !path.exists() {
@@ -171,10 +188,43 @@ fn extract_pdf_text(pdfium: &Arc<BindingsWrapper>, file_path: &str) -> Result<Ve
             .map_err(|e| format!("Failed to get text from page: {:?}", e))?
             .all();
 
-        pages.push(text);
+        let headings = detect_headings(&text);
+
+        pages.push(PageContent {
+            content: text,
+            headings,
+        });
     }
 
     Ok(pages)
+}
+
+/// Detects heading-like lines in extracted PDF text and returns them
+/// joined by newlines. Heuristic: short, mostly-uppercase lines.
+fn detect_headings(text: &str) -> String {
+    text.lines()
+        .filter(|line| is_heading_like(line))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn is_heading_like(line: &str) -> bool {
+    let trimmed = line.trim();
+
+    if trimmed.len() < 5 || trimmed.len() > 60 {
+        return false;
+    }
+
+    let alphabetic: Vec<char> = trimmed.chars().filter(|c| c.is_alphabetic()).collect();
+
+    if alphabetic.len() < 3 {
+        return false;
+    }
+
+    let uppercase_count = alphabetic.iter().filter(|c| c.is_uppercase()).count();
+    let uppercase_ratio = uppercase_count as f32 / alphabetic.len() as f32;
+
+    uppercase_ratio >= 0.7
 }
 
 #[cfg(test)]
@@ -208,5 +258,64 @@ mod tests {
         let result = extract_pdf_text(&pdfium, "./test/sample-broken.pdf");
 
         assert!(result.is_err());
+    }
+
+    #[test]
+    fn heading_detection_all_caps_short_line() {
+        assert!(is_heading_like("THE AVOWED"));
+        assert!(is_heading_like("KEEPER OF TOMES"));
+        assert!(is_heading_like("SAGES AND MASTER SAGES"));
+        assert!(is_heading_like("READERS"));
+    }
+
+    #[test]
+    fn heading_detection_rejects_too_short() {
+        assert!(!is_heading_like("DM"));
+        assert!(!is_heading_like("PCs"));
+        assert!(!is_heading_like(""));
+    }
+
+    #[test]
+    fn heading_detection_rejects_too_long() {
+        let long = "THIS IS A VERY LONG LINE THAT SHOULDN'T REALLY COUNT AS A HEADING BECAUSE IT GOES ON AND ON";
+        assert!(!is_heading_like(long));
+    }
+
+    #[test]
+    fn heading_detection_rejects_lowercase_body_text() {
+        assert!(!is_heading_like("The Keeper of Tomes appoints individuals"));
+        assert!(!is_heading_like(
+            "Roughly three hundred Avowed live in Candle-"
+        ));
+    }
+
+    #[test]
+    fn heading_detection_rejects_mixed_case() {
+        assert!(!is_heading_like("Title Case Heading Here"));
+    }
+
+    #[test]
+    fn heading_detection_extracts_multiple_from_text() {
+        let sample = "
+No fighting. All arguments must follow the rules.
+SAGES AND MASTER SAGES
+Candlekeep's resident lore experts are master sages.
+THE AVOWED
+Roughly three hundred Avowed live in Candlekeep.
+KEEPER OF TOMES
+The Keeper is the highest-ranking member.
+";
+        let headings = detect_headings(sample);
+        assert!(headings.contains("SAGES AND MASTER SAGES"));
+        assert!(headings.contains("THE AVOWED"));
+        assert!(headings.contains("KEEPER OF TOMES"));
+        assert!(!headings.contains("Roughly three hundred"));
+    }
+
+    #[test]
+    fn heading_detection_empty_for_no_headings() {
+        let sample =
+            "Just some normal body text here.\nMore body text on this line.\nNothing all caps.";
+        assert_eq!(detect_headings(sample), "");
     }
 }
