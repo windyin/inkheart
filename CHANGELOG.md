@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0] - Primer (2026-05-05)
+
+### Added
+
+- Full-text search across PDF content with per-page results
+- Search scope selector to limit searches to the current folder or search globally
+- Indexing progress indicator shown while the search index is being built
+- `TEXT_INDEX_ENABLED` config variable to control text indexing
+
+### Changed
+
+- Search now runs server-side rather than fetching the full library index to the client
+
 ## [1.2.0] - Memorious (2026-01-28)
 
 ### Added

@@ -56,7 +56,7 @@ Docker will automatically pull the correct image for your platform.
 - Pinned folders for quick sidebar access
 - Optional authentication via Firebase Auth with whitelisting
 - Light and dark color themes
-- Basic search
+- Filename and full-text search across PDF content
 
 ## Privacy & Telemetry
 
@@ -100,8 +100,8 @@ cargo build --release --no-default-features
 ## Limitations
 
 - Does not store metadata
-- Index is stored in-memory and may scale poorly for large libraries
-- Search pulls the entire index and filters on the client, scales poorly for large libraries.
+- File index is stored in-memory and may scale poorly for very large libraries
+- Full-text indexing extracts text from every page of every PDF on first scan, which can be slow for large libraries (subsequent scans only re-process changed files)
 
 ## Why does this exist?
 
@@ -121,17 +121,20 @@ services:
     container_name: inkheart
     network_mode: bridge
     ports:
-      - 8080:8080/tcp    volumes:
+      - 8080:8080/tcp
+    volumes:
       - /path/to/media:/media # The path where you're storing your PDF files
-      - /path/to/covers:/covers # This is where the first page of each file will be extracted to to serve as a library cover
-      - /path/to/config:/config # Config folder, e.g for whitelist file
-      - /path/to/thumbnails:/thumbnails # This folder will contain thumbnails generated for OpenGraph preview of pages when linking.
+      - /path/to/covers:/covers # First page of each file is extracted here as a library cover
+      - /path/to/thumbnails:/thumbnails # Page thumbnails generated for OpenGraph preview when linking
+      - /path/to/config:/config # User data: pins, collections, settings, full-text search index, optional auth files. Persist this volume to keep your data and avoid re-indexing on restart.
     environment:
       - MEDIA_DIR=/media
       - CONFIG_PATH=/config/inkheart.toml # path to a config file
       - BIND_ADDR=0.0.0.0 # Only needed if you want to change from default
     restart: always
 ```
+
+> **_NOTE:_** The `/config` volume holds user data including the full-text search index (under `/config/text_index/`). On a fresh deployment of a large library this index can take a while to build; persisting the volume across restarts means subsequent starts skip the rebuild.
 
 ## Serving from a Subdirectory
 
@@ -237,7 +240,15 @@ The application extracts the first page of each file found in the media director
 
 > **_NOTE:_** Files are indexed based on their path. If a file is moved to a different folder, or renamed, the indexing hash will not match and the cover will be extracted again.
 
+### Full-text search index
+
+When `TEXT_INDEX_ENABLED` is on (default), the application also extracts text from every page of every PDF and builds a search index stored in `CONFIG_DIR/text_index/`. The first scan of a large library can take a while; subsequent scans only re-process files whose modification time has changed. PDF outline entries (bookmarks) and ALL CAPS headings detected in body text are weighted higher in search ranking. Set `TEXT_INDEX_ENABLED=false` to disable text extraction entirely if filename search is sufficient for your needs.
+
 ## Authentication
+
+Inkheart has no user-based access control, it treats every authenticated request the same. Because of that, you can put Inkheart behind any external authentication layer of your choice (Authelia, Authentik, basic auth via nginx/Caddy, a VPN, etc.) and it'll work fine. There's currently no built-in OIDC support because adding OIDC without user-based access control wouldn't add anything beyond what an external proxy already provides.
+
+The built-in Firebase Authentication is provided as a convenience for users who want a simple drop-in identity layer with optional whitelisting, but it's entirely optional. Leave the Firebase config unset and Inkheart will accept all requests, suitable for use behind your own auth proxy or on a trusted network.
 
 ### Firebase Authentication
 
@@ -269,12 +280,11 @@ After signing in once you can open the Firebase Console and find the ID of the u
 <img src="screenshots/reader.png" align="center" width="25%" alt="Reader">
 <img src="screenshots/opengraph-preview.png" align="center" width="25%" alt="Link Preview">
 
-## Future plans (if I feel like it)
+## Future plans
 
-- set up build procedure for running without Docker
-- ~~add search~~ Done!
-- ~~dynamic OpenGraph image preview, using the actual page linked instead of cover~~ Done!
-- ~~add support for custom collections or favourites~~ Done!
+Most of the original roadmap items have been delivered. Native (non-Docker) builds are still on the wishlist but not actively planned.
+
+If there's something you'd like to see, feel free to open an issue with a feature request. As mentioned in the Project Status section above, this is a side project and my time on it ebbs and flows, but I do read every issue and weigh ideas seriously; several of the features shipped in recent versions started as user requests.
 
 ## Support
 
