@@ -171,6 +171,7 @@
   import LeftChevron from '../../../icons/LeftChevron.svelte'
 
   export let title = ''
+  export let currentFolderId: string = ''
 
   export let onSearchChange
   export let onClear
@@ -210,6 +211,8 @@
     <div class="header-main">
       <div class="search">
         <SearchBox
+          currentFolderId="{currentFolderId}"
+          currentFolderName="{title}"
           onInput="{onSearchChange}"
           onClear="{onClear}"
           onFocus="{onFocus}"

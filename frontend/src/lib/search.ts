@@ -1,8 +1,9 @@
-import { writable, derived, type Readable } from 'svelte/store';
+import { writable, derived, get, type Readable } from 'svelte/store';
 import type { SearchResultItem, FullTextResult, LibraryItem } from '../types/library-item';
 import { createGetRequest } from './create-request';
 import { apiUrl } from '../utils/api';
 import { searchModeStore, type SearchMode } from '../stores/options';
+import { searchScope } from '../stores/search-scope';
 
 function debounce<T extends (...args: any[]) => void>(fn: T, ms: number): T {
   let timer: ReturnType<typeof setTimeout>;
@@ -44,10 +45,13 @@ export function createSearchManager() {
 
     try {
       const encoded = encodeURIComponent(query);
+      const scope = get(searchScope);
+      const scopeParam =
+        scope.type === 'folder' ? `&scope=${encodeURIComponent(scope.folderId)}` : '';
 
       const [filenameResponse, fulltextResponse] = await Promise.allSettled([
-        fetch(...createGetRequest(apiUrl(`api/search?q=${encoded}`))),
-        fetch(...createGetRequest(apiUrl(`api/search/fulltext?q=${encoded}`))),
+        fetch(...createGetRequest(apiUrl(`api/search?q=${encoded}${scopeParam}`))),
+        fetch(...createGetRequest(apiUrl(`api/search/fulltext?q=${encoded}${scopeParam}`))),
       ]);
 
       if (generation !== searchGeneration) {
@@ -135,6 +139,24 @@ export function createSearchManager() {
     searchResults.set([]);
     searchFilter.set('');
   };
+
+  // Re-run the search whenever the scope changes, so switching scope from
+  // the popover refreshes results without the user retyping.
+  let lastScope = get(searchScope);
+  searchScope.subscribe((scope) => {
+    if (scope === lastScope) {
+      return;
+    }
+
+    lastScope = scope;
+
+    const query = get(searchFilter);
+
+    if (query.trim() && get(searchActive)) {
+      loadingSearch.set(true);
+      debouncedSearch(query);
+    }
+  });
 
   return {
     searchActive,

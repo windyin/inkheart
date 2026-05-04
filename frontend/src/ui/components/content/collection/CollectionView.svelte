@@ -99,7 +99,7 @@
   import { createSearchManager } from '../../../../lib/search'
 
   const navigate = useNavigate()
-  const { searchActive, filteredResults, onSearchChange, onSearch, onClear } = createSearchManager()
+  const { searchActive, filteredResults, onSearchChange, onClear } = createSearchManager()
 
   export let collectionId: string
 
@@ -154,7 +154,6 @@
       <LibraryHeader
         title="{collection.name}"
         onSearchChange="{onSearchChange}"
-        onSearch="{onSearch}"
         onClear="{onClear}"
         sortableProps="{sortableProps}"
         showToolbar="{true}"

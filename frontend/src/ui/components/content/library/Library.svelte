@@ -126,6 +126,7 @@
   import { useNavigate } from 'svelte-navigator'
   import { apiUrl } from '../../../../utils/api'
   import { createSearchManager } from '../../../../lib/search'
+  import { setFolderScope, setGlobalScope } from '../../../../stores/search-scope'
 
   export let directory: string = ''
 
@@ -185,6 +186,12 @@
       items = data.children
       title = data.title === 'media' ? '' : data.title
       loadingLibrary = false
+
+      if (directory && title) {
+        setFolderScope(directory, title)
+      } else {
+        setGlobalScope()
+      }
     } catch (e) {
       loadingLibrary = false
       unauthorized = true
@@ -245,6 +252,7 @@
       {/if}
       <LibraryHeader
         title="{title}"
+        currentFolderId="{directory}"
         sortableProps="{sortableProps}"
         onSearchChange="{onSearchChange}"
         onClear="{onClear}"
