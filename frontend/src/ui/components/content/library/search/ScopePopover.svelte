@@ -7,7 +7,7 @@
     background: var(--card-color);
     border-radius: 0.4rem;
     box-shadow: var(--elevation-2);
-    min-width: 12rem;
+    min-width: 9rem;
     max-width: 18rem;
     z-index: 100;
     overflow: hidden;
@@ -22,7 +22,7 @@
     border-bottom: 1px solid var(--card-subtle);
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.8rem;
   }
 
   .scope-item:last-child {
@@ -48,6 +48,7 @@
 
   .name {
     flex: 1;
+    text-align: left;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -90,6 +91,7 @@
     <div
       class="scope-item"
       class:active="{isFolderActive}"
+      on:mousedown="{(e) => e.preventDefault()}"
       on:click="{selectFolder}"
       on:keydown="{(e) => e.key === 'Enter' && selectFolder()}"
       role="button"
@@ -108,15 +110,16 @@
   <div
     class="scope-item"
     class:active="{isGlobalActive}"
+    on:mousedown="{(e) => e.preventDefault()}"
     on:click="{selectGlobal}"
     on:keydown="{(e) => e.key === 'Enter' && selectGlobal()}"
     role="button"
     tabindex="0"
   >
     <span class="icon">
-      <Icon icon="mdi:earth" width="1.1rem" />
+      <Icon icon="mdi:collection" width="1.1rem" />
     </span>
-    <span class="name">Global</span>
+    <span class="name">All files</span>
     {#if isGlobalActive}
       <span class="check"><Icon icon="mdi:check" width="1rem" /></span>
     {/if}

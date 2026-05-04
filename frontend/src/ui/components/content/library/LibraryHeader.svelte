@@ -89,6 +89,7 @@
 
   .search {
     width: 100%;
+    min-width: 0;
     max-width: 40rem;
     margin-left: -5rem;
 
@@ -97,6 +98,7 @@
 
   .buttons {
     display: flex;
+    margin-left: 1rem;
   }
 
   .view-options {
@@ -121,10 +123,6 @@
     .search {
       margin-left: 0rem;
       max-width: none;
-    }
-
-    .search:focus {
-      width: 100%;
     }
 
     .header.hide {
@@ -155,6 +153,15 @@
   @media (--small-viewport) {
     .header-main {
       margin: 0 1rem;
+    }
+
+    .search {
+      max-width: 12rem;
+      transition: max-width 200ms ease;
+    }
+
+    .search:focus-within {
+      max-width: 100%;
     }
 
     .hide-small {

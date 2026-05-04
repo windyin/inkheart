@@ -1,18 +1,8 @@
 <style>
   .search {
     width: 100%;
-
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-
-    position: relative;
-  }
-
-  .search-pill {
-    width: 100%;
+    min-width: 0;
     box-sizing: border-box;
-    margin: 0 1rem 0 0;
 
     display: flex;
     flex-direction: row;
@@ -33,7 +23,7 @@
     position: relative;
   }
 
-  .search-pill:focus-within {
+  .search:focus-within {
     border: 3px solid var(--text-color-light);
     height: 3.5rem;
     transition:
@@ -79,11 +69,40 @@
     color: var(--text-color-light);
   }
 
+  .scope-icon {
+    flex-shrink: 0;
+    display: none;
+    align-items: center;
+  }
+
   .scope-name {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     max-width: 8rem;
+  }
+
+  @media (--small-viewport) {
+    .scope-label,
+    .divider {
+      display: none;
+    }
+
+    .scope-icon {
+      display: flex;
+    }
+
+    .scope-name {
+      display: none;
+    }
+
+    .search:focus-within .scope-label,
+    .search:focus-within .divider,
+    .scope-label.has-value,
+    .scope-label.has-value + .divider {
+      display: flex;
+    }
   }
 
   .scope-caret {
@@ -106,8 +125,9 @@
   }
 
   .searchBox {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-width: 0;
+    width: 0;
     box-sizing: border-box;
 
     border: none;
@@ -120,10 +140,10 @@
   }
 
   .closeIcon {
+    flex-shrink: 0;
     opacity: 0;
-    position: absolute;
-    right: 2.2rem;
     z-index: 1;
+    margin-left: 0.3rem;
 
     display: flex;
     flex-direction: row;
@@ -161,7 +181,7 @@
   let value = ''
   let scopePopoverOpen = false
 
-  $: scopeLabel = $searchScope.type === 'folder' ? $searchScope.folderName : 'Global'
+  $: scopeLabel = $searchScope.type === 'folder' ? $searchScope.folderName : 'All files'
   $: isGlobal = $searchScope.type === 'global'
 
   const handleClear = () => {
@@ -191,43 +211,37 @@
 <svelte:window on:click="{handleOutsideClick}" />
 
 <div class="search">
-  <div class="search-pill">
-    <div class="filter-area">
-      <SearchFilter></SearchFilter>
-    </div>
-
-    <button
-      class="scope-label {scopePopoverOpen ? 'open' : ''} {isGlobal ? 'global' : ''}"
-      on:click="{toggleScopePopover}"
-      title="Search scope: {scopeLabel}"
-      type="button"
-    >
-      <span class="scope-name">{scopeLabel}</span>
-      <span class="scope-caret {scopePopoverOpen ? 'open' : ''}">
-        <Icon icon="mdi:chevron-down" width="1rem" />
-      </span>
-    </button>
-
-    <div class="divider"></div>
-
-    <input
-      bind:value="{value}"
-      on:input="{onInput}"
-      on:focus="{onFocus}"
-      on:blur="{onBlur}"
-      class="searchBox"
-      type="text"
-      placeholder="Search..."
-    />
-
-    {#if scopePopoverOpen}
-      <ScopePopover
-        currentFolderId="{currentFolderId || null}"
-        currentFolderName="{currentFolderName}"
-        onClose="{closeScopePopover}"
-      />
-    {/if}
+  <div class="filter-area">
+    <SearchFilter></SearchFilter>
   </div>
+
+  <button
+    class="scope-label {scopePopoverOpen ? 'open' : ''} {isGlobal ? 'global' : ''} {value.length > 0 ? 'has-value' : ''}"
+    on:mousedown="{(e) => e.preventDefault()}"
+    on:click="{toggleScopePopover}"
+    title="Search scope: {scopeLabel}"
+    type="button"
+  >
+    <span class="scope-icon">
+      <Icon icon="{isGlobal ? 'mdi:collection' : 'carbon:folder'}" width="1rem" />
+    </span>
+    <span class="scope-name">{scopeLabel}</span>
+    <span class="scope-caret {scopePopoverOpen ? 'open' : ''}">
+      <Icon icon="mdi:chevron-down" width="1rem" />
+    </span>
+  </button>
+
+  <div class="divider"></div>
+
+  <input
+    bind:value="{value}"
+    on:input="{onInput}"
+    on:focus="{onFocus}"
+    on:blur="{onBlur}"
+    class="searchBox"
+    type="text"
+    placeholder="Search..."
+  />
 
   <div
     class="closeIcon {value.length > 0 ? 'enabled' : ''}"
@@ -238,4 +252,12 @@
   >
     <Icon icon="ion:close" />
   </div>
+
+  {#if scopePopoverOpen}
+    <ScopePopover
+      currentFolderId="{currentFolderId || null}"
+      currentFolderName="{currentFolderName}"
+      onClose="{closeScopePopover}"
+    />
+  {/if}
 </div>
