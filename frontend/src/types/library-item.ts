@@ -13,6 +13,7 @@ interface LibraryItem {
 interface SearchResultItem extends LibraryItem {
   search_source?: 'filename' | 'content'
   page_num?: number
+  match_count?: number
 }
 
 interface FullTextResult {
@@ -21,6 +22,7 @@ interface FullTextResult {
   title: string
   cover_name: string
   is_dir: boolean
+  match_count: number
 }
 
 export type { LibraryItem, SearchResultItem, FullTextResult }

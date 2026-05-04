@@ -68,6 +68,7 @@ struct FullTextSearchResponse {
     title: String,
     cover_name: String,
     is_dir: bool,
+    match_count: usize,
 }
 
 #[get("/api/search/fulltext")]
@@ -98,6 +99,7 @@ pub async fn search_fulltext(
                     title: r.title,
                     cover_name: r.cover_name,
                     is_dir: false,
+                    match_count: r.match_count,
                 })
                 .collect()
         }

@@ -173,7 +173,6 @@
   export let title = ''
 
   export let onSearchChange
-  export let onSearch
   export let onClear
 
   export let sortableProps
@@ -212,7 +211,6 @@
       <div class="search">
         <SearchBox
           onInput="{onSearchChange}"
-          onSearch="{onSearch}"
           onClear="{onClear}"
           onFocus="{onFocus}"
           onBlur="{onBlur}"

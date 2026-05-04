@@ -79,6 +79,7 @@ export function createSearchManager() {
             created: 0,
             search_source: 'content',
             page_num: item.page_num,
+            match_count: item.match_count,
           });
         }
       }
@@ -120,15 +121,11 @@ export function createSearchManager() {
     }
 
     searchActive.set(true);
+    loadingSearch.set(true);
     debouncedSearch(query);
   };
 
   const onSearchChange = (e: Event) => {
-    const target = e.target as HTMLInputElement;
-    doSearch(target.value);
-  };
-
-  const onSearch = (e: Event) => {
     const target = e.target as HTMLInputElement;
     doSearch(target.value);
   };
@@ -146,7 +143,6 @@ export function createSearchManager() {
     loadingSearch,
     filteredResults,
     onSearchChange,
-    onSearch,
     onClear,
   };
 }

@@ -75,7 +75,6 @@
   import SearchFilter from './SearchFilter.svelte'
 
   export let onInput = () => {}
-  export let onSearch = () => {}
   export let onClear = () => {}
   export let onFocus = () => {}
   export let onBlur = () => {}
@@ -95,7 +94,6 @@
   <input
     bind:value="{value}"
     on:input="{onInput}"
-    on:change="{onSearch}"
     on:focus="{onFocus}"
     on:blur="{onBlur}"
     class="searchBox"

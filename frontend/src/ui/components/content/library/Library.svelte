@@ -108,7 +108,7 @@
   export let directory: string = ''
 
   const navigate = useNavigate()
-  const { searchActive, loadingSearch, filteredResults, onSearchChange, onSearch, onClear } = createSearchManager()
+  const { searchActive, loadingSearch, filteredResults, onSearchChange, onClear } = createSearchManager()
 
   let unauthorized = false
   $: loadingLibrary = false
@@ -224,7 +224,6 @@
       <LibraryHeader
         title="{title}"
         sortableProps="{sortableProps}"
-        onSearch="{onSearch}"
         onSearchChange="{onSearchChange}"
         onClear="{onClear}"
         onHandle="{resetToolbar}"

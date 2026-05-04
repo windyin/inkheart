@@ -5,7 +5,7 @@
 
   .inner-wrapper {
     display: grid;
-    align-items: center;
+    align-items: start;
     grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
 
     grid-gap: 2rem 0rem;
@@ -17,18 +17,39 @@
 
   .result-item {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
-  .page-badge {
+  .ribbon-anchor {
+    position: relative;
+    width: calc(10rem + 10px);
+  }
+
+  .ribbon {
     position: absolute;
-    bottom: 0.5rem;
-    right: 0.5rem;
-    background: var(--button-primary, #4a6fa5);
+    top: 0;
+    left: 5px;
+    background: var(--button-primary, #6f5dc4);
     color: white;
-    font-size: 0.7rem;
-    padding: 0.15rem 0.4rem;
-    border-radius: 0.25rem;
-    pointer-events: none;
+    padding: 0.1rem 0.4rem 0.1rem 0.35rem;
+    font-size: 0.6rem;
+    font-weight: 600;
+    border-bottom-right-radius: 0.2rem;
+    box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+    z-index: 1;
+    cursor: default;
+    display: flex;
+    align-items: center;
+  }
+
+  .ribbon .count {
+    margin-left: 0.3rem;
+    padding-left: 0.3rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.4);
+    opacity: 0.85;
+    font-weight: 400;
   }
 
   @media (--small-viewport) {
@@ -40,6 +61,15 @@
 
     .with-content {
       padding: 2rem 1rem;
+    }
+
+    .ribbon-anchor {
+      width: calc(7rem + 10px);
+    }
+
+    .ribbon {
+      font-size: 0.55rem;
+      padding: 0.1rem 0.35rem 0.1rem 0.3rem;
     }
   }
 </style>
@@ -60,17 +90,29 @@
   <div class="inner-wrapper {results.length > 0 ? 'with-content' : ''}">
     {#each results as item}
       <div class="result-item">
-        <Item
-          item="{item}"
-          small="{true}"
-          showCollectionButton="{true}"
-          collectionButtonMode="{buttonMode}"
-          pageNum="{item.page_num}"
-        />
+        <div class="ribbon-anchor">
+          {#if item.search_source === 'content' && item.page_num !== undefined}
+            <span
+              class="ribbon"
+              title="Best match: page {item.page_num}{item.match_count !== undefined && item.match_count > 1
+                ? `, ${item.match_count} total pages matched`
+                : ''}"
+            >
+              p. {item.page_num}
+              {#if item.match_count !== undefined && item.match_count > 1}
+                <span class="count">{item.match_count}</span>
+              {/if}
+            </span>
+          {/if}
 
-        {#if item.search_source === 'content' && item.page_num !== undefined}
-          <span class="page-badge">p. {item.page_num}</span>
-        {/if}
+          <Item
+            item="{item}"
+            small="{true}"
+            showCollectionButton="{true}"
+            collectionButtonMode="{buttonMode}"
+            pageNum="{item.page_num}"
+          />
+        </div>
       </div>
     {/each}
   </div>

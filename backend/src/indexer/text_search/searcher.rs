@@ -11,6 +11,7 @@ pub struct FullTextResult {
     pub page_num: u64,
     pub title: String,
     pub cover_name: String,
+    pub match_count: usize,
 }
 
 impl TextSearchIndex {
@@ -32,7 +33,7 @@ impl TextSearchIndex {
             .search(&query, &TopDocs::with_limit(limit * 5).order_by_score())
             .map_err(|e| format!("Search failed: {}", e))?;
 
-        let mut best_per_doc: HashMap<String, (f32, FullTextResult)> = HashMap::new();
+        let mut best_per_doc: HashMap<String, (f32, usize, FullTextResult)> = HashMap::new();
 
         for (score, doc_address) in top_docs {
             let doc: TantivyDocument = searcher
@@ -67,20 +68,30 @@ impl TextSearchIndex {
                 page_num,
                 title,
                 cover_name,
+                match_count: 1,
             };
 
             best_per_doc
                 .entry(doc_id)
-                .and_modify(|(best_score, best_result)| {
+                .and_modify(|(best_score, count, best_result)| {
+                    *count += 1;
+
                     if score > *best_score {
                         *best_score = score;
                         *best_result = result.clone();
                     }
                 })
-                .or_insert((score, result));
+                .or_insert((score, 1, result));
         }
 
-        let mut results: Vec<(f32, FullTextResult)> = best_per_doc.into_values().collect();
+        let mut results: Vec<(f32, FullTextResult)> = best_per_doc
+            .into_values()
+            .map(|(score, count, mut result)| {
+                result.match_count = count;
+                (score, result)
+            })
+            .collect();
+
         results.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
         results.truncate(limit);
 
@@ -138,6 +149,7 @@ mod tests {
         assert_eq!(results[0].page_num, 3);
         assert_eq!(results[0].title, "My Book");
         assert_eq!(results[0].cover_name, "cover.jpg");
+        assert_eq!(results[0].match_count, 1);
     }
 
     #[test]
@@ -182,6 +194,7 @@ mod tests {
 
         assert_eq!(results.len(), 1);
         assert_eq!(results[0].doc_id, "doc1");
+        assert_eq!(results[0].match_count, 3);
     }
 
     #[test]
