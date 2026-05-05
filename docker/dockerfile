@@ -1,7 +1,7 @@
 ####################################################################################################
 ## Chef Base - Common base for Rust stages
 ####################################################################################################
-FROM lukemathwalker/cargo-chef:latest-rust-1.75.0 AS chef
+FROM lukemathwalker/cargo-chef:latest-rust-1.94.1 AS chef
 
 WORKDIR /inkheart
 
@@ -105,21 +105,20 @@ COPY --from=rust_builder /inkheart/lib/VERSION .
 COPY --from=node_builder /inkheart/dist ./public
 
 ####################################################################################################
+## User files (generate passwd/group in a stage that has a shell)
+####################################################################################################
+FROM rust_builder AS userfiles
+
+RUN echo "inkheart:x:1000:1000::/nonexistent:/sbin/nologin" > /tmp/passwd && \
+    echo "inkheart:x:1000:" > /tmp/group
+
+####################################################################################################
 ## Final image
 ####################################################################################################
-FROM gcr.io/distroless/cc-debian12 AS final
+FROM gcr.io/distroless/cc-debian13 AS final
 
-COPY --from=rust_builder /bin/sh /bin/sh
-
-# Create appuser
-ENV USER=inkheart
-ENV UID=1000
-
-# Add user to /etc/passwd
-RUN echo "$USER:x:$UID:$UID::/nonexistent:/sbin/nologin" > /etc/passwd
-
-# Add user to /etc/group
-RUN echo "$USER:x:$UID:" > /etc/group
+COPY --from=userfiles /tmp/passwd /etc/passwd
+COPY --from=userfiles /tmp/group /etc/group
 
 WORKDIR /inkheart
 

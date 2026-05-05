@@ -140,6 +140,7 @@
   import { Hamburger } from 'svelte-hamburgers'
   import { createGetRequest } from './lib/create-request'
   import { apiUrl } from './utils/api'
+  import { initTextIndexToast } from './services/text-index-toast'
 
   export let useAuth = false
 
@@ -190,6 +191,7 @@
       loading = false
       logged_in = true
       checkTelemetryBanner()
+      initTextIndexToast()
     }
   })
 
@@ -205,6 +207,7 @@
           setToken(idToken)
           loading = false
           checkTelemetryBanner()
+          initTextIndexToast()
         })
       }
     })

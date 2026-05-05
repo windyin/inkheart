@@ -11,6 +11,9 @@ use crate::{
 #[derive(Clone, Serialize, Debug)]
 struct IndexerStatus {
     running: bool,
+    text_indexing: bool,
+    text_index_total: usize,
+    text_index_processed: usize,
 }
 
 #[post("/api/indexer/start")]
@@ -34,7 +37,14 @@ pub async fn indexer_status(
     _user: FirebaseUser,
 ) -> io::Result<impl Responder> {
     let status = data.get_indexer_status()?;
-    let response = IndexerStatus { running: status };
+    let text_status = data.get_text_indexer_status()?;
+    let (text_total, text_processed) = data.get_text_index_progress()?;
+    let response = IndexerStatus {
+        running: status,
+        text_indexing: text_status,
+        text_index_total: text_total,
+        text_index_processed: text_processed,
+    };
 
     Ok(web::Json(response))
 }

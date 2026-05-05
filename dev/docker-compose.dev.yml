@@ -35,6 +35,9 @@ services:
         - action: rebuild
           path: ../backend
     container_name: inkheart
+    # Run as root in dev to work around Docker Desktop bind mount permission
+    # issues on Windows. Production runs as the unprivileged inkheart user.
+    user: "0:0"
     networks:
       - inknet
     volumes:

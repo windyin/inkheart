@@ -14,7 +14,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
-    z-index: 100;
+    z-index: 300;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   }
 

@@ -23,6 +23,7 @@ pub struct Config {
     pub clacks_overhead_msg: String,
     pub basepath: Option<String>,
     pub telemetry_enabled: bool,
+    pub text_index_enabled: bool,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -57,6 +58,8 @@ pub struct ConfigToml {
     pub basepath: Option<String>,
     #[serde(alias = "TELEMETRY_ENABLED")]
     pub telemetry_enabled: Option<bool>,
+    #[serde(alias = "TEXT_INDEX_ENABLED")]
+    pub text_index_enabled: Option<bool>,
 }
 
 impl Source for Config {
@@ -123,6 +126,10 @@ impl Config {
             .and_then(|s| s.to_string_lossy().parse().ok())
             .unwrap_or(true);
 
+        let text_index_enabled = env::var_os("TEXT_INDEX_ENABLED")
+            .and_then(|s| s.to_string_lossy().parse().ok())
+            .unwrap_or(true);
+
         let config_dir = env::var_os("CONFIG_DIR")
             .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or_else(|| {
@@ -151,6 +158,7 @@ impl Config {
             clacks_overhead_msg,
             basepath,
             telemetry_enabled,
+            text_index_enabled,
         };
 
         // Try to load Firebase Project ID from config file

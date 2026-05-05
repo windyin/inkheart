@@ -12,7 +12,7 @@
   }
 
   button:hover {
-    background: #eee;
+    background: var(--card-subtle);
   }
 </style>
 

@@ -34,6 +34,11 @@
   export let small: boolean = false
   export let showCollectionButton: boolean = false
   export let collectionButtonMode: 'toggle' | 'popover' = 'popover'
+  export let pageNum: number | undefined = undefined
+
+  $: readerLink = pageNum !== undefined
+    ? `/reader/${item.id}?page=${pageNum}`
+    : `/reader/${item.id}`
 
   let showNewCollectionModal = false
 
@@ -48,7 +53,7 @@
       <FolderCard small="{small}" title="{item.title}" itemId="{item.id}" />
     </Link>
   {:else}
-    <Link to="{`/reader/${item.id}`}">
+    <Link to="{readerLink}">
       <CoverCard
         small="{small}"
         src="{`cover/${item.cover_name}`}"

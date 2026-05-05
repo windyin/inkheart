@@ -29,9 +29,31 @@
     display: none;
   }
 
+  .header-attached::after {
+    content: '';
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: block;
+    height: 2rem;
+    margin-top: -2rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent);
+    pointer-events: none;
+  }
+
   .scrollbox {
     overflow-y: scroll;
     grid-area: content;
+    position: relative;
+  }
+
+  .dim-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 5;
+    cursor: pointer;
   }
 
   .loader {
@@ -104,11 +126,12 @@
   import { useNavigate } from 'svelte-navigator'
   import { apiUrl } from '../../../../utils/api'
   import { createSearchManager } from '../../../../lib/search'
+  import { setFolderScope, setGlobalScope } from '../../../../stores/search-scope'
 
   export let directory: string = ''
 
   const navigate = useNavigate()
-  const { searchActive, loadingSearch, filteredResults, onSearchChange, onSearch, onClear } = createSearchManager()
+  const { searchActive, loadingSearch, filteredResults, onSearchChange, onClear } = createSearchManager()
 
   let unauthorized = false
   $: loadingLibrary = false
@@ -163,6 +186,12 @@
       items = data.children
       title = data.title === 'media' ? '' : data.title
       loadingLibrary = false
+
+      if (directory && title) {
+        setFolderScope(directory, title)
+      } else {
+        setGlobalScope()
+      }
     } catch (e) {
       loadingLibrary = false
       unauthorized = true
@@ -223,8 +252,8 @@
       {/if}
       <LibraryHeader
         title="{title}"
+        currentFolderId="{directory}"
         sortableProps="{sortableProps}"
-        onSearch="{onSearch}"
         onSearchChange="{onSearchChange}"
         onClear="{onClear}"
         onHandle="{resetToolbar}"
@@ -254,6 +283,11 @@
         </div>
       {:else}
         <BookGrid items="{sorted}" />
+      {/if}
+
+      {#if $searchActive}
+        <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
+        <div class="dim-overlay" on:click="{onClear}"></div>
       {/if}
     </div>
   {/if}

@@ -5,7 +5,7 @@
   }
 
   .nav {
-    z-index: 100;
+    z-index: 200;
     height: 100%;
     width: 13rem;
     position: relative;

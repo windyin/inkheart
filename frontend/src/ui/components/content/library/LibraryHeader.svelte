@@ -89,6 +89,7 @@
 
   .search {
     width: 100%;
+    min-width: 0;
     max-width: 40rem;
     margin-left: -5rem;
 
@@ -97,6 +98,7 @@
 
   .buttons {
     display: flex;
+    margin-left: 1rem;
   }
 
   .view-options {
@@ -121,10 +123,6 @@
     .search {
       margin-left: 0rem;
       max-width: none;
-    }
-
-    .search:focus {
-      width: 100%;
     }
 
     .header.hide {
@@ -157,6 +155,15 @@
       margin: 0 1rem;
     }
 
+    .search {
+      max-width: 12rem;
+      transition: max-width 200ms ease;
+    }
+
+    .search:focus-within {
+      max-width: 100%;
+    }
+
     .hide-small {
       display: none;
     }
@@ -171,9 +178,9 @@
   import LeftChevron from '../../../icons/LeftChevron.svelte'
 
   export let title = ''
+  export let currentFolderId: string = ''
 
   export let onSearchChange
-  export let onSearch
   export let onClear
 
   export let sortableProps
@@ -211,8 +218,9 @@
     <div class="header-main">
       <div class="search">
         <SearchBox
+          currentFolderId="{currentFolderId}"
+          currentFolderName="{title}"
           onInput="{onSearchChange}"
-          onSearch="{onSearch}"
           onClear="{onClear}"
           onFocus="{onFocus}"
           onBlur="{onBlur}"

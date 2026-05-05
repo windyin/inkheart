@@ -7,9 +7,9 @@ use std::path::Path;
 use tar::Archive;
 use tempfile::TempDir;
 
-use pdfium_render::pdfium::Pdfium;
+use pdfium_render::prelude::Pdfium;
 
-const PDFIUM_VERSION: &str = "chromium%2F6309";
+const PDFIUM_VERSION: &str = "chromium%2F7763";
 const URL_BASE: &str = "https://github.com/bblanchon/pdfium-binaries/releases/download";
 
 struct BuildConfig {

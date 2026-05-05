@@ -5,17 +5,18 @@
 
   .menu {
     position: absolute;
-    left: 0.1rem;
-    top: 0.4rem;
+    left: 0;
+    top: 0;
 
     z-index: 100;
 
+    box-sizing: border-box;
     border: 2px transparent solid;
-    border-radius: 0.3rem 0.3rem;
+    border-radius: 0.3rem;
 
-    padding: 0 0.5rem;
+    padding: 0.2rem;
 
-    width: 1.2rem;
+    width: 2.2rem;
     max-height: 2.2rem;
 
     font-size: 1rem;
@@ -27,6 +28,7 @@
     align-items: center;
 
     opacity: 0;
+    pointer-events: none;
 
     transition:
       opacity 0ms linear 150ms,
@@ -41,6 +43,7 @@
     max-height: 8rem;
 
     opacity: 1;
+    pointer-events: auto;
 
     border: 2px var(--foreground) solid;
 
@@ -52,14 +55,14 @@
   }
 
   .filter-item {
-    width: 1.7rem;
-    height: 2rem;
-    font-size: 2rem;
+    width: 1.2rem;
+    height: 1.4rem;
+    font-size: 1.2rem;
     color: var(--foreground);
 
     display: flex;
     align-items: center;
-    margin-bottom: 0.2rem;
+    margin-top: 0.2rem;
 
     cursor: pointer;
     pointer-events: all;
@@ -80,19 +83,29 @@
 
     background: none;
     border: none;
-    padding: 0.5rem 0.2rem;
+    padding: 0.3rem;
+    border-radius: 0.4rem;
+
+    cursor: pointer;
+
+    transition: background 0.15s;
+  }
+
+  .button:hover,
+  .button.open {
+    background: var(--card-color);
   }
 
   .icon {
-    width: 1.6rem;
-    height: 1.6rem;
-    font-size: 1.6rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    font-size: 1.2rem;
     color: var(--foreground);
 
     display: flex;
     align-items: center;
 
-    padding: 0.3rem;
+    padding: 0.2rem;
 
     cursor: pointer;
   }
@@ -103,25 +116,6 @@
 
   .icon.active {
     color: var(--text-color-default);
-  }
-
-  .arrow {
-    width: 1rem;
-    height: 1rem;
-    font-size: 1rem;
-    color: var(--foreground);
-
-    display: flex;
-    align-items: center;
-
-    margin-left: 0.1rem;
-
-    transition: transform 200ms ease-out 0s;
-  }
-
-  .arrow.open {
-    transition: transform 200ms ease-out 0s;
-    transform: rotate(90deg);
   }
 </style>
 
@@ -148,7 +142,7 @@
 </script>
 
 <div class="wrapper">
-  <button title="search filter" class="button" on:click="{handleButton}">
+  <button title="search filter" class="button {isOpen ? 'open' : ''}" on:click="{handleButton}">
     <div class="icon {filterMode !== 'all' ? 'active' : ''}">
       {#if filterMode === 'file'}
         <Icon icon="carbon:document" />
@@ -157,9 +151,6 @@
       {:else}
         <Icon icon="ion:search" />
       {/if}
-    </div>
-    <div class="arrow {isOpen ? 'open' : ''}">
-      <Icon icon="ion:caret-forward" />
     </div>
   </button>
   <div class="menu {isOpen ? 'open' : ''}">
