@@ -1,9 +1,11 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, onDestroy } from 'svelte'
   import LeftChevron from '../../icons/LeftChevron.svelte'
 
   export let iframe: HTMLIFrameElement
   export let onBack: () => void = () => {}
+
+  let cleanup: (() => void) | null = null
 
   onMount(() => {
     if (!iframe?.contentDocument) return
@@ -63,5 +65,18 @@
         width: '1.4rem',
       },
     })
+
+    const mql = window.matchMedia('(max-width: 45rem)')
+    const sync = () => {
+      container.style.display = mql.matches ? 'none' : ''
+    }
+
+    sync()
+    mql.addEventListener('change', sync)
+    cleanup = () => mql.removeEventListener('change', sync)
+  })
+
+  onDestroy(() => {
+    cleanup?.()
   })
 </script>

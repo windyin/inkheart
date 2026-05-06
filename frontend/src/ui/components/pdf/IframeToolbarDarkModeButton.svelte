@@ -10,6 +10,7 @@
   let container: HTMLDivElement
   let innerWrapper: HTMLDivElement
   let styleElement: HTMLStyleElement
+  let cleanup: (() => void) | null = null
 
   const updateButtonColor = () => {
     if (!innerWrapper) return
@@ -85,12 +86,23 @@
     })
 
     updateButtonColor()
+
+    const mql = window.matchMedia('(max-width: 45rem)')
+    const sync = () => {
+      container.style.display = mql.matches ? 'none' : ''
+    }
+
+    sync()
+    mql.addEventListener('change', sync)
+    cleanup = () => mql.removeEventListener('change', sync)
   })
 
   onDestroy(() => {
+    cleanup?.()
     if (styleElement && styleElement.parentNode) {
       styleElement.parentNode.removeChild(styleElement)
     }
+
     if (container && container.parentNode) {
       container.parentNode.removeChild(container)
     }
