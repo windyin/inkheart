@@ -76,6 +76,7 @@
 
     height: 1.5rem;
 
+    align-items: center;
     justify-content: left;
     padding: 1rem;
     margin-left: 1rem;
@@ -86,6 +87,13 @@
 
   .mobile-title h4 {
     margin: 0;
+  }
+
+  .mobile-title .back-button {
+    display: flex;
+    align-items: center;
+    margin-right: 1rem;
+    cursor: pointer;
   }
 
   .no-results {
@@ -127,6 +135,7 @@
   import { apiUrl } from '../../../../utils/api'
   import { createSearchManager } from '../../../../lib/search'
   import { setFolderScope, setGlobalScope } from '../../../../stores/search-scope'
+  import LeftChevron from '../../../icons/LeftChevron.svelte'
 
   export let directory: string = ''
 
@@ -247,6 +256,10 @@
     <div class="header">
       {#if title}
         <div class="mobile-title">
+          <!-- svelte-ignore a11y-click-events-have-key-events -->
+          <div class="back-button" on:click="{handleBackButton}" role="button" tabindex="-1">
+            <LeftChevron primaryColor="var(--text-color-default)" height="1.4rem"></LeftChevron>
+          </div>
           <h4>{title}</h4>
         </div>
       {/if}
