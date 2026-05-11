@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0] - Primer (2026-05-11)
+
+### fixed
+
+- back navigation no longer disappears on smaller screens
+
 ## [1.3.0] - Primer (2026-05-05)
 
 ### Added
