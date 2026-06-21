@@ -20,9 +20,11 @@
 
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { get } from 'svelte/store'
   import { navigate } from 'svelte-navigator'
   import { getMeta } from '../../../utils/meta'
   import { selectedTheme } from '../../../stores/options'
+  import { defaultZoomStore } from '../../../stores/reader'
   import { getActiveTheme, updateTheme } from '../../../lib/theme'
 
   import IframeToolbarBackButton from './IframeToolbarBackButton.svelte'
@@ -97,6 +99,12 @@
       pdfApp.initializedPromise.then(() => {
         pdfApp.eventBus.on('pagesinit', (e) => {
           //buildOutline()
+
+          // Set initial zoom level from store
+          const zoom = get(defaultZoomStore)
+          if (zoom) {
+            pdfApp.pdfViewer.currentScaleValue = zoom
+          }
         })
 
         pdfApp.eventBus.on('pagechanging', (e) => {

@@ -16,9 +16,26 @@ const SPREAD_MODE_REVERSE_MAP = {
   2: 'even',
 } as const
 
+const ZOOM_LEVELS = [
+  'auto',
+  'page-actual',
+  'page-fit',
+  'page-width',
+  '0.5',
+  '0.75',
+  '1',
+  '1.25',
+  '1.5',
+  '2',
+  '3',
+  '4',
+] as const
+
+type ZoomLevel = (typeof ZOOM_LEVELS)[number]
 
 interface PdfJsPreferences {
   spreadModeOnLoad?: number
+  defaultZoomValue?: string
   [key: string]: any
 }
 
@@ -42,25 +59,34 @@ function setPdfJsPreferences(updates: Partial<PdfJsPreferences>): void {
   }
 }
 
-
 function getInitialSpreadMode(): PageSpreadMode {
   const prefs = getPdfJsPreferences()
   const spreadModeValue = prefs.spreadModeOnLoad
-  
+
   if (typeof spreadModeValue === 'number' && spreadModeValue in SPREAD_MODE_REVERSE_MAP) {
     return SPREAD_MODE_REVERSE_MAP[spreadModeValue as keyof typeof SPREAD_MODE_REVERSE_MAP]
   }
-  
+
   return 'none'
 }
 
+function getInitialZoomLevel(): ZoomLevel {
+  const prefs = getPdfJsPreferences()
+  const zoomValue = prefs.defaultZoomValue
+
+  if (typeof zoomValue === 'string' && (ZOOM_LEVELS as readonly string[]).includes(zoomValue)) {
+    return zoomValue as ZoomLevel
+  }
+
+  return 'auto'
+}
 
 const progressTrackingStore = persist<boolean>(writable(true), createLocalStorage(), 'readerProgressTracking')
 
 const pageSpreadModeStore = persist<PageSpreadMode>(
   writable(getInitialSpreadMode()),
   createLocalStorage(),
-  'readerPageSpreadMode'
+  'readerPageSpreadMode',
 )
 
 // Sync changes to PDF.js preferences
@@ -69,6 +95,12 @@ pageSpreadModeStore.subscribe((mode) => {
   setPdfJsPreferences({ spreadModeOnLoad: numericMode })
 })
 
+const defaultZoomStore = persist<ZoomLevel>(writable(getInitialZoomLevel()), createLocalStorage(), 'readerDefaultZoom')
+
+// Sync changes to PDF.js preferences
+defaultZoomStore.subscribe((zoom) => {
+  setPdfJsPreferences({ defaultZoomValue: zoom })
+})
 
 interface ReadingProgressMap {
   [fileId: string]: {
@@ -99,7 +131,7 @@ function saveReadingProgress(progressMap: ReadingProgressMap): void {
 
 export function savePageProgress(fileId: string, page: number): void {
   if (!get(progressTrackingStore)) return
-  
+
   const progress = getReadingProgress()
   progress[fileId] = {
     page,
@@ -110,7 +142,7 @@ export function savePageProgress(fileId: string, page: number): void {
 
 export function loadPageProgress(fileId: string): number | null {
   if (!get(progressTrackingStore)) return null
-  
+
   const progress = getReadingProgress()
   return progress[fileId]?.page ?? null
 }
@@ -129,5 +161,5 @@ export function clearAllProgress(): void {
   }
 }
 
-export type { PageSpreadMode }
-export { progressTrackingStore, pageSpreadModeStore }
+export type { PageSpreadMode, ZoomLevel }
+export { progressTrackingStore, pageSpreadModeStore, defaultZoomStore }

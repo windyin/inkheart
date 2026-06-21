@@ -195,7 +195,7 @@
   import { createGetRequest, createPatchRequest } from '../../../lib/create-request'
   import { apiUrl } from '../../../utils/api'
   import TelemetryInfoModal from '../banner/TelemetryInfoModal.svelte'
-  import { progressTrackingStore, pageSpreadModeStore } from '../../../stores/reader'
+  import { progressTrackingStore, pageSpreadModeStore, defaultZoomStore } from '../../../stores/reader'
 
   export let open = false
 
@@ -300,6 +300,29 @@
               <option value="none">No spreads</option>
               <option value="odd">Odd spreads</option>
               <option value="even">Even spreads</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-item" style="margin-top: 1rem;">
+          <div style="flex: 1;">
+            <label for="default-zoom">Default zoom level</label>
+            <div class="description" style="margin-bottom: 0.5rem;">
+              Choose the zoom level the reader opens with by default.
+            </div>
+            <select id="default-zoom" bind:value="{$defaultZoomStore}">
+              <option value="auto">Automatic</option>
+              <option value="page-actual">Actual size</option>
+              <option value="page-fit">Page fit</option>
+              <option value="page-width">Page width</option>
+              <option value="0.5">50%</option>
+              <option value="0.75">75%</option>
+              <option value="1">100%</option>
+              <option value="1.25">125%</option>
+              <option value="1.5">150%</option>
+              <option value="2">200%</option>
+              <option value="3">300%</option>
+              <option value="4">400%</option>
             </select>
           </div>
         </div>
