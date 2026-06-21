@@ -43,7 +43,7 @@
   .sort-icon {
     width: 1.6rem;
     height: 1.6rem;
-    font-size: 1.6rem;
+    font-size: var(--font-2xl);
     color: var(--foreground);
 
     display: flex;

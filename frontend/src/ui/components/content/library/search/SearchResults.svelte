@@ -34,7 +34,7 @@
     background: var(--button-primary, #6f5dc4);
     color: white;
     padding: 0.1rem 0.4rem 0.1rem 0.35rem;
-    font-size: 0.6rem;
+    font-size: var(--font-2xs);
     font-weight: 600;
     border-bottom-right-radius: 0.2rem;
     box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
@@ -68,7 +68,7 @@
     }
 
     .ribbon {
-      font-size: 0.55rem;
+      font-size: var(--font-2xs);
       padding: 0.1rem 0.35rem 0.1rem 0.3rem;
     }
   }

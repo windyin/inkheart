@@ -20,7 +20,7 @@
 
   h2 {
     margin: 0;
-    font-size: 1.3rem;
+    font-size: var(--font-lg);
     font-weight: 400;
     color: var(--text-color-default);
   }
@@ -29,7 +29,7 @@
     all: unset;
     cursor: pointer;
     color: var(--text-color-light);
-    font-size: 1.5rem;
+    font-size: var(--font-2xl);
   }
 
   .close-button:hover {
@@ -45,7 +45,7 @@
 
   h3 {
     margin: 0 0 0.75rem 0;
-    font-size: 1rem;
+    font-size: var(--font-base);
     font-weight: 500;
     color: var(--text-color-default);
   }
@@ -53,7 +53,7 @@
   p {
     margin: 0 0 1rem 0;
     color: var(--text-color-default);
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
     line-height: 1.5;
   }
 
@@ -65,7 +65,7 @@
     margin: 0 0 1rem 0;
     padding-left: 1.5rem;
     color: var(--text-color-default);
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
     line-height: 1.5;
   }
 

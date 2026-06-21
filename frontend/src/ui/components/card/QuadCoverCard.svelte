@@ -17,7 +17,7 @@
   .details {
     padding: 0.5rem;
     color: var(--text-color-light);
-    font-size: 1.2rem;
+    font-size: var(--font-lg);
     font-weight: 500;
     width: calc(15rem - 1rem);
 
@@ -27,7 +27,7 @@
   }
 
   .title {
-    font-size: 1rem;
+    font-size: var(--font-title);
     font-weight: 500;
     padding-left: 0.3rem;
 

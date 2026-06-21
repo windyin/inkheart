@@ -9,11 +9,11 @@
   }
 
   .version-number {
-    font-size: 1rem;
+    font-size: var(--font-base);
   }
 
   .version-name {
-    font-size: 0.85rem;
+    font-size: var(--font-sm);
     opacity: 0.8;
   }
 

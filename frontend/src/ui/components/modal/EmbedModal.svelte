@@ -23,7 +23,7 @@
   .form-field label {
     display: block;
     margin-left: 0.2rem;
-    font-size: 1rem;
+    font-size: var(--font-base);
     margin-bottom: 0.2rem;
   }
 

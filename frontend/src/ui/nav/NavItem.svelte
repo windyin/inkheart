@@ -23,7 +23,7 @@
 
   .navitem {
     color: var(--text-color-light);
-    font-size: 1.3rem;
+    font-size: var(--font-lg);
   }
 
   .navitem:hover {

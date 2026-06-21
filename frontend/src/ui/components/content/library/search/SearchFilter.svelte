@@ -19,7 +19,7 @@
     width: 2.2rem;
     max-height: 2.2rem;
 
-    font-size: 1rem;
+    font-size: var(--font-base);
     color: var(--text-color-light);
     background: var(--card-subtle);
 
@@ -57,7 +57,7 @@
   .filter-item {
     width: 1.2rem;
     height: 1.4rem;
-    font-size: 1.2rem;
+    font-size: var(--font-lg);
     color: var(--foreground);
 
     display: flex;
@@ -99,7 +99,7 @@
   .icon {
     width: 1.2rem;
     height: 1.2rem;
-    font-size: 1.2rem;
+    font-size: var(--font-lg);
     color: var(--foreground);
 
     display: flex;

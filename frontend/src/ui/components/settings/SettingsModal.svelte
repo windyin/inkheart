@@ -21,7 +21,7 @@
 
   h2 {
     margin: 0;
-    font-size: 1.3rem;
+    font-size: var(--font-lg);
     font-weight: 400;
     color: var(--text-color-default);
   }
@@ -30,7 +30,7 @@
     all: unset;
     cursor: pointer;
     color: var(--text-color-light);
-    font-size: 1.5rem;
+    font-size: var(--font-2xl);
   }
 
   .close-button:hover {
@@ -52,7 +52,7 @@
 
   h3 {
     margin: 0 0 1.25rem 0;
-    font-size: 1rem;
+    font-size: var(--font-base);
     font-weight: 400;
     color: var(--text-color-default);
   }
@@ -69,7 +69,7 @@
   }
 
   .browser-only {
-    font-size: 0.75rem;
+    font-size: var(--font-xs);
     color: var(--text-color-light);
     font-weight: 300;
   }
@@ -84,7 +84,7 @@
     background: var(--card-color);
     color: var(--text-color-default);
     border-radius: 0.25rem;
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
     cursor: pointer;
     margin-top: 0.5rem;
   }
@@ -126,7 +126,7 @@
     content: '✓';
     display: block;
     color: white;
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
     text-align: center;
     line-height: 1.1rem;
   }
@@ -139,7 +139,7 @@
   label {
     flex: 1;
     color: var(--text-color-default);
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
   }
 
   input[type='checkbox']:disabled ~ div label {
@@ -148,7 +148,7 @@
 
   .description {
     margin-top: 0.4rem;
-    font-size: 0.8rem;
+    font-size: var(--font-xs);
     line-height: 1.5;
     color: var(--text-color-light);
   }
@@ -167,7 +167,7 @@
     padding: 0.5rem 0;
     border: none;
     cursor: pointer;
-    font-size: 0.8rem;
+    font-size: var(--font-xs);
   }
 
   .learn-more:hover {

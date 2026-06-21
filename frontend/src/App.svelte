@@ -47,7 +47,7 @@
   h2 {
     display: block;
     margin-right: 2em;
-    font-size: 1.3rem;
+    font-size: var(--font-lg);
     line-height: 1.15rem;
   }
 

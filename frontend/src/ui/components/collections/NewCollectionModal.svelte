@@ -19,7 +19,7 @@
 
   h2 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: var(--font-md);
     font-weight: 400;
     color: var(--text-color-default);
   }
@@ -28,7 +28,7 @@
     all: unset;
     cursor: pointer;
     color: var(--text-color-light);
-    font-size: 1.5rem;
+    font-size: var(--font-2xl);
     flex-shrink: 0;
   }
 
@@ -42,7 +42,7 @@
 
   label {
     color: var(--text-color-default);
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
     margin-bottom: 0.5rem;
     display: block;
   }
@@ -54,7 +54,7 @@
     border: 2px solid var(--separator-1);
     border-radius: 0.25rem;
     color: var(--text-color-default);
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
     box-sizing: border-box;
   }
 
@@ -74,7 +74,7 @@
     padding: 0.6rem 1.5rem;
     border: none;
     border-radius: 0.25rem;
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
     cursor: pointer;
     transition: all 0.15s;
   }

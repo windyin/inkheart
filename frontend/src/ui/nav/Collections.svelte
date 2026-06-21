@@ -15,7 +15,7 @@
   }
 
   .collections-header summary {
-    font-size: 0.75rem;
+    font-size: var(--font-xs);
     font-weight: 600;
     text-transform: uppercase;
     color: var(--text-color-light);
@@ -95,7 +95,7 @@
 
   .collection-name {
     display: block;
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

@@ -18,7 +18,7 @@
     align-items: center;
     justify-content: center;
     color: var(--text-color-light);
-    font-size: 1.5rem;
+    font-size: var(--font-2xl);
   }
 </style>
 

@@ -32,13 +32,13 @@
   }
 
   .empty-title {
-    font-size: 1.5rem;
+    font-size: var(--font-2xl);
     color: var(--text-color-default);
     margin-bottom: 0.5rem;
   }
 
   .empty-message {
-    font-size: 1rem;
+    font-size: var(--font-base);
     color: var(--text-color-light);
     opacity: 0.7;
   }

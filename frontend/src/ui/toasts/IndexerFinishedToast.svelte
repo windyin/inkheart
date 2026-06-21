@@ -7,7 +7,7 @@
     padding: 0.4rem 0.4rem;
     cursor: pointer;
     margin-left: 1rem;
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
     line-height: 0.9rem;
   }
 

@@ -8,7 +8,7 @@
   }
 
   .progress-text {
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
   }
 
   button {
@@ -16,7 +16,7 @@
     border: none;
     color: var(--text-color-default);
     cursor: pointer;
-    font-size: 1.1rem;
+    font-size: var(--font-md);
     padding: 0;
     margin-left: 0.5rem;
     opacity: 0.7;

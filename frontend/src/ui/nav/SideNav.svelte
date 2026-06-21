@@ -67,10 +67,10 @@
   .toggleOpen {
     all: unset; /* Resets all inherited and default button styles */
     cursor: pointer; /* Ensures the pointer cursor is still applied */
-    font-size: 1.5rem; /* Optional: Custom font size */
+    font-size: var(--font-2xl); /* Optional: Custom font size */
     color: inherit; /* Ensures the button text inherits the parent's color */
 
-    font-size: 1.5rem;
+    font-size: var(--font-2xl);
     margin-right: 1rem;
   }
 

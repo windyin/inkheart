@@ -100,7 +100,7 @@
     padding: 3rem;
     color: var(--text-color-light);
     opacity: 0.6;
-    font-size: 1.3rem;
+    font-size: var(--font-lg);
   }
 
   @media (--medium-viewport) {

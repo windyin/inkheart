@@ -15,7 +15,7 @@
   }
 
   .pinned-header summary {
-    font-size: 0.75rem;
+    font-size: var(--font-xs);
     font-weight: 600;
     text-transform: uppercase;
     color: var(--text-color-light);
@@ -123,7 +123,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
   }
 
   .pinned-item :global(.icon) {

@@ -16,7 +16,7 @@
     padding: 0.75rem 1rem;
     cursor: pointer;
     color: var(--text-color-default);
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
     transition: background 0.15s;
     border-bottom: 1px solid var(--card-subtle);
     display: flex;

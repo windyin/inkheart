@@ -19,7 +19,7 @@
     justify-content: space-evenly;
     align-items: center;
 
-    font-size: 1.2rem;
+    font-size: var(--font-lg);
     font-weight: 600;
   }
 

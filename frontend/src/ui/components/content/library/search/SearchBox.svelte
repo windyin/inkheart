@@ -48,7 +48,7 @@
     background: none;
     border: none;
     color: var(--text-color-default);
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
     font-family: inherit;
 
     padding: 0.3rem 0.5rem;
@@ -136,7 +136,7 @@
     outline: none;
     color: var(--text-color-default);
 
-    font-size: 1rem;
+    font-size: var(--font-base);
   }
 
   .closeIcon {
@@ -149,7 +149,7 @@
     flex-direction: row;
     align-items: center;
 
-    font-size: 1.3rem;
+    font-size: var(--font-lg);
 
     cursor: pointer;
     pointer-events: none;

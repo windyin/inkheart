@@ -21,7 +21,7 @@
   .message {
     flex: 1;
     color: var(--text-color-light);
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
     line-height: 1.4;
     text-align: left;
   }
@@ -44,7 +44,7 @@
   button {
     padding: 0.5rem 1rem;
     border-radius: 0.25rem;
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
     cursor: pointer;
     border: none;
     transition: all 0.2s;

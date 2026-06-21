@@ -24,7 +24,7 @@
     display: none;
 
     max-height: 2rem;
-    font-size: 1.8rem;
+    font-size: var(--font-3xl);
 
     height: 2rem;
 
