@@ -29,7 +29,6 @@
 
   import IframeToolbarBackButton from './IframeToolbarBackButton.svelte'
   import IframeToolbarDarkModeButton from './IframeToolbarDarkModeButton.svelte'
-  import app from '../../../main'
 
   export let page = 1
   export let file: string
