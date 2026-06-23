@@ -1,29 +1,24 @@
 <style>
   .pinned-section {
-    padding: 0 0.5rem;
     margin-bottom: 1rem;
-    gap: 0.1rem;
 
     display: flex;
     flex-direction: column;
-    align-items: start;
   }
 
   .pinned-header {
-    margin-top: 1.5rem;
+    margin-top: 18px;
     padding: 0;
   }
 
   .pinned-header summary {
-    font-size: var(--font-xs);
-    font-weight: 600;
+    font-size: var(--font-2xs);
+    font-weight: var(--weight-label);
     text-transform: uppercase;
     color: var(--text-color-light);
-    opacity: 0.7;
-    padding: 0 0.7rem;
-    margin: 0 0.5rem 0.25rem 0.5rem;
-    letter-spacing: 0.05em;
-    text-align: start;
+    padding: 0 10px;
+    margin: 0 0 6px;
+    letter-spacing: var(--tracking-label);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -31,30 +26,30 @@
     cursor: pointer;
   }
 
-  .pinned-header summary::after {
-    content: '▸';
-    display: inline-block;
+  .pinned-header summary .chevron {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-color-light);
+    font-size: var(--font-sm);
     transition: transform 0.2s;
-    margin-left: auto;
-    cursor: pointer;
   }
 
-  .pinned-header[open] summary::after {
-    transform: rotate(90deg);
+  .pinned-header:not([open]) summary .chevron {
+    transform: rotate(-90deg);
   }
 
   .pinned-item {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.3rem 0.3rem 0.3rem 1.2rem;
-    margin: 0.125rem 0;
-    border-radius: 0.25rem;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     transition: background-color 0.1s;
     text-decoration: none;
-    color: var(--text-color);
-    text-align: start;
+    text-align: left;
+    color: var(--text-color-light);
+    font-size: var(--font-xs);
 
     box-sizing: border-box;
     width: 100%;
@@ -75,18 +70,17 @@
   }
 
   .remove-btn {
-    padding: 0.25rem;
+    padding: 0;
     background: none;
     border: none;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 0.25rem;
     opacity: 0;
     transition:
       opacity 0.2s,
-      background-color 0.2s;
+      color 0.2s;
     flex-shrink: 0;
   }
 
@@ -96,8 +90,10 @@
 
   .remove-btn:hover {
     opacity: 1 !important;
-    background-color: var(--danger-color);
-    color: white;
+  }
+
+  .pinned-item:not(.missing) .remove-btn:hover {
+    color: var(--danger-color);
   }
 
   .pinned-item.missing .remove-btn {
@@ -109,12 +105,13 @@
   }
 
   .pinned-item:hover {
-    /*background-color: var(--card-subtle);*/
+    background-color: var(--card-color);
+    color: var(--text-color-default);
   }
 
   .pinned-item.active {
-    background-color: var(--card-contrast);
-    color: white;
+    background-color: var(--foreground);
+    color: var(--text-color-default);
   }
 
   .pinned-name {
@@ -123,11 +120,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: var(--font-sm);
   }
 
   .pinned-item :global(.icon) {
     flex-shrink: 0;
+    color: var(--color-primary-400);
+    font-size: var(--font-base);
   }
 </style>
 
@@ -180,7 +178,7 @@
 
 {#if allPins.length > 0}
   <details class="pinned-header" open>
-    <summary>Pinned</summary>
+    <summary><span>Pinned</span><span class="chevron"><Icon icon="mdi:chevron-down" /></span></summary>
     <div class="pinned-section">
       {#each allPins as pin}
         <div
@@ -193,7 +191,7 @@
           on:keydown="{(e) => e.key === 'Enter' && goToFolder(pin.id, pin.isMissing)}"
           title="{pin.last_seen_path}"
         >
-          <Icon icon="mdi:folder" class="icon" />
+          <Icon icon="mdi:pin-outline" class="icon" />
           <span class="pinned-name">
             {pin.display_name ||
               (!pin.isMissing && 'current_item' in pin ? pin.current_item?.title : null) ||

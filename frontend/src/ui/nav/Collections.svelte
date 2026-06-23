@@ -1,139 +1,132 @@
 <style>
   .collections-section {
-    padding: 0 0.5rem;
     margin-bottom: 1rem;
-    gap: 0.1rem;
 
     display: flex;
     flex-direction: column;
-    align-items: start;
   }
 
   .collections-header {
-    margin-top: 1.5rem;
+    margin-top: 18px;
     padding: 0;
   }
 
   .collections-header summary {
-    font-size: var(--font-xs);
-    font-weight: 600;
+    font-size: var(--font-2xs);
+    font-weight: var(--weight-label);
     text-transform: uppercase;
     color: var(--text-color-light);
-    opacity: 0.7;
-    padding: 0 0.7rem;
-    margin: 0 0.5rem 0.25rem 0.5rem;
-    letter-spacing: 0.05em;
-    text-align: start;
+    padding: 0 10px;
+    margin: 0 0 6px;
+    letter-spacing: var(--tracking-label);
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    justify-content: space-between;
 
     cursor: pointer;
   }
 
-  .summary-content {
-    display: flex;
+  .actions {
+    display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    flex: 1;
+    gap: 8px;
   }
 
   .add-btn {
-    padding: 0.2rem;
+    padding: 0;
     background: none;
     border: none;
     cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 0.25rem;
     color: var(--text-color-light);
-    opacity: 0.7;
-    transition: opacity 0.2s;
+    transition: color 0.2s;
     flex-shrink: 0;
+    font-size: var(--font-sm);
   }
 
   .add-btn:hover {
-    opacity: 1;
+    color: var(--text-color-default);
   }
 
-  .collections-header summary::after {
-    content: '▸';
-    display: inline-block;
+  .chevron {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-color-light);
+    font-size: var(--font-sm);
     transition: transform 0.2s;
-    cursor: pointer;
-    flex-shrink: 0;
   }
 
-  .collections-header[open] summary::after {
-    transform: rotate(90deg);
+  .collections-header:not([open]) summary .chevron {
+    transform: rotate(-90deg);
   }
 
   .collection-item {
     position: relative;
-    display: block;
-    padding: 0.2rem 0.2rem 0.2rem 1rem;
-    border-radius: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     transition: background-color 0.1s;
     text-decoration: none;
-    color: var(--text-color);
-    text-align: start;
+    text-align: left;
+    color: var(--text-color-light);
+    font-size: var(--font-xs);
 
     box-sizing: border-box;
     width: 100%;
   }
 
   .collection-item:hover {
-    background-color: var(--card-subtle);
+    background-color: var(--card-color);
+    color: var(--text-color-default);
   }
 
   .collection-item.active {
-    background-color: var(--card-contrast);
-    color: white;
+    background-color: var(--foreground);
+    color: var(--text-color-default);
+  }
+
+  .collection-item :global(.icon) {
+    flex-shrink: 0;
+    color: var(--color-primary-400);
+    font-size: var(--font-base);
   }
 
   .collection-name {
-    display: block;
-    font-size: var(--font-sm);
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .menu-btn {
-    position: absolute;
-    top: 50%;
-    right: 0.25rem;
-    transform: translateY(-50%);
-    padding: 0.2rem;
-    background: rgba(0, 0, 0, 0.3);
+    padding: 0;
+    background: none;
     border: none;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 0.25rem;
     opacity: 0;
-    transition: opacity 0.2s;
+    transition:
+      opacity 0.2s,
+      color 0.2s;
+    flex-shrink: 0;
     color: var(--text-color-light);
   }
 
   .collection-item:hover .menu-btn {
-    opacity: 1;
+    opacity: 0.7;
   }
 
   .menu-btn:hover {
-    color: white;
-  }
-
-  .collection-item.active .menu-btn {
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
-  }
-
-  .collection-item.active .menu-btn:hover {
-    color: rgba(255, 255, 255, 1);
+    opacity: 1 !important;
+    color: var(--text-color-default);
   }
 </style>
 
@@ -181,12 +174,13 @@
 
 <details class="collections-header" open>
   <summary>
-    <div class="summary-content">
-      <span>Collections</span>
-    </div>
-    <button class="add-btn" on:click="{handleAddClick}" title="New collection">
-      <Icon icon="mdi:plus" width="1rem" />
-    </button>
+    <span>Collections</span>
+    <span class="actions">
+      <button class="add-btn" on:click="{handleAddClick}" title="New collection">
+        <Icon icon="mdi:plus" />
+      </button>
+      <span class="chevron"><Icon icon="mdi:chevron-down" /></span>
+    </span>
   </summary>
   {#if $collections.length > 0}
     <div class="collections-section">
@@ -200,6 +194,7 @@
           on:keydown="{(e) => e.key === 'Enter' && goToCollection(collection.id)}"
           title="{collection.name}"
         >
+          <Icon icon="mdi:layers-outline" class="icon" />
           <span class="collection-name">
             {collection.name}
           </span>
