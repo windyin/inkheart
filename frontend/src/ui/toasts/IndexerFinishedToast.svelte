@@ -2,7 +2,7 @@
   button {
     background: var(--background);
     border: 2px solid var(--foreground);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-md);
     color: var(--text-color-default);
     padding: 0.4rem 0.4rem;
     cursor: pointer;

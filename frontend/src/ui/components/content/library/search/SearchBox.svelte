@@ -11,7 +11,7 @@
     border: 3px solid var(--card-color);
     background: var(--card-subtle);
     padding: 0 0.6rem 0 0.4rem;
-    border-radius: 1rem;
+    border-radius: var(--radius-lg);
     height: 3rem;
 
     color: var(--text-color-default);
@@ -53,7 +53,7 @@
 
     padding: 0.3rem 0.5rem;
     margin-left: 0.2rem;
-    border-radius: 0.4rem;
+    border-radius: var(--radius-md);
 
     cursor: pointer;
 

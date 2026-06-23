@@ -12,7 +12,7 @@
     z-index: 10;
     color: var(--text-color-default);
     background: rgba(0, 0, 0, 0.5);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     display: flex;
     align-items: center;
     justify-content: center;

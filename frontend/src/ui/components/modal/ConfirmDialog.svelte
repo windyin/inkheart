@@ -17,7 +17,7 @@
   h2 {
     margin: 0;
     font-size: var(--font-md);
-    font-weight: 400;
+    font-weight: var(--weight-body);
     color: var(--text-color-default);
   }
 
@@ -36,7 +36,7 @@
 
   button {
     padding: 0.5rem 1.25rem;
-    border-radius: 0.25rem;
+    border-radius: var(--radius-sm);
     border: none;
     font-size: var(--font-sm);
     cursor: pointer;

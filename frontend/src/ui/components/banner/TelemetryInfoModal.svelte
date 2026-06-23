@@ -21,7 +21,7 @@
   h2 {
     margin: 0;
     font-size: var(--font-lg);
-    font-weight: 400;
+    font-weight: var(--weight-body);
     color: var(--text-color-default);
   }
 
@@ -46,7 +46,7 @@
   h3 {
     margin: 0 0 0.75rem 0;
     font-size: var(--font-base);
-    font-weight: 500;
+    font-weight: var(--weight-body);
     color: var(--text-color-default);
   }
 

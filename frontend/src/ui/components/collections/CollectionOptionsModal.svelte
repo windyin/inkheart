@@ -20,7 +20,7 @@
   h2 {
     margin: 0;
     font-size: var(--font-md);
-    font-weight: 400;
+    font-weight: var(--weight-body);
     color: var(--text-color-default);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -57,7 +57,7 @@
     padding: 0.6rem;
     background: var(--card-color);
     border: 2px solid var(--separator-1);
-    border-radius: 0.25rem;
+    border-radius: var(--radius-sm);
     color: var(--text-color-default);
     font-size: var(--font-sm);
     box-sizing: border-box;
@@ -80,7 +80,7 @@
   button {
     padding: 0.6rem 1.5rem;
     border: none;
-    border-radius: 0.25rem;
+    border-radius: var(--radius-sm);
     font-size: var(--font-sm);
     cursor: pointer;
     transition: all 0.15s;

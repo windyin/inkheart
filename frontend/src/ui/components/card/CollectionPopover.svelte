@@ -4,7 +4,7 @@
     top: 2rem;
     right: 0;
     background: var(--card-color);
-    border-radius: 0.25rem;
+    border-radius: var(--radius-sm);
     box-shadow: var(--elevation-2);
     min-width: 12rem;
     max-width: 16rem;
@@ -34,7 +34,7 @@
 
   .collection-item.create {
     color: var(--button-primary);
-    font-weight: 500;
+    font-weight: var(--weight-body);
   }
 
   .collection-item.in-collection {

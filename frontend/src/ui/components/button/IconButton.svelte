@@ -8,7 +8,7 @@
     
     width: 2.5rem;
     height: 2.5rem;
-    border-radius: 0.3rem;
+    border-radius: var(--radius-sm);
     
     color: var(--text-color-light);
     background-color: transparent;

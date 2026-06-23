@@ -35,8 +35,8 @@
     color: white;
     padding: 0.1rem 0.4rem 0.1rem 0.35rem;
     font-size: var(--font-2xs);
-    font-weight: 600;
-    border-bottom-right-radius: 0.2rem;
+    font-weight: var(--weight-bold);
+    border-bottom-right-radius: var(--radius-sm);
     box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
     z-index: 1;
     cursor: default;
@@ -49,7 +49,7 @@
     padding-left: 0.3rem;
     border-left: 1px solid rgba(255, 255, 255, 0.4);
     opacity: 0.85;
-    font-weight: 400;
+    font-weight: var(--weight-body);
   }
 
   @media (--small-viewport) {

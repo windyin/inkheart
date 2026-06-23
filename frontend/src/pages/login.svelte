@@ -25,8 +25,8 @@
   button {
     cursor: pointer;
     border: 0;
-    border-radius: 0.3rem;
-    font-weight: 600;
+    border-radius: var(--radius-sm);
+    font-weight: var(--weight-bold);
     width: 10rem;
     padding: 0.5rem 0;
     box-shadow: var(--elevation-1);

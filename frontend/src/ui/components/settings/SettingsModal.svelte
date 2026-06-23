@@ -22,7 +22,7 @@
   h2 {
     margin: 0;
     font-size: var(--font-lg);
-    font-weight: 400;
+    font-weight: var(--weight-body);
     color: var(--text-color-default);
   }
 
@@ -53,7 +53,7 @@
   h3 {
     margin: 0 0 1.25rem 0;
     font-size: var(--font-base);
-    font-weight: 400;
+    font-weight: var(--weight-body);
     color: var(--text-color-default);
   }
 
@@ -71,7 +71,7 @@
   .browser-only {
     font-size: var(--font-xs);
     color: var(--text-color-light);
-    font-weight: 300;
+    font-weight: var(--weight-light);
   }
 
   .section {
@@ -83,7 +83,7 @@
     border: 2px solid var(--separator-1);
     background: var(--card-color);
     color: var(--text-color-default);
-    border-radius: 0.25rem;
+    border-radius: var(--radius-sm);
     font-size: var(--font-sm);
     cursor: pointer;
     margin-top: 0.5rem;

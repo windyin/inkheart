@@ -20,14 +20,14 @@
     align-items: center;
 
     font-size: var(--font-lg);
-    font-weight: 600;
+    font-weight: var(--weight-heading);
   }
 
   .toolbar > a div {
     background-color: var(--foreground);
     margin: 0.5rem;
     padding: 0.1rem 0.3rem;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-md);
     color: var(--text-color-light);
   }
 

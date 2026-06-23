@@ -15,6 +15,28 @@
 
   --font-title: var(--font-sm);
 
+  /* font weights*/
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-bold: 700;
+
+  --weight-wordmark: var(--weight-light);
+  --weight-body: var(--weight-regular);
+  --weight-heading: var(--weight-bold);
+  --weight-label: var(--weight-bold);
+
+  /* letter-spacing */
+  --tracking-wordmark: 0.04em;
+  --tracking-label: 0.14em;
+
+  /* corner radius scale */
+  --radius-xs: 2px;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-full: 50%;
+
   --light-1: white;
   --light-2: #e4e5f1;
   --light-3: #d2d3db;
@@ -119,7 +141,7 @@
 
 /* svelte-toast global overrides */
 :root {
-  --toastBorderRadius: 0.25rem;
+  --toastBorderRadius: var(--radius-sm);
   --toastBorder: none;
   --toastBoxShadow: var(--elevation-1);
 

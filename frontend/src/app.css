@@ -1,7 +1,7 @@
 :root {
   font-family: var(--default-font);
   line-height: 1.5;
-  font-weight: 400;
+  font-weight: var(--weight-body);
 
   color-scheme: light;
   color: var(--text-color-default);
@@ -15,7 +15,7 @@
 }
 
 a {
-  font-weight: 500;
+  font-weight: var(--weight-body);
   color: #646cff;
   text-decoration: inherit;
 }
@@ -39,7 +39,7 @@ h1 {
 .card {
   box-shadow: var(--elevation-1);
   background: var(--card-color);
-  border-radius: 0.2rem;
+  border-radius: var(--radius-sm);
 }
 
 #app {
@@ -48,11 +48,11 @@ h1 {
 }
 
 button {
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid transparent;
   padding: 0.6em 1.2em;
   font-size: 1em;
-  font-weight: 500;
+  font-weight: var(--weight-body);
   font-family: inherit;
   background-color: #1a1a1a;
   cursor: pointer;
@@ -70,7 +70,7 @@ button:hover {
 /* Thin scrollbar handle */
 ::-webkit-scrollbar-thumb {
   background-color: var(--card-subtle);
-  border-radius: 0.4rem; /* Adjust as needed */
+  border-radius: var(--radius-md); /* Adjust as needed */
 
   box-shadow: var(--elvation-1);
 }

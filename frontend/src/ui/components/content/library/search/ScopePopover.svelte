@@ -5,7 +5,7 @@
     left: 0;
     margin-top: 0.5rem;
     background: var(--card-color);
-    border-radius: 0.4rem;
+    border-radius: var(--radius-md);
     box-shadow: var(--elevation-2);
     min-width: 9rem;
     max-width: 18rem;
@@ -35,7 +35,7 @@
 
   .scope-item.active {
     color: var(--button-primary);
-    font-weight: 500;
+    font-weight: var(--weight-body);
   }
 
   .icon {

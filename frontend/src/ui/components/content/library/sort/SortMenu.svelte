@@ -13,7 +13,7 @@
     padding: 0.2rem 0.3rem;
 
     border: 2px solid var(--foreground);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-md);
 
     /*box-shadow: var(--elevation-1);*/
 

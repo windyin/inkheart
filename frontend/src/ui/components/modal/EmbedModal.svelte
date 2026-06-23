@@ -31,7 +31,7 @@
     height: 2rem;
     width: calc(100% - 1rem);
     background-color: var(--card-color);
-    border-radius: 0.3rem;
+    border-radius: var(--radius-sm);
     border: 0.13rem solid var(--separator-1);
     color: var(--text-color-default);
     padding-left: 0.5rem;
@@ -52,8 +52,8 @@
   button {
     cursor: pointer;
     border: 0;
-    border-radius: 0.3rem;
-    font-weight: 600;
+    border-radius: var(--radius-sm);
+    font-weight: var(--weight-bold);
     width: auto;
     padding: 0.5rem 1rem;
     line-height: 1.1rem;

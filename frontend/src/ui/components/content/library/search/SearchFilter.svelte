@@ -12,7 +12,7 @@
 
     box-sizing: border-box;
     border: 2px transparent solid;
-    border-radius: 0.3rem;
+    border-radius: var(--radius-sm);
 
     padding: 0.2rem;
 
@@ -84,7 +84,7 @@
     background: none;
     border: none;
     padding: 0.3rem;
-    border-radius: 0.4rem;
+    border-radius: var(--radius-md);
 
     cursor: pointer;
 

@@ -8,7 +8,7 @@
     width: calc(100% - 3rem);
     background: var(--background);
     border: 2px solid var(--card-color);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-md);
     padding: 1rem 1.25rem;
     display: flex;
     align-items: center;
@@ -43,7 +43,7 @@
 
   button {
     padding: 0.5rem 1rem;
-    border-radius: 0.25rem;
+    border-radius: var(--radius-sm);
     font-size: var(--font-sm);
     cursor: pointer;
     border: none;
@@ -75,7 +75,7 @@
   .okay {
     background: var(--button-primary);
     color: white;
-    font-weight: 500;
+    font-weight: var(--weight-body);
   }
 
   .okay:hover {

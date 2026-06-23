@@ -52,7 +52,7 @@
           height: ${buttonSize}px;
           width: ${buttonSize}px;
           box-sizing: border-box;
-          border-radius: 2px;
+          border-radius: var(--radius-xs);
           padding: 3px;
           transition: background-color 0.2s ease;
         }

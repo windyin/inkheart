@@ -92,7 +92,7 @@
 
   .scroll-container::-webkit-scrollbar-thumb {
     background: var(--card-subtle);
-    border-radius: 0.25rem;
+    border-radius: var(--radius-sm);
   }
 
   .scroll-container::-webkit-scrollbar-thumb:hover {
