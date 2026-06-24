@@ -10,6 +10,7 @@
     width: 13rem;
     position: relative;
     box-sizing: border-box;
+    overflow: hidden;
 
     display: flex;
     flex-direction: column;
@@ -44,6 +45,9 @@
     font-weight: var(--weight-wordmark);
     letter-spacing: var(--tracking-wordmark);
     color: var(--text-color-default);
+    white-space: nowrap;
+    overflow: hidden;
+    transition: opacity 80ms ease 70ms;
   }
 
   .collapse-btn {
@@ -60,7 +64,7 @@
   }
 
   .collapse-btn:hover {
-    background: var(--card-color);
+    color: var(--text-color-default);
   }
 
   nav {
@@ -142,7 +146,9 @@
   }
 
   .collapsed .header h2 {
-    display: none;
+    width: 0;
+    opacity: 0;
+    transition: opacity 60ms ease;
   }
 
   .collapsed .footer {
