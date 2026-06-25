@@ -1,28 +1,27 @@
 <style>
-  button {
-    background: var(--background);
-    border: 2px solid var(--foreground);
-    border-radius: var(--radius-md);
-    color: var(--text-color-default);
-    padding: 0.4rem 0.4rem;
-    cursor: pointer;
-    margin-left: 1rem;
-    font-size: var(--font-sm);
-    line-height: 0.9rem;
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
   }
 
-  button:hover {
-    background: var(--card-subtle);
+  .msg {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--font-sm);
+    color: var(--text-color-default);
   }
 </style>
 
 <script lang="ts">
+  import Button from '../components/button/Button.svelte'
+
   const reloadPage = () => {
     window.location.reload()
   }
 </script>
 
-<div>
-  Indexing finished.
-  <button on:click="{reloadPage}">Refresh</button>
+<div class="toast">
+  <span class="msg">Indexing finished.</span>
+  <Button variant="primary" size="sm" onClick="{reloadPage}">Refresh</Button>
 </div>

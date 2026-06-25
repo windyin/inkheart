@@ -22,7 +22,6 @@ const showIndexerFinishedToast = () => {
       component: {
         src: IndexerFinishedToast,
         props: {},
-        sendIdTo: 'toastId',
       },
       dismissable: true,
       duration: 5000,

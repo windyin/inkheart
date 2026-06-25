@@ -6,32 +6,36 @@
     transform: translateX(-50%);
     max-width: 60rem;
     width: calc(100% - 3rem);
-    background: var(--background);
-    border: 2px solid var(--card-color);
-    border-radius: var(--radius-md);
-    padding: 1rem 1.25rem;
+    background: var(--card-subtle);
+    border: 1px solid var(--card-color);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
+    gap: 28px;
     z-index: 300;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--elevation-2);
   }
 
   .message {
     flex: 1;
-    color: var(--text-color-light);
-    font-size: var(--font-sm);
-    line-height: 1.4;
+    min-width: 0;
     text-align: left;
   }
 
-  .message p {
-    margin: 0 0 0.35rem 0;
+  .lead {
+    margin: 0;
+    color: var(--text-color-default);
+    font-size: var(--font-sm);
+    line-height: 1.55;
+    max-width: 72ch;
   }
 
-  .message p:last-child {
-    margin-bottom: 0;
+  .sub {
+    margin: 8px 0 0;
+    color: var(--text-color-light);
+    font-size: var(--font-xs);
   }
 
   .actions {
@@ -39,47 +43,6 @@
     gap: 0.75rem;
     align-items: center;
     flex-shrink: 0;
-  }
-
-  button {
-    padding: 0.5rem 1rem;
-    border-radius: var(--radius-sm);
-    font-size: var(--font-sm);
-    cursor: pointer;
-    border: none;
-    transition: all 0.2s;
-    white-space: nowrap;
-  }
-
-  .learn-more {
-    background: transparent;
-    color: var(--button-primary);
-    text-decoration: underline;
-    padding: 0.5rem 0.75rem;
-  }
-
-  .learn-more:hover {
-    color: var(--text-color-default);
-  }
-
-  .disable {
-    background: var(--card-color);
-    color: var(--text-color-default);
-    border: 1px solid var(--separator-1);
-  }
-
-  .disable:hover {
-    background: var(--separator-1);
-  }
-
-  .okay {
-    background: var(--button-primary);
-    color: white;
-    font-weight: var(--weight-body);
-  }
-
-  .okay:hover {
-    opacity: 0.9;
   }
 
   @media (max-width: 768px) {
@@ -93,10 +56,7 @@
     .actions {
       flex-direction: column;
       width: 100%;
-    }
-
-    button {
-      width: 100%;
+      align-items: stretch;
     }
   }
 </style>
@@ -106,6 +66,7 @@
   import { apiUrl } from '../../../utils/api'
   import { createEventDispatcher } from 'svelte'
   import TelemetryInfoModal from './TelemetryInfoModal.svelte'
+  import Button from '../button/Button.svelte'
 
   const dispatch = createEventDispatcher()
 
@@ -145,17 +106,17 @@
 
 <div class="banner">
   <div class="message">
-    <p>
+    <p class="lead">
       Inkheart collects anonymous instance telemetry to help with development. Data collected includes: server activity,
       version, rough library size, country-level location, and CPU architecture. User data, files, and navigation are
       not tracked.
     </p>
-    <p>Telemetry can be toggled on or off in the Settings.</p>
+    <p class="sub">Telemetry can be toggled on or off in the Settings.</p>
   </div>
   <div class="actions">
-    <button class="learn-more" on:click="{handleLearnMore}">Learn More</button>
-    <button class="disable" on:click="{handleDisable}">Disable</button>
-    <button class="okay" on:click="{handleOkay}">Okay</button>
+    <Button variant="link" onClick="{handleLearnMore}">Learn More</Button>
+    <Button variant="secondary" onClick="{handleDisable}">Disable</Button>
+    <Button variant="primary" onClick="{handleOkay}">Okay</Button>
   </div>
 </div>
 

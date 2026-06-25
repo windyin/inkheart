@@ -18,29 +18,8 @@
     display: flex;
     flex-direction: column;
     justify-content: space-evenly;
-    align-items: center;
+    align-items: stretch;
     height: 10rem;
-  }
-
-  button {
-    cursor: pointer;
-    border: 0;
-    border-radius: var(--radius-sm);
-    font-weight: var(--weight-bold);
-    width: 10rem;
-    padding: 0.5rem 0;
-    box-shadow: var(--elevation-1);
-    transition: 0.2s;
-  }
-
-  .login {
-    color: var(--text-color-contrast);
-    background-color: var(--button-primary);
-    border: 1px solid var(--button-primary);
-  }
-
-  button:hover {
-    box-shadow: 0 0 0.5rem var(--separator-1);
   }
 
   @media (--small-viewport) {
@@ -55,6 +34,7 @@
   import { initFirebase } from '../lib/firebase'
   import { auth as authStore } from '../stores/auth'
   import Card from '../ui/components/card/Card.svelte'
+  import Button from '../ui/components/button/Button.svelte'
   import { setToken } from '../lib/localstorage'
   import { useNavigate } from 'svelte-navigator'
 
@@ -93,7 +73,7 @@
     <Card>
       <div class="card-content">
         <span>Sign in with Google</span>
-        <button class="login" on:click="{handleSignInButton}">Sign-in</button>
+        <Button variant="primary" onClick="{handleSignInButton}">Sign-in</Button>
       </div>
     </Card>
   </div>
