@@ -16,23 +16,8 @@
 
     display: flex;
     flex-direction: row;
-    justify-content: space-evenly;
     align-items: center;
-
-    font-size: var(--font-lg);
-    font-weight: var(--weight-heading);
-  }
-
-  .toolbar > a div {
-    background-color: var(--foreground);
-    margin: 0.5rem;
-    padding: 0.1rem 0.3rem;
-    border-radius: var(--radius-md);
-    color: var(--text-color-light);
-  }
-
-  .toolbar > a {
-    cursor: pointer;
+    gap: 0.75rem;
   }
 
   @media (--small-viewport) {
@@ -47,7 +32,8 @@
 <script lang="ts">
   import IframePdf from '../ui/components/pdf/IframePdf.svelte'
   import EmbedModal from '../ui/components/modal/EmbedModal.svelte'
-  import { Link, link, useLocation } from 'svelte-navigator'
+  import Button from '../ui/components/button/Button.svelte'
+  import { useLocation } from 'svelte-navigator'
   import queryString from 'query-string'
   import { fileUrl } from '../utils/api'
   import { routeUrl } from '../utils/path'
@@ -84,14 +70,14 @@
 <main>
   <IframePdf file="{fileUrl(file)}" bind:page="{currentPage}" bind:previewTitle="{previewTitle}" />
   <div class="toolbar">
-    <a use:link href="fullscreen/{file}?page={currentPage}" target="_blank"
-      ><div class="openMozviewer">Fullscreen</div></a
+    <Button
+      variant="secondary"
+      href="{`${routeUrl(`/fullscreen/${file}`)}?page=${currentPage}`}"
+      target="_blank"
     >
-
-    <!-- svelte-ignore a11y-missing-attribute -->
-    <a on:click="{handleEmbedClick}" on:keyup="{handleEmbedClick}" role="button" tabindex="-1"
-      ><div class="copyEmbedLink">Embed</div></a
-    >
+      Fullscreen
+    </Button>
+    <Button variant="secondary" onClick="{handleEmbedClick}">Embed</Button>
   </div>
   <EmbedModal
     bind:open="{modalOpen}"

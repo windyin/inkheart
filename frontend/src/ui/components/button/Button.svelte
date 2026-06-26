@@ -29,14 +29,14 @@
   }
 
   .button.secondary {
-    background: transparent;
+    background: var(--card-color);
     border-color: var(--card-contrast);
     color: var(--text-color-default);
     padding: 9px 16px;
   }
 
   .button.secondary:hover:not(:disabled) {
-    background: var(--card-color);
+    background: var(--card-contrast);
     border-color: var(--dark-5);
   }
 
@@ -101,6 +101,7 @@
   export let variant: 'secondary' | 'primary' | 'destructive' | 'link' = 'secondary'
   export let size: 'md' | 'sm' = 'md'
   export let href = ''
+  export let target = ''
   export let type: 'button' | 'submit' | 'reset' = 'button'
   export let disabled = false
   export let pending = false
@@ -116,6 +117,7 @@
     class:link="{variant === 'link'}"
     class:small="{size === 'sm'}"
     href="{href}"
+    target="{target}"
     on:click="{onClick}"
   >
     {#if pending}<span class="spinner" aria-hidden="true"></span>{/if}
