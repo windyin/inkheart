@@ -5,7 +5,7 @@
     gap: 1rem;
   }
 
-  .msg {
+  .message {
     flex: 1;
     min-width: 0;
     font-size: var(--font-sm);
@@ -22,6 +22,6 @@
 </script>
 
 <div class="toast">
-  <span class="msg">Indexing finished.</span>
+  <span class="message">Indexing finished.</span>
   <Button variant="primary" size="sm" onClick="{reloadPage}">Refresh</Button>
 </div>

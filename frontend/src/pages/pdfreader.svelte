@@ -62,6 +62,8 @@
     savePageProgress(file, currentPage)
   }
 
+  $: navPreviewTitle = $location.state?.previewTitle || ''
+
   const handleEmbedClick = () => {
     modalOpen = !modalOpen
   }
@@ -70,11 +72,7 @@
 <main>
   <IframePdf file="{fileUrl(file)}" bind:page="{currentPage}" bind:previewTitle="{previewTitle}" />
   <div class="toolbar">
-    <Button
-      variant="secondary"
-      href="{`${routeUrl(`/fullscreen/${file}`)}?page=${currentPage}`}"
-      target="_blank"
-    >
+    <Button variant="secondary" href="{`${routeUrl(`/fullscreen/${file}`)}?page=${currentPage}`}" target="_blank">
       Fullscreen
     </Button>
     <Button variant="secondary" onClick="{handleEmbedClick}">Embed</Button>
@@ -83,6 +81,6 @@
     bind:open="{modalOpen}"
     baseUrl="{`${window.location.origin}${routeUrl(`/embed/${file}`)}`}"
     pageNumber="{currentPage}"
-    previewText="{previewTitle}"
+    previewText="{navPreviewTitle || previewTitle}"
   />
 </main>

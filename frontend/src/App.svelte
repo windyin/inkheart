@@ -263,7 +263,7 @@
       </Route>
     </div>
     {#if showTelemetryBanner && logged_in}
-      <TelemetryBanner on:close="{handleBannerClose}" />
+      <TelemetryBanner onClose="{handleBannerClose}" />
     {/if}
   {:else}
     <div class="loader-container">

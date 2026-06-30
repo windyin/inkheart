@@ -1,122 +1,115 @@
 <style>
   .body {
-    width: 25rem;
+    width: 25.5rem;
     max-width: 90vw;
-    background: var(--background);
-    border: 2px solid var(--card-color);
+    background: var(--card-subtle);
+    border: 1px solid var(--card-contrast);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--elevation-2);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
+    text-align: left;
   }
 
   .header {
-    padding: 1.5rem 2rem;
-    border-bottom: 2px solid var(--card-color);
+    padding: 14px 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    border-bottom: 1px solid var(--card-color);
   }
 
   h2 {
     margin: 0;
     font-size: var(--font-md);
-    font-weight: var(--weight-body);
+    font-weight: var(--weight-light);
     color: var(--text-color-default);
   }
 
   .close-button {
     all: unset;
     cursor: pointer;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     color: var(--text-color-light);
-    font-size: var(--font-2xl);
     flex-shrink: 0;
+    transition:
+      background 0.15s,
+      color 0.15s;
   }
 
-  .close-button:hover {
+  .close-button:hover:not(:disabled) {
+    background: var(--card-color);
     color: var(--text-color-default);
   }
 
+  .close-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
   .content {
-    padding: 1.5rem 2rem;
+    padding: 20px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
 
   label {
     color: var(--text-color-default);
     font-size: var(--font-sm);
-    margin-bottom: 0.5rem;
-    display: block;
+    font-weight: var(--weight-bold);
   }
 
   input[type='text'] {
     width: 100%;
-    padding: 0.6rem;
+    height: 36px;
+    padding: 0 14px;
     background: var(--card-color);
-    border: 2px solid var(--separator-1);
+    border: 1px solid var(--card-contrast);
     border-radius: var(--radius-sm);
     color: var(--text-color-default);
     font-size: var(--font-sm);
     box-sizing: border-box;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  input[type='text']::placeholder {
+    color: var(--text-color-light);
   }
 
   input[type='text']:focus {
     outline: none;
-    border-color: var(--button-primary);
+    border-color: var(--color-primary-400);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary-400) 22%, transparent);
   }
 
   .footer {
-    padding: 0 2rem 1.5rem 2rem;
+    padding: 0 24px 24px;
     display: flex;
     justify-content: flex-end;
-    gap: 0.75rem;
-  }
-
-  button {
-    padding: 0.6rem 1.5rem;
-    border: none;
-    border-radius: var(--radius-sm);
-    font-size: var(--font-sm);
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-
-  .btn-cancel {
-    background: var(--card-color);
-    color: var(--text-color-default);
-  }
-
-  .btn-cancel:hover {
-    background: var(--card-subtle);
-  }
-
-  .btn-create {
-    background: var(--button-primary);
-    color: white;
-  }
-
-  .btn-create:hover {
-    opacity: 0.9;
-  }
-
-  .btn-create:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+    gap: 12px;
   }
 
   @media (max-width: 768px) {
     .body {
       width: 95vw;
     }
-
-    .header,
-    .content,
-    .footer {
-      padding: 1rem 1.5rem;
-    }
   }
 </style>
 
 <script lang="ts">
   import Modal from '../modal/Modal.svelte'
+  import Button from '../button/Button.svelte'
+  import Icon from '@iconify/svelte'
   import { createCollection } from '../../../services/collection-service'
   import { loadCollections } from '../../../stores/collections'
   import { toast } from '@zerodevx/svelte-toast'
@@ -168,7 +161,9 @@
   <div class="body">
     <div class="header">
       <h2>New Collection</h2>
-      <button class="close-button" on:click="{handleClose}" aria-label="Close" disabled="{creating}">×</button>
+      <button class="close-button" on:click="{handleClose}" aria-label="Close" disabled="{creating}">
+        <Icon icon="mdi:close" width="18" />
+      </button>
     </div>
 
     <div class="content">
@@ -184,10 +179,8 @@
     </div>
 
     <div class="footer">
-      <button class="btn-cancel" on:click="{handleClose}" disabled="{creating}">Cancel</button>
-      <button class="btn-create" on:click="{handleCreate}" disabled="{!name.trim() || creating}">
-        {creating ? 'Creating...' : 'Create'}
-      </button>
+      <Button variant="secondary" onClick="{handleClose}" disabled="{creating}">Cancel</Button>
+      <Button variant="primary" pending="{creating}" disabled="{!name.trim()}" onClick="{handleCreate}">Create</Button>
     </div>
   </div>
 </Modal>

@@ -29,14 +29,14 @@
   }
 
   .button.secondary {
-    background: var(--card-color);
+    background: var(--card-subtle);
     border-color: var(--card-contrast);
     color: var(--text-color-default);
     padding: 9px 16px;
   }
 
   .button.secondary:hover:not(:disabled) {
-    background: var(--card-contrast);
+    background: var(--card-color);
     border-color: var(--dark-5);
   }
 

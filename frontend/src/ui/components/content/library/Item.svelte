@@ -47,13 +47,13 @@
   }
 </script>
 
-<div class="module {small ? 'small' : ''}">
+<div class="module" class:small="{small}">
   {#if item.is_dir}
     <Link to="{`/library/${item.id}`}">
       <FolderCard small="{small}" title="{item.title}" itemId="{item.id}" />
     </Link>
   {:else}
-    <Link to="{readerLink}">
+    <Link to="{readerLink}" state="{{ previewTitle: item.title }}">
       <CoverCard
         small="{small}"
         src="{`cover/${item.cover_name}`}"

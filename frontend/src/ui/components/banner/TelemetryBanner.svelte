@@ -24,7 +24,7 @@
     text-align: left;
   }
 
-  .lead {
+  .lead-paragraph {
     margin: 0;
     color: var(--text-color-default);
     font-size: var(--font-sm);
@@ -32,7 +32,7 @@
     max-width: 72ch;
   }
 
-  .sub {
+  .subtext {
     margin: 8px 0 0;
     color: var(--text-color-light);
     font-size: var(--font-xs);
@@ -64,11 +64,10 @@
 <script lang="ts">
   import { createPatchRequest } from '../../../lib/create-request'
   import { apiUrl } from '../../../utils/api'
-  import { createEventDispatcher } from 'svelte'
   import TelemetryInfoModal from './TelemetryInfoModal.svelte'
   import Button from '../button/Button.svelte'
 
-  const dispatch = createEventDispatcher()
+  export let onClose: () => void = () => {}
 
   let showInfoModal = false
 
@@ -78,12 +77,12 @@
 
   const handleDisable = async () => {
     await updateTelemetrySetting(false)
-    dispatch('close')
+    onClose()
   }
 
   const handleOkay = async () => {
     await updateTelemetrySetting(true)
-    dispatch('close')
+    onClose()
   }
 
   const updateTelemetrySetting = async (enabled: boolean) => {
@@ -106,12 +105,12 @@
 
 <div class="banner">
   <div class="message">
-    <p class="lead">
+    <p class="lead-paragraph">
       Inkheart collects anonymous instance telemetry to help with development. Data collected includes: server activity,
       version, rough library size, country-level location, and CPU architecture. User data, files, and navigation are
       not tracked.
     </p>
-    <p class="sub">Telemetry can be toggled on or off in the Settings.</p>
+    <p class="subtext">Telemetry can be toggled on or off in the Settings.</p>
   </div>
   <div class="actions">
     <Button variant="link" onClick="{handleLearnMore}">Learn More</Button>
