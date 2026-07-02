@@ -30,27 +30,6 @@
     color: var(--text-color-default);
   }
 
-  .close-button {
-    all: unset;
-    cursor: pointer;
-    width: 30px;
-    height: 30px;
-    border-radius: var(--radius-sm);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-color-light);
-    flex-shrink: 0;
-    transition:
-      background 0.15s,
-      color 0.15s;
-  }
-
-  .close-button:hover {
-    background: var(--card-color);
-    color: var(--text-color-default);
-  }
-
   .content {
     padding: 20px 24px 24px;
     overflow-y: auto;
@@ -114,6 +93,7 @@
 <script lang="ts">
   import Modal from '../modal/Modal.svelte'
   import Icon from '@iconify/svelte'
+  import IconButton from '../button/IconButton.svelte'
 
   export let open = false
 
@@ -126,9 +106,9 @@
   <div class="body">
     <div class="header">
       <h2>Privacy & Telemetry</h2>
-      <button class="close-button" on:click="{handleClose}" aria-label="Close">
+      <IconButton onClick="{handleClose}" ariaLabel="Close">
         <Icon icon="mdi:close" width="18" />
-      </button>
+      </IconButton>
     </div>
 
     <div class="content">

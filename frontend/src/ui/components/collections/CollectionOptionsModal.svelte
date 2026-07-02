@@ -28,32 +28,6 @@
     color: var(--text-color-default);
   }
 
-  .close-button {
-    all: unset;
-    cursor: pointer;
-    width: 30px;
-    height: 30px;
-    border-radius: var(--radius-sm);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-color-light);
-    flex-shrink: 0;
-    transition:
-      background 0.15s,
-      color 0.15s;
-  }
-
-  .close-button:hover:not(:disabled) {
-    background: var(--card-color);
-    color: var(--text-color-default);
-  }
-
-  .close-button:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
-
   .content {
     padding: 20px 24px 24px;
     display: flex;
@@ -116,6 +90,7 @@
   import Modal from '../modal/Modal.svelte'
   import ConfirmDialog from '../modal/ConfirmDialog.svelte'
   import Button from '../button/Button.svelte'
+  import IconButton from '../button/IconButton.svelte'
   import Icon from '@iconify/svelte'
   import { renameCollection, deleteCollection } from '../../../services/collection-service'
   import { loadCollections } from '../../../stores/collections'
@@ -194,9 +169,9 @@
   <div class="body">
     <div class="header">
       <h2 title="{collectionName}">Edit Collection</h2>
-      <button class="close-button" on:click="{handleClose}" aria-label="Close" disabled="{saving}">
+      <IconButton onClick="{handleClose}" ariaLabel="Close" disabled="{saving}">
         <Icon icon="mdi:close" width="18" />
-      </button>
+      </IconButton>
     </div>
 
     <div class="content">

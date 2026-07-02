@@ -61,6 +61,18 @@
     background: color-mix(in oklab, var(--danger-color) 12%, transparent);
   }
 
+  .button.destructive-solid {
+    background: var(--danger-color);
+    border-color: var(--danger-color);
+    color: #fff;
+    padding: 9px 18px;
+    font-weight: var(--weight-bold);
+  }
+
+  .button.destructive-solid:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--danger-color) 88%, black);
+  }
+
   /* link */
   .button.link {
     background: transparent;
@@ -98,7 +110,7 @@
 </style>
 
 <script lang="ts">
-  export let variant: 'secondary' | 'primary' | 'destructive' | 'link' = 'secondary'
+  export let variant: 'secondary' | 'primary' | 'destructive' | 'destructive-solid' | 'link' = 'secondary'
   export let size: 'md' | 'sm' = 'md'
   export let href = ''
   export let target = ''
@@ -114,6 +126,7 @@
     class:secondary="{variant === 'secondary'}"
     class:primary="{variant === 'primary'}"
     class:destructive="{variant === 'destructive'}"
+    class:destructive-solid="{variant === 'destructive-solid'}"
     class:link="{variant === 'link'}"
     class:small="{size === 'sm'}"
     href="{href}"
@@ -129,6 +142,7 @@
     class:secondary="{variant === 'secondary'}"
     class:primary="{variant === 'primary'}"
     class:destructive="{variant === 'destructive'}"
+    class:destructive-solid="{variant === 'destructive-solid'}"
     class:link="{variant === 'link'}"
     class:small="{size === 'sm'}"
     type="{type}"

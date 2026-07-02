@@ -1,69 +1,73 @@
 <style>
   .body {
-    width: 25rem;
+    width: 25.5rem;
     max-width: 90vw;
-    background: var(--background);
-    border: 2px solid var(--card-color);
+    background: var(--card-subtle);
+    border: 1px solid var(--card-contrast);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--elevation-2);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
+    text-align: left;
   }
 
   .header {
-    padding: 1.5rem 2rem;
-    border-bottom: 2px solid var(--card-color);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--card-color);
   }
 
   h2 {
     margin: 0;
     font-size: var(--font-md);
-    font-weight: var(--weight-body);
+    font-weight: var(--weight-light);
     color: var(--text-color-default);
   }
 
   .content {
-    padding: 1.5rem 2rem;
+    padding: 20px 24px 24px;
     color: var(--text-color-default);
-    line-height: 1.5;
-  }
-
-  .actions {
-    padding: 1rem 2rem 1.5rem;
-    display: flex;
-    gap: 0.75rem;
-    justify-content: flex-end;
-  }
-
-  button {
-    padding: 0.5rem 1.25rem;
-    border-radius: var(--radius-sm);
-    border: none;
     font-size: var(--font-sm);
-    cursor: pointer;
-    transition: background 0.15s;
+    line-height: 1.55;
   }
 
-  .cancel-btn {
-    background: var(--card-color);
+  .content :global(p) {
+    margin: 0;
+    max-width: 56ch;
+  }
+
+  .content :global(p + p) {
+    margin-top: 12px;
+  }
+
+  .content :global(strong) {
+    font-weight: var(--weight-bold);
     color: var(--text-color-default);
   }
 
-  .cancel-btn:hover {
-    background: var(--card-subtle);
+  .footer {
+    padding: 0 24px 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
   }
 
-  .confirm-btn {
-    background: var(--danger-color);
-    color: white;
-  }
-
-  .confirm-btn:hover {
-    opacity: 0.9;
+  @media (max-width: 768px) {
+    .body {
+      width: 95vw;
+    }
   }
 </style>
 
 <script lang="ts">
   import Modal from './Modal.svelte'
+  import Button from '../button/Button.svelte'
+  import IconButton from '../button/IconButton.svelte'
+  import Icon from '@iconify/svelte'
 
   export let open = false
   export let title = 'Confirm'
@@ -81,6 +85,7 @@
     if (onCancel) {
       onCancel()
     }
+
     open = false
   }
 </script>
@@ -89,13 +94,18 @@
   <div class="body">
     <div class="header">
       <h2>{title}</h2>
+      <IconButton onClick="{handleCancel}" ariaLabel="Close">
+        <Icon icon="mdi:close" width="18" />
+      </IconButton>
     </div>
+
     <div class="content">
       <slot />
     </div>
-    <div class="actions">
-      <button class="cancel-btn" on:click="{handleCancel}">{cancelText}</button>
-      <button class="confirm-btn" on:click="{handleConfirm}">{confirmText}</button>
+
+    <div class="footer">
+      <Button variant="secondary" onClick="{handleCancel}">{cancelText}</Button>
+      <Button variant="destructive-solid" onClick="{handleConfirm}">{confirmText}</Button>
     </div>
   </div>
 </Modal>
