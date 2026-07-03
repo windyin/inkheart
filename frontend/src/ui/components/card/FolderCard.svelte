@@ -1,75 +1,63 @@
 <style>
-  .pin-container {
-    position: relative;
-  }
-
-  .container {
+  .folder {
+    box-sizing: border-box;
     width: 15rem;
-    height: 12rem;
-    overflow: hidden;
-
+    aspect-ratio: 1.15 / 1;
+    padding: 1rem;
+    background: var(--card-color);
+    border-radius: var(--radius-sm);
+    position: relative;
     display: flex;
-    justify-content: center;
-  }
-
-  .container.small {
-    width: 10rem;
-    height: 8rem;
-  }
-
-  .details.small {
-    width: calc(10rem - 1rem);
-  }
-
-  .details {
-    padding: 0.5rem;
-    color: var(--text-color-light);
-    font-size: var(--font-lg);
-    font-weight: var(--weight-body);
-    width: calc(15rem - 1rem);
-
-    display: flex;
-    flex-direction: row;
+    flex-direction: column;
     justify-content: space-between;
+    cursor: pointer;
+    transition: background 0.12s ease;
   }
 
-  .title {
-    font-size: var(--font-title);
-    font-weight: var(--weight-body);
-    padding-left: 0.3rem;
+  .folder:hover {
+    background: color-mix(in oklab, var(--card-color) 88%, var(--card-contrast));
+  }
 
+  .icon {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--dark-5);
+  }
+
+  .name {
+    color: var(--text-color-default);
+    font-size: var(--font-sm);
+    text-align: left;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
+  .folder.small {
+    width: 10rem;
+    padding: 0.75rem;
+  }
+
+  .folder.small .name {
+    font-size: var(--font-xs);
+  }
+
   @media (--small-viewport) {
-    .container {
-      max-width: 80vw;
+    .folder {
       width: 9rem;
-      height: 7rem;
     }
 
-    .details {
-      width: calc(9rem - 1rem);
-      font-size: var(--font-xs);
-    }
-
-    .container.small {
+    .folder.small {
       width: 7rem;
-      height: 5rem;
-    }
-
-    .details.small {
-      width: calc(7rem - 1rem);
-      font-size: var(--font-2xs);
     }
   }
 </style>
 
 <script lang="ts">
   import Folder from '../../icons/Folder.svelte'
-  import Card from './Card.svelte'
   import PinButton from './PinButton.svelte'
 
   export let title = ''
@@ -77,16 +65,16 @@
   export let itemId = ''
 </script>
 
-<Card padding="{false}">
-  <div class="pin-container">
-    {#if itemId}
-      <PinButton itemId="{itemId}" itemName="{title}" />
-    {/if}
-    <div class="container {small ? 'small' : ''}">
-      <Folder primaryColor="var(--card-contrast)" width="60%" height="auto" />
-    </div>
-    {#if title}
-      <div class="details {small ? 'small' : ''}"><span class="title">{title}</span></div>
-    {/if}
+<div class="folder pin-container" class:small="{small}">
+  {#if itemId}
+    <PinButton itemId="{itemId}" itemName="{title}" />
+  {/if}
+
+  <div class="icon">
+    <Folder width="50%" height="auto" />
   </div>
-</Card>
+
+  {#if title}
+    <div class="name">{title}</div>
+  {/if}
+</div>
