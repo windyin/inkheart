@@ -8,6 +8,7 @@ interface LibraryItem {
   children: LibraryItem[]
   last_modified: number
   created: number
+  pages?: number
 }
 
 interface SearchResultItem extends LibraryItem {

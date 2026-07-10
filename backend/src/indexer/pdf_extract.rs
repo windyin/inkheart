@@ -109,6 +109,21 @@ fn extract_pdf_page(
     Ok(())
 }
 
+pub fn count_pdf_pages(file_path: &String, pdfium: Arc<BindingsWrapper>) -> Result<u32, String> {
+    let path = Path::new(file_path);
+
+    if !path.exists() {
+        return Err(format!("File not found: {}", file_path));
+    }
+
+    let document = pdfium
+        .0
+        .load_pdf_from_file(path, None)
+        .map_err(|e| format!("Failed to load PDF '{}': {:?}", file_path, e))?;
+
+    Ok(document.pages().len() as u32)
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;

@@ -23,6 +23,7 @@ pub struct ItemRecord {
     pub children: Vec<SafeItemRecord>,
     pub last_modified: u64,
     pub created: u64,
+    pub pages: Option<u32>,
 }
 
 //implements serialize so it can be sent as json response
@@ -37,6 +38,7 @@ pub struct SafeItemRecord {
     pub children: Vec<SafeItemRecord>,
     pub last_modified: u64,
     pub created: u64,
+    pub pages: Option<u32>,
 }
 
 impl From<ItemRecord> for SafeItemRecord {
@@ -53,6 +55,7 @@ impl From<ItemRecord> for SafeItemRecord {
             children,
             last_modified,
             created,
+            pages,
         } = item;
 
         SafeItemRecord {
@@ -65,6 +68,7 @@ impl From<ItemRecord> for SafeItemRecord {
             children,
             last_modified,
             created,
+            pages,
         }
     }
 }
@@ -83,6 +87,7 @@ impl From<&ItemRecord> for SafeItemRecord {
             children,
             last_modified,
             created,
+            pages,
         } = item.clone();
 
         SafeItemRecord {
@@ -95,6 +100,7 @@ impl From<&ItemRecord> for SafeItemRecord {
             children,
             last_modified,
             created,
+            pages,
         }
     }
 }
@@ -153,6 +159,7 @@ impl ItemRecord {
             children: vec![],
             last_modified,
             created,
+            pages: None,
         }
     }
 }

@@ -5,11 +5,11 @@ use std::{
     path::Path,
 };
 
-use actix_web::{http::StatusCode, routes, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, http::StatusCode, routes, web};
 use serde::Deserialize;
 
 use crate::{
-    indexer::{extract_pdf_thumbnail, LookupMap},
+    indexer::{LookupMap, extract_pdf_thumbnail},
     server::{
         state::AppState,
         utils::{escape_html_attribute, hydrate_index_html},

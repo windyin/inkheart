@@ -1,7 +1,11 @@
-use std::{path::Path, sync::Arc};
+use std::{collections::HashMap, path::Path, sync::Arc};
 
 use crate::{
-    indexer::{pdf_extract::extract_pdf_cover, text_search::queue_text_indexing, LookupMap},
+    indexer::{
+        LookupMap,
+        pdf_extract::{count_pdf_pages, extract_pdf_cover},
+        text_search::queue_text_indexing,
+    },
     pdfium::bindings::BindingsWrapper,
     server::state::AppState,
     user_settings::PinConfig,
@@ -38,7 +42,12 @@ pub fn scan_library(state: AppState) -> Result<(), String> {
 
     reconcile_pins(&config_dir, &lookup);
     extract_covers(&mut lookup, &cover_root, &pdfium, cover_width);
+    fill_page_counts(&mut lookup, &pdfium);
     queue_text_indexing(&state, &lookup, &config_dir);
+
+    if let Err(e) = state.set_lookup(lookup) {
+        eprintln!("Failed to store lookup with page counts: {}", e);
+    }
 
     drop(guard);
     println!("Indexer finished.");
@@ -135,6 +144,43 @@ fn extract_covers(
 
         for (path, error) in &failed_pdfs {
             println!("  - {}: {}", path, error);
+        }
+    }
+}
+
+// Get page counts for basic metadata.
+fn fill_page_counts(lookup: &mut LookupMap, pdfium: &Arc<BindingsWrapper>) {
+    let mut counts: HashMap<String, u32> = HashMap::new();
+
+    // first pass: count pages for all non-directory items
+    for (id, item) in lookup.get_map().iter_mut() {
+        if item.is_dir {
+            continue;
+        }
+
+        let file_path = item.file_path.clone();
+
+        match count_pdf_pages(&file_path, pdfium.clone()) {
+            Ok(pages) => {
+                item.pages = Some(pages);
+                counts.insert(id.clone(), pages);
+            }
+            Err(e) => {
+                eprintln!("Failed to count pages for '{}': {}", file_path, e);
+            }
+        }
+    }
+
+    // apply page counts to directory children
+    for (_, item) in lookup.get_map().iter_mut() {
+        if !item.is_dir {
+            continue;
+        }
+
+        for child in item.children.iter_mut() {
+            if let Some(pages) = counts.get(&child.id) {
+                child.pages = Some(*pages);
+            }
         }
     }
 }
