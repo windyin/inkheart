@@ -147,6 +147,7 @@
   import Icon from '@iconify/svelte'
   import { getActiveTheme, updateTheme } from '../../../../../lib/theme'
   import { selectedTheme } from '../../../../../stores/options'
+  import { documentCardModeStore } from '../../../../../stores/reader'
   import ReIndexMenuItem from './ReIndexMenuItem.svelte'
 
   export let withHeader = false
@@ -165,6 +166,10 @@
 
     updateTheme(newTheme)
   }
+
+  const toggleCoverMode = () => {
+    $documentCardModeStore = $documentCardModeStore === 'minimal' ? 'poster' : 'minimal'
+  }
 </script>
 
 <div class="wrapper">
@@ -181,6 +186,12 @@
       <div class="menu-text">Dark Mode</div>
       <div class="menu-icon {isDarkMode ? 'active' : ''}">
         <Icon icon="ic:baseline-dark-mode" />
+      </div>
+    </div>
+    <div class="menu-row" on:click="{toggleCoverMode}" on:keyup="{toggleCoverMode}" role="button" tabindex="-1">
+      <div class="menu-text">Minimal covers</div>
+      <div class="menu-icon {$documentCardModeStore === 'minimal' ? 'active' : ''}">
+        <Icon icon="mdi:image-multiple" />
       </div>
     </div>
     <ReIndexMenuItem />

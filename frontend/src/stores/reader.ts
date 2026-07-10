@@ -102,6 +102,16 @@ defaultZoomStore.subscribe((zoom) => {
   setPdfJsPreferences({ defaultZoomValue: zoom })
 })
 
+type DocumentCardMode = 'poster' | 'minimal'
+
+const documentCardModeStore = persist<DocumentCardMode>(
+  writable<DocumentCardMode>('poster'),
+  createLocalStorage(),
+  'documentCardMode',
+)
+
+const showProgressOnCoversStore = persist<boolean>(writable(true), createLocalStorage(), 'showProgressOnCovers')
+
 interface ReadingProgressMap {
   [fileId: string]: {
     page: number
@@ -161,5 +171,11 @@ export function clearAllProgress(): void {
   }
 }
 
-export type { PageSpreadMode, ZoomLevel }
-export { progressTrackingStore, pageSpreadModeStore, defaultZoomStore }
+export type { PageSpreadMode, ZoomLevel, DocumentCardMode }
+export {
+  progressTrackingStore,
+  pageSpreadModeStore,
+  defaultZoomStore,
+  documentCardModeStore,
+  showProgressOnCoversStore,
+}

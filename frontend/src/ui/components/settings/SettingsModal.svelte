@@ -174,7 +174,12 @@
   import { createGetRequest, createPatchRequest } from '../../../lib/create-request'
   import { apiUrl } from '../../../utils/api'
   import TelemetryInfoModal from '../banner/TelemetryInfoModal.svelte'
-  import { progressTrackingStore, pageSpreadModeStore, defaultZoomStore } from '../../../stores/reader'
+  import {
+    progressTrackingStore,
+    pageSpreadModeStore,
+    defaultZoomStore,
+    showProgressOnCoversStore,
+  } from '../../../stores/reader'
 
   export let open = false
 
@@ -265,6 +270,16 @@
           </div>
           <div class="control">
             <Toggle bind:checked="{$progressTrackingStore}" ariaLabel="Reading progress tracking" />
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="meta">
+            <div class="title">Show progress on covers</div>
+            <div class="description">Display a reading meter and page position on document covers.</div>
+          </div>
+          <div class="control">
+            <Toggle bind:checked="{$showProgressOnCoversStore}" ariaLabel="Show progress on covers" />
           </div>
         </div>
 

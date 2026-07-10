@@ -111,6 +111,7 @@
             showCollectionButton="{true}"
             collectionButtonMode="{buttonMode}"
             pageNum="{item.page_num}"
+            mode="poster"
           />
         </div>
       </div>
