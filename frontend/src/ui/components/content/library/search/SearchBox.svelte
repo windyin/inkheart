@@ -37,6 +37,12 @@
     align-items: center;
   }
 
+  .scope-anchor {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+
   .scope-label {
     flex-shrink: 1;
     min-width: 0;
@@ -166,6 +172,7 @@
   import Icon from '@iconify/svelte'
   import SearchFilter from './SearchFilter.svelte'
   import ScopePopover from './ScopePopover.svelte'
+  import Popover from '../../../popover/Popover.svelte'
   import { searchScope } from '../../../../../stores/search-scope'
 
   // Current folder context, passed in by parent so the popover knows what
@@ -179,7 +186,6 @@
   export let onBlur = () => {}
 
   let value = ''
-  let scopePopoverOpen = false
 
   $: scopeLabel = $searchScope.type === 'folder' ? $searchScope.folderName : 'All files'
   $: isGlobal = $searchScope.type === 'global'
@@ -188,50 +194,42 @@
     value = ''
     onClear()
   }
-
-  const toggleScopePopover = (event: Event) => {
-    event.stopPropagation()
-    scopePopoverOpen = !scopePopoverOpen
-  }
-
-  const closeScopePopover = () => {
-    scopePopoverOpen = false
-  }
-
-  const handleOutsideClick = (event: MouseEvent) => {
-    if (!scopePopoverOpen) return
-
-    const target = event.target as Element
-    if (!target.closest('.scope-label') && !target.closest('.popover')) {
-      scopePopoverOpen = false
-    }
-  }
 </script>
-
-<svelte:window on:click="{handleOutsideClick}" />
 
 <div class="search">
   <div class="filter-area">
     <SearchFilter></SearchFilter>
   </div>
 
-  <button
-    class="scope-label {scopePopoverOpen ? 'open' : ''} {isGlobal ? 'global' : ''} {value.length > 0 ? 'has-value' : ''}"
-    on:mousedown="{(e) => e.preventDefault()}"
-    on:click="{toggleScopePopover}"
-    title="Search scope: {scopeLabel}"
-    type="button"
-  >
-    <span class="scope-icon">
-      <Icon icon="{isGlobal ? 'mdi:collection' : 'carbon:folder'}" width="1rem" />
-    </span>
-    <span class="scope-name">{scopeLabel}</span>
-    <span class="scope-caret {scopePopoverOpen ? 'open' : ''}">
-      <Icon icon="mdi:chevron-down" width="1rem" />
-    </span>
-  </button>
+  <Popover placement="bottom-start" width="12rem" let:close>
+    <div slot="trigger" let:toggle let:open class="scope-anchor">
+      <button
+        class="scope-label {open ? 'open' : ''} {isGlobal ? 'global' : ''} {value.length > 0 ? 'has-value' : ''}"
+        on:mousedown="{(e) => e.preventDefault()}"
+        on:click="{toggle}"
+        title="Search scope: {scopeLabel}"
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded="{open}"
+      >
+        <span class="scope-icon">
+          <Icon icon="{isGlobal ? 'mdi:collection' : 'carbon:folder'}" width="1rem" />
+        </span>
+        <span class="scope-name">{scopeLabel}</span>
+        <span class="scope-caret {open ? 'open' : ''}">
+          <Icon icon="mdi:chevron-down" width="1rem" />
+        </span>
+      </button>
 
-  <div class="divider"></div>
+      <div class="divider"></div>
+    </div>
+
+    <ScopePopover
+      currentFolderId="{currentFolderId || null}"
+      currentFolderName="{currentFolderName}"
+      close="{close}"
+    />
+  </Popover>
 
   <input
     bind:value="{value}"
@@ -252,12 +250,4 @@
   >
     <Icon icon="ion:close" />
   </div>
-
-  {#if scopePopoverOpen}
-    <ScopePopover
-      currentFolderId="{currentFolderId || null}"
-      currentFolderName="{currentFolderName}"
-      onClose="{closeScopePopover}"
-    />
-  {/if}
 </div>

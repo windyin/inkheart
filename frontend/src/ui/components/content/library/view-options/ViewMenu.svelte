@@ -1,31 +1,20 @@
 <style>
   .wrapper {
-    position: relative;
     height: 2.7rem;
     width: 3rem;
     margin-top: -0.25rem;
   }
 
   .button {
-    position: absolute;
-
     padding: 0.2rem 0.3rem;
 
     border: 2px solid var(--foreground);
     border-radius: var(--radius-md);
 
-    /*box-shadow: var(--elevation-1);*/
-
     background: var(--card-subtle);
     color: var(--foreground);
 
     overflow: hidden;
-
-    transition: all 200ms ease-out 0ms;
-  }
-
-  .button.open {
-    transition: all 200ms ease-out 0ms;
   }
 
   .button-main {
@@ -35,111 +24,37 @@
     justify-content: center;
 
     border-bottom: 2px transparent solid;
-
-    transition: border 100ms ease-out 50ms;
   }
 
   .sort-icon {
+    all: unset;
+
     width: 1.9rem;
     height: 1.9rem;
     font-size: var(--font-3xl);
-    color: var(--foreground);
-
-    display: flex;
-    align-items: center;
-
-    padding: 0.1rem;
-
-    cursor: pointer;
-  }
-
-  .sort-icon {
     color: var(--text-color-default);
-  }
-
-  .menu {
-    position: absolute;
-    right: 0rem;
-    top: 3.3rem;
-
-    background: transparent;
-
-    white-space: nowrap;
-
-    /*width: 10.6rem;*/
-
-    /*padding: 0.6rem;*/
-
-    max-height: 0;
-
-    border: 2px solid transparent;
-    border-radius: var(--radius-md);
-
-    overflow: hidden;
-
-    transition:
-      max-height 200ms ease-out 0ms,
-      padding 200ms ease-out 0ms,
-      opacity 200ms ease-out 0ms,
-      border 200ms ease-out 0ms;
-
-    text-align: left;
-  }
-
-  .menu.open {
-    max-height: 10rem;
-
-    background: var(--card-subtle);
-    border: 2px solid var(--foreground);
-
-    transition:
-      max-height 200ms ease-out 0ms,
-      padding 200ms ease-out 0ms,
-      opacity 200ms ease-out 0ms,
-      border 200ms ease-out 0ms;
-  }
-
-  .menu-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.2rem;
-    padding-left: 0.8rem;
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
-    cursor: pointer;
-  }
-
-  .menu-icon {
-    width: 1.6rem;
-    height: 1.6rem;
-    font-size: var(--font-2xl);
-    color: var(--foreground);
 
     display: flex;
     align-items: center;
 
     padding: 0.1rem;
-    margin-left: 0.6rem;
-    margin-right: 0.6rem;
 
     cursor: pointer;
   }
 
-  .menu-icon.active {
-    color: var(--button-primary);
+  .sort-icon:focus-visible {
+    border-radius: var(--radius-sm);
+    box-shadow: var(--focus-ring);
   }
 
-  @media (--small-viewport) {
-    .menu {
-      position: fixed;
-      right: 1rem;
-      top: 8.3rem;
-    }
+  .row-icon {
+    display: flex;
+    align-items: center;
+    color: var(--button-secondary);
+  }
 
-    .menu.with-header {
-      margin-top: 3.6rem;
-    }
+  .row-icon.active {
+    color: var(--button-primary);
   }
 </style>
 
@@ -148,15 +63,11 @@
   import { getActiveTheme, updateTheme } from '../../../../../lib/theme'
   import { selectedTheme } from '../../../../../stores/options'
   import { documentCardModeStore } from '../../../../../stores/reader'
+  import Popover from '../../../popover/Popover.svelte'
+  import OptionRow from '../../../popover/OptionRow.svelte'
   import ReIndexMenuItem from './ReIndexMenuItem.svelte'
 
   export let withHeader = false
-
-  let isOpen = false
-
-  const handleButton = () => {
-    isOpen = !isOpen
-  }
 
   $: isDarkMode = $selectedTheme && getActiveTheme() === 'dark'
 
@@ -173,28 +84,38 @@
 </script>
 
 <div class="wrapper">
-  <div class="button {isOpen ? 'open' : ''}">
-    <div class="button-main">
-      <div class="sort-icon" on:click="{handleButton}" role="button" tabindex="-1" on:keyup="{handleButton}">
-        <Icon icon="iconamoon:options-thin" />
+  <Popover placement="bottom-end" width="11rem">
+    <div slot="trigger" let:toggle let:open class="button">
+      <div class="button-main">
+        <button
+          class="sort-icon"
+          type="button"
+          on:click="{toggle}"
+          aria-haspopup="menu"
+          aria-expanded="{open}"
+          aria-label="View options"
+        >
+          <Icon icon="iconamoon:options-thin" />
+        </button>
       </div>
     </div>
-  </div>
 
-  <div class="menu" class:open="{isOpen}" class:with-header="{withHeader}">
-    <div class="menu-row" on:click="{toggleDarkmode}" on:keyup="{toggleDarkmode}" role="button" tabindex="-1">
-      <div class="menu-text">Dark Mode</div>
-      <div class="menu-icon {isDarkMode ? 'active' : ''}">
+    <OptionRow onSelect="{toggleDarkmode}">
+      Dark Mode
+
+      <span slot="trailing" class="row-icon" class:active="{isDarkMode}">
         <Icon icon="ic:baseline-dark-mode" />
-      </div>
-    </div>
-    <div class="menu-row" on:click="{toggleCoverMode}" on:keyup="{toggleCoverMode}" role="button" tabindex="-1">
-      <div class="menu-text">Minimal covers</div>
-      <div class="menu-icon {$documentCardModeStore === 'minimal' ? 'active' : ''}">
+      </span>
+    </OptionRow>
+
+    <OptionRow onSelect="{toggleCoverMode}">
+      Minimal covers
+
+      <span slot="trailing" class="row-icon" class:active="{$documentCardModeStore === 'minimal'}">
         <Icon icon="mdi:image-multiple" />
-      </div>
-    </div>
+      </span>
+    </OptionRow>
+
     <ReIndexMenuItem />
-    <!--<div class="menu-row"><div class="menu-text">Folder Preview</div><div class="menu-icon"><Icon icon="ri:folder-image-line" /></div></div>-->
-  </div>
+  </Popover>
 </div>
