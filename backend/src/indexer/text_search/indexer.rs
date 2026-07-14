@@ -8,7 +8,7 @@ use tantivy::{IndexWriter, Term, doc};
 
 use crate::{pdfium::bindings::BindingsWrapper, server::state::AppState};
 
-use super::{ChangeTracker, TextSearchIndex};
+use super::{ChangeTracker, TextSearchIndex, path_facet};
 
 pub enum TextIndexJob {
     IndexPdf {
@@ -46,6 +46,7 @@ fn index_pdf(
         Ok(pages) => {
             let page_count = pages.len();
             let mut indexed_pages = 0;
+            let facet = path_facet(file_path);
 
             for (page_num, page) in pages.into_iter().enumerate() {
                 if !page.content.trim().is_empty() {
@@ -58,6 +59,7 @@ fn index_pdf(
                             text_index.headings_field => page.headings,
                             text_index.bookmarks_field => page.bookmarks,
                             text_index.cover_name_field => cover_name.to_string(),
+                            text_index.path_field => facet.clone(),
                         ))
                         .ok();
 

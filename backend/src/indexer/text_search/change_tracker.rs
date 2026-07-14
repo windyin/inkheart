@@ -1,6 +1,6 @@
 use std::{
     collections::HashMap,
-    fs,
+    fs, io,
     path::{Path, PathBuf},
 };
 
@@ -23,6 +23,16 @@ impl ChangeTracker {
             .unwrap_or_default();
 
         ChangeTracker { entries, file_path }
+    }
+
+    pub fn delete(config_dir: &Path) -> Result<(), String> {
+        let file_path = config_dir.join("text_index_tracker.json");
+
+        match fs::remove_file(&file_path) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(format!("Failed to delete change tracker: {}", e)),
+        }
     }
 
     pub fn save(&self) -> Result<(), String> {
@@ -125,5 +135,23 @@ mod tests {
         assert!(!tracker.needs_update("doc2", 200));
         assert!(tracker.needs_update("doc1", 999));
         assert!(tracker.needs_update("doc3", 300));
+    }
+
+    #[test]
+    fn delete_removes_file_and_ignores_missing() {
+        let tmp = TempDir::new().unwrap();
+
+        ChangeTracker::delete(tmp.path()).unwrap();
+
+        let mut tracker = ChangeTracker::load(tmp.path());
+        tracker.mark_indexed("doc1".to_string(), 100);
+        tracker.save().unwrap();
+
+        assert!(tmp.path().join("text_index_tracker.json").exists());
+
+        ChangeTracker::delete(tmp.path()).unwrap();
+
+        assert!(!tmp.path().join("text_index_tracker.json").exists());
+        assert!(ChangeTracker::load(tmp.path()).tracked_ids().is_empty());
     }
 }

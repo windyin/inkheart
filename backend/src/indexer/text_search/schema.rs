@@ -1,10 +1,20 @@
 use std::path::Path;
 
 use tantivy::{
-    directory::MmapDirectory,
-    schema::{Field, Schema, STORED, STRING, TEXT},
     Index, IndexReader, ReloadPolicy,
+    directory::MmapDirectory,
+    schema::{Facet, FacetOptions, Field, STORED, STRING, Schema, TEXT},
 };
+
+/// Encodes a file path into a hierarchical `Facet`
+pub fn path_facet(path: &str) -> Facet {
+    let segments: Vec<&str> = path
+        .split(['/', '\\'])
+        .filter(|s| !s.is_empty() && *s != ".")
+        .collect();
+
+    Facet::from_path(segments)
+}
 
 pub struct TextSearchIndex {
     pub index: Index,
@@ -16,6 +26,7 @@ pub struct TextSearchIndex {
     pub headings_field: Field,
     pub bookmarks_field: Field,
     pub cover_name_field: Field,
+    pub path_field: Field,
 }
 
 impl TextSearchIndex {
@@ -25,12 +36,14 @@ impl TextSearchIndex {
 
         let mut schema_builder = Schema::builder();
         let doc_id_field = schema_builder.add_text_field("doc_id", STRING | STORED);
-        let page_num_field = schema_builder.add_u64_field("page_num", tantivy::schema::INDEXED | STORED);
+        let page_num_field =
+            schema_builder.add_u64_field("page_num", tantivy::schema::INDEXED | STORED);
         let title_field = schema_builder.add_text_field("title", TEXT | STORED);
         let content_field = schema_builder.add_text_field("content", TEXT);
         let headings_field = schema_builder.add_text_field("headings", TEXT);
         let bookmarks_field = schema_builder.add_text_field("bookmarks", TEXT);
         let cover_name_field = schema_builder.add_text_field("cover_name", STRING | STORED);
+        let path_field = schema_builder.add_facet_field("path", FacetOptions::default());
         let schema = schema_builder.build();
 
         let dir = MmapDirectory::open(index_dir)
@@ -55,6 +68,7 @@ impl TextSearchIndex {
             headings_field,
             bookmarks_field,
             cover_name_field,
+            path_field,
         })
     }
 }

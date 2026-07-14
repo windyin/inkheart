@@ -1,10 +1,10 @@
 use std::io;
 
-use actix_web::{get, web, Responder};
+use actix_web::{Responder, get, web};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    indexer::{utils::hash_string, LookupMap, SafeItemRecord},
+    indexer::{LookupMap, SafeItemRecord, utils::hash_string},
     server::{auth::FirebaseUser, state::AppState},
 };
 
@@ -22,9 +22,7 @@ fn normalize_search_term(input: &str) -> String {
         .collect()
 }
 
-/// Returns the file_path prefix that descendants of `scope_id` must start with,
-/// or `None` if the scope is unset, missing, or refers to a non-directory.
-fn resolve_scope_prefix(scope_id: &Option<String>, lookup: &LookupMap) -> Option<String> {
+fn resolve_scope_dir(scope_id: &Option<String>, lookup: &LookupMap) -> Option<String> {
     let id = scope_id.as_ref()?;
     let item = lookup.get_map_ref().get(id)?;
 
@@ -32,7 +30,7 @@ fn resolve_scope_prefix(scope_id: &Option<String>, lookup: &LookupMap) -> Option
         return None;
     }
 
-    Some(format!("{}/", item.file_path))
+    Some(item.file_path.clone())
 }
 
 #[get("/api/search")]
@@ -49,7 +47,8 @@ pub async fn search(
 
     let map = data.lookup_table.get_map_ref();
     let normalized_query = query.q.as_deref().map(normalize_search_term);
-    let scope_prefix = resolve_scope_prefix(&query.scope, &data.lookup_table);
+    let scope_prefix =
+        resolve_scope_dir(&query.scope, &data.lookup_table).map(|dir| format!("{}/", dir));
 
     let safe_vec: Vec<SafeItemRecord> = map
         .iter()
@@ -105,33 +104,16 @@ pub async fn search_fulltext(
 
     let text_index = data.get_text_index()?;
     let lookup = data.get_lookup()?;
-    let scope_prefix = resolve_scope_prefix(&query.scope, &lookup);
-
-    // When scoping, request more results from Tantivy because some will be
-    // filtered out. 4x is a heuristic — most scopes contain a small fraction
-    // of the library, but ranking is still meaningful within the scope.
-    let raw_limit = if scope_prefix.is_some() { 200 } else { 50 };
+    let scope = resolve_scope_dir(&query.scope, &lookup);
 
     let results = match text_index {
         Some(index) => {
-            let raw = index.search(q, raw_limit).map_err(|e| {
+            let raw = index.search(q, 50, scope.as_deref()).map_err(|e| {
                 eprintln!("Fulltext search error: {}", e);
                 io::Error::new(io::ErrorKind::Other, e)
             })?;
 
             raw.into_iter()
-                .filter(|r| {
-                    let Some(ref prefix) = scope_prefix else {
-                        return true;
-                    };
-
-                    lookup
-                        .get_map_ref()
-                        .get(&r.doc_id)
-                        .map(|item| item.file_path.starts_with(prefix.as_str()))
-                        .unwrap_or(false)
-                })
-                .take(50)
                 .map(|r| FullTextSearchResponse {
                     doc_id: r.doc_id,
                     page_num: r.page_num,
