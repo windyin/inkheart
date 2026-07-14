@@ -24,6 +24,7 @@ interface FullTextResult {
   cover_name: string
   is_dir: boolean
   match_count: number
+  pages?: number
 }
 
 export type { LibraryItem, SearchResultItem, FullTextResult }

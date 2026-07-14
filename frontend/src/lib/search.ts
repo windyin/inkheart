@@ -84,6 +84,7 @@ export function createSearchManager() {
             search_source: 'content',
             page_num: item.page_num,
             match_count: item.match_count,
+            pages: item.pages,
           });
         }
       }

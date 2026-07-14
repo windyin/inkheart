@@ -89,6 +89,7 @@ struct FullTextSearchResponse {
     cover_name: String,
     is_dir: bool,
     match_count: usize,
+    pages: Option<u32>,
 }
 
 #[get("/api/search/fulltext")]
@@ -113,14 +114,21 @@ pub async fn search_fulltext(
                 io::Error::new(io::ErrorKind::Other, e)
             })?;
 
+            let map = lookup.get_map_ref();
+
             raw.into_iter()
-                .map(|r| FullTextSearchResponse {
-                    doc_id: r.doc_id,
-                    page_num: r.page_num,
-                    title: r.title,
-                    cover_name: r.cover_name,
-                    is_dir: false,
-                    match_count: r.match_count,
+                .map(|r| {
+                    let pages = map.get(&r.doc_id).and_then(|item| item.pages);
+
+                    FullTextSearchResponse {
+                        doc_id: r.doc_id,
+                        page_num: r.page_num,
+                        title: r.title,
+                        cover_name: r.cover_name,
+                        is_dir: false,
+                        match_count: r.match_count,
+                        pages,
+                    }
                 })
                 .collect()
         }
