@@ -10,7 +10,7 @@
       color 0.2s,
       background 0.2s;
     z-index: 10;
-    color: var(--text-color-default);
+    color: var(--light-2);
     background: rgba(0, 0, 0, 0.5);
     border-radius: var(--radius-full);
     display: flex;

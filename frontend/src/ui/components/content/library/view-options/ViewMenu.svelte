@@ -1,20 +1,28 @@
 <style>
   .wrapper {
-    height: 2.7rem;
-    width: 3rem;
-    margin-top: -0.25rem;
+    display: flex;
+    align-items: center;
   }
 
   .button {
-    padding: 0.2rem 0.3rem;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 0.4rem;
 
-    border: 2px solid var(--foreground);
+    border: 1px solid var(--card-contrast);
     border-radius: var(--radius-md);
 
-    background: var(--card-subtle);
-    color: var(--foreground);
+    background: transparent;
+    color: var(--text-color-default);
 
-    overflow: hidden;
+    transition: background 120ms ease;
+  }
+
+  .button:hover {
+    background: var(--card-color);
   }
 
   .button-main {

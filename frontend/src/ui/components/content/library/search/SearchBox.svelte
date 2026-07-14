@@ -8,27 +8,24 @@
     flex-direction: row;
     align-items: center;
 
-    border: 3px solid var(--card-color);
+    border: 1px solid var(--card-contrast);
     background: var(--card-subtle);
     padding: 0 0.6rem 0 0.4rem;
-    border-radius: var(--radius-lg);
-    height: 3rem;
+    border-radius: var(--radius-xl);
+    height: 2.75rem;
 
     color: var(--text-color-default);
 
     transition:
-      height 100ms ease-out 0ms,
-      border 100ms ease-out 0ms;
+      border-color 140ms ease,
+      box-shadow 140ms ease;
 
     position: relative;
   }
 
   .search:focus-within {
-    border: 3px solid var(--text-color-light);
-    height: 3.5rem;
-    transition:
-      height 100ms ease-out 0ms,
-      border 100ms ease-out 0ms;
+    border-color: var(--color-primary-400);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary-400) 22%, transparent);
   }
 
   .filter-area {
@@ -126,7 +123,7 @@
     flex-shrink: 0;
     width: 1px;
     height: 1.4rem;
-    background: var(--card-color);
+    background: var(--card-contrast);
     margin: 0 0.5rem;
   }
 

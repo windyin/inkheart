@@ -4,12 +4,17 @@
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    height: 46px;
-    padding: 0 0.6rem;
-    border: 2px solid var(--foreground);
+    height: 42px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--card-contrast);
     border-radius: var(--radius-md);
-    background: var(--card-subtle);
+    background: transparent;
     color: var(--text-color-default);
+    transition: background 120ms ease;
+  }
+
+  .trigger:hover {
+    background: var(--card-color);
   }
 
   .property-btn {

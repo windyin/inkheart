@@ -98,11 +98,13 @@
 
   .buttons {
     display: flex;
+    align-items: center;
+    gap: 0.5rem;
     margin-left: 1rem;
   }
 
   .view-options {
-    margin-left: 1rem;
+    display: flex;
   }
 
   @media (--medium-viewport) {
