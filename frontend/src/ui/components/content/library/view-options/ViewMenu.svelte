@@ -30,22 +30,17 @@
     flex-direction: row;
     align-items: center;
     justify-content: center;
-
-    border-bottom: 2px transparent solid;
   }
 
   .sort-icon {
     all: unset;
 
-    width: 1.9rem;
-    height: 1.9rem;
     font-size: var(--font-3xl);
     color: var(--text-color-default);
 
     display: flex;
     align-items: center;
-
-    padding: 0.1rem;
+    justify-content: center;
 
     cursor: pointer;
   }
