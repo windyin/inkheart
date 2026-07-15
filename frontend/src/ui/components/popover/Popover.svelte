@@ -14,6 +14,10 @@
     overflow: hidden;
   }
 
+  .panel.fixed {
+    position: fixed;
+  }
+
   .panel.bottom-start {
     top: calc(100% + 0.35rem);
     left: 0;
@@ -40,10 +44,11 @@
 </style>
 
 <script lang="ts">
-  import { tick } from 'svelte'
+  import { tick, onDestroy } from 'svelte'
 
   export let open = false
   export let placement: 'bottom-start' | 'bottom-end' | 'right-start' = 'bottom-start'
+  export let strategy: 'absolute' | 'fixed' = 'absolute'
   export let width = ''
 
   let anchorElement: HTMLDivElement
@@ -67,6 +72,43 @@
     target.focus()
   }
 
+  const positionPanel = () => {
+    if (strategy !== 'fixed' || !open || !anchorElement || !panelElement) {
+      return
+    }
+
+    const anchor = anchorElement.getBoundingClientRect()
+    const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const gap = 0.35 * rootFontSize
+
+    let top = anchor.bottom + gap
+    let left = anchor.left
+
+    if (placement === 'bottom-end') {
+      left = anchor.right - panelElement.offsetWidth
+    } else if (placement === 'right-start') {
+      top = anchor.top
+      left = anchor.right + gap
+    }
+
+    panelElement.style.top = `${top}px`
+    panelElement.style.left = `${left}px`
+  }
+
+  const reposition = () => positionPanel()
+
+  const addFixedListeners = () => {
+    window.addEventListener('scroll', reposition, { capture: true, passive: true })
+    window.addEventListener('resize', reposition)
+  }
+
+  const removeFixedListeners = () => {
+    window.removeEventListener('scroll', reposition, { capture: true })
+    window.removeEventListener('resize', reposition)
+  }
+
+  onDestroy(removeFixedListeners)
+
   const toggle = async (event?: Event) => {
     if (event) {
       triggerElement = event.currentTarget as HTMLElement
@@ -76,12 +118,20 @@
 
     if (open) {
       await tick()
+      positionPanel()
       focusInitial()
+
+      if (strategy === 'fixed') {
+        addFixedListeners()
+      }
+    } else {
+      removeFixedListeners()
     }
   }
 
   const close = (refocus = false) => {
     open = false
+    removeFixedListeners()
 
     if (refocus && triggerElement) {
       triggerElement.focus()
@@ -130,7 +180,7 @@
 
   {#if open}
     <div
-      class="panel {placement}"
+      class="panel {strategy === 'fixed' ? 'fixed' : placement}"
       bind:this="{panelElement}"
       style="{width ? `width: ${width}` : ''}"
       role="menu"
