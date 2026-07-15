@@ -129,7 +129,7 @@
   import ErrorMessage from '../../error/ErrorMessage.svelte'
   import { createGetRequest } from '../../../../lib/create-request'
   import LibraryHeader from './LibraryHeader.svelte'
-  import type { LibraryItem } from '../../../../types/library-item'
+  import type { LibraryItem, AncestorRecord } from '../../../../types/library-item'
   import SearchResults from './search/SearchResults.svelte'
   import { useNavigate } from 'svelte-navigator'
   import { apiUrl } from '../../../../utils/api'
@@ -147,6 +147,7 @@
 
   let title = ''
   let items: LibraryItem[] = []
+  let ancestors: AncestorRecord[] = []
 
   const sortableProps = [
     { key: 'title', display: 'name' },
@@ -193,6 +194,7 @@
 
       unauthorized = false
       items = data.children
+      ancestors = data.ancestors ?? []
       title = data.title === 'media' ? '' : data.title
       loadingLibrary = false
 
@@ -204,6 +206,7 @@
     } catch (e) {
       loadingLibrary = false
       unauthorized = true
+      ancestors = []
     }
   }
 
@@ -266,6 +269,7 @@
       <LibraryHeader
         title="{title}"
         currentFolderId="{directory}"
+        ancestors="{ancestors}"
         sortableProps="{sortableProps}"
         onSearchChange="{onSearchChange}"
         onClear="{onClear}"

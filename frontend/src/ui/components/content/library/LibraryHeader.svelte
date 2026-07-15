@@ -76,7 +76,22 @@
     cursor: pointer;
   }
 
+  .title-stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    gap: 0.15rem;
+
+    min-width: 0;
+    overflow: hidden;
+
+    text-align: left;
+  }
+
   .item-title h3 {
+    margin: 0;
+
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -178,9 +193,12 @@
   import SortMenu from './sort/SortMenu.svelte'
   import ViewMenu from './view-options/ViewMenu.svelte'
   import LeftChevron from '../../../icons/LeftChevron.svelte'
+  import Breadcrumb from './Breadcrumb.svelte'
+  import type { AncestorRecord } from '../../../../types/library-item'
 
   export let title = ''
   export let currentFolderId: string = ''
+  export let ancestors: AncestorRecord[] = []
 
   export let onSearchChange
   export let onClear
@@ -215,7 +233,13 @@
         </div>
       {/if}
 
-      <h3 title="{title}">{title}</h3>
+      <div class="title-stack">
+        {#if title !== ''}
+          <Breadcrumb ancestors="{ancestors}" />
+        {/if}
+
+        <h3 title="{title}">{title}</h3>
+      </div>
     </div>
     <div class="header-main">
       <div class="search">

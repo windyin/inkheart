@@ -1,3 +1,8 @@
+interface AncestorRecord {
+  id: string
+  title: string
+}
+
 interface LibraryItem {
   id: string
   filename: string
@@ -9,6 +14,7 @@ interface LibraryItem {
   last_modified: number
   created: number
   pages?: number
+  ancestors?: AncestorRecord[]
 }
 
 interface SearchResultItem extends LibraryItem {
@@ -27,4 +33,4 @@ interface FullTextResult {
   pages?: number
 }
 
-export type { LibraryItem, SearchResultItem, FullTextResult }
+export type { LibraryItem, SearchResultItem, FullTextResult, AncestorRecord }

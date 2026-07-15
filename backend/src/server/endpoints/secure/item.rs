@@ -29,7 +29,14 @@ pub async fn library_path(
         .lookup_table
         .get_map()
         .get(&id)
-        .ok_or(io::ErrorKind::NotFound)?;
+        .ok_or(io::ErrorKind::NotFound)?
+        .clone();
 
-    Ok(web::Json(SafeItemRecord::from(record.clone())))
+    let media_root = data.config.media_root.clone();
+    let ancestors = data.lookup_table.ancestors_of(&record.file_path, &media_root);
+
+    let mut safe = SafeItemRecord::from(record);
+    safe.ancestors = Some(ancestors);
+
+    Ok(web::Json(safe))
 }
