@@ -245,7 +245,18 @@
   }
 
   const handleBackButton = () => {
-    navigate(-1)
+    if (ancestors.length === 0) {
+      navigate(-1)
+      return
+    }
+
+    const parent = ancestors[ancestors.length - 1]
+
+    if (ancestors.length === 1) {
+      navigate('/')
+    } else {
+      navigate(`/library/${parent.id}`)
+    }
   }
 </script>
 
