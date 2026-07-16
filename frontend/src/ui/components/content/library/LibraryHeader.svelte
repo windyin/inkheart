@@ -246,6 +246,7 @@
         <SearchBox
           currentFolderId="{currentFolderId}"
           currentFolderName="{title}"
+          ancestors="{ancestors}"
           onInput="{onSearchChange}"
           onClear="{onClear}"
           onFocus="{onFocus}"

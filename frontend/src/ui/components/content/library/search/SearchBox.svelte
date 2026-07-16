@@ -171,11 +171,13 @@
   import ScopePopover from './ScopePopover.svelte'
   import Popover from '../../../popover/Popover.svelte'
   import { searchScope } from '../../../../../stores/search-scope'
+  import type { AncestorRecord } from '../../../../../types/library-item'
 
   // Current folder context, passed in by parent so the popover knows what
   // "scope to current folder" means.
   export let currentFolderId: string = ''
   export let currentFolderName: string = ''
+  export let ancestors: AncestorRecord[] = []
 
   export let onInput = () => {}
   export let onClear = () => {}
@@ -224,6 +226,7 @@
     <ScopePopover
       currentFolderId="{currentFolderId || null}"
       currentFolderName="{currentFolderName}"
+      ancestors="{ancestors}"
       close="{close}"
     />
   </Popover>
