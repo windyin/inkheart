@@ -56,7 +56,7 @@
   }
 </script>
 
-<Popover width="9rem" let:close>
+<Popover strategy="fixed" width="9rem" let:close>
   <button
     slot="trigger"
     let:toggle

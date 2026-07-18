@@ -68,34 +68,6 @@
     align-items: center;
   }
 
-  .mobile-title {
-    display: none;
-
-    position: relative;
-    z-index: 10;
-
-    height: 1.5rem;
-
-    align-items: center;
-    justify-content: left;
-    padding: 1rem;
-    margin-left: 1rem;
-
-    background: var(--background);
-    border-bottom: 2px solid var(--card-color);
-  }
-
-  .mobile-title h4 {
-    margin: 0;
-  }
-
-  .mobile-title .back-button {
-    display: flex;
-    align-items: center;
-    margin-right: 1rem;
-    cursor: pointer;
-  }
-
   .no-results {
     padding: 3rem;
     color: var(--text-color-light);
@@ -103,25 +75,15 @@
     font-size: var(--font-lg);
   }
 
-  @media (--medium-viewport) {
-    .mobile-title {
-      display: flex;
-    }
-  }
-
   @media (--small-viewport) {
     .library {
-      height: calc(100vh - 3.5rem);
-    }
-
-    .mobile-title {
-      display: flex;
+      height: calc(100vh - var(--app-bar-height));
     }
   }
 </style>
 
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, onDestroy } from 'svelte'
   import { sortModeStore, sortPropStore } from '../../../../stores/options'
 
   import { SyncLoader } from 'svelte-loading-spinners'
@@ -135,7 +97,8 @@
   import { apiUrl } from '../../../../utils/api'
   import { createSearchManager } from '../../../../lib/search'
   import { setFolderScope, setGlobalScope } from '../../../../stores/search-scope'
-  import LeftChevron from '../../../icons/LeftChevron.svelte'
+  import { setFolderContext, clearFolderContext } from '../../../../stores/folder-context'
+  import { createScrollCollapse } from '../../../../lib/scroll-collapse'
 
   export let directory: string = ''
 
@@ -200,13 +163,16 @@
 
       if (directory && title) {
         setFolderScope(directory, title)
+        setFolderContext({ title, ancestors, onBack: handleBackButton })
       } else {
         setGlobalScope()
+        clearFolderContext()
       }
     } catch (e) {
       loadingLibrary = false
       unauthorized = true
       ancestors = []
+      clearFolderContext()
     }
   }
 
@@ -216,33 +182,11 @@
     await loadDirectory(directory)
   })
 
-  const scrollRevealDistance = 200
-  let lastScrollPosition = 0
-  let lowerScrollBound = 0
-  let showToolbar = true
+  onDestroy(() => {
+    clearFolderContext()
+  })
 
-  let scrollbox: HTMLDivElement
-
-  const onScroll = (e) => {
-    let currentScrollposition = scrollbox.scrollTop
-    const scrollDistance = lowerScrollBound - currentScrollposition
-
-    if (currentScrollposition > lastScrollPosition) {
-      showToolbar = false
-      lowerScrollBound = currentScrollposition
-    } else if (scrollDistance > scrollRevealDistance || currentScrollposition === 0) {
-      showToolbar = true
-      lowerScrollBound = currentScrollposition
-    }
-    lastScrollPosition = currentScrollposition
-  }
-
-  const resetToolbar = () => {
-    if (scrollbox.scrollTop === scrollbox.scrollHeight - scrollbox.offsetHeight) {
-      scrollbox.scrollTop = scrollbox.scrollTop - 200
-    }
-    showToolbar = true
-  }
+  const { showToolbar, register: scrollboxAction, reset: resetToolbar } = createScrollCollapse()
 
   const handleBackButton = () => {
     if (ancestors.length === 0) {
@@ -268,25 +212,17 @@
         <SortButton></SortButton>
       </div>-->
     <div class="header">
-      {#if title}
-        <div class="mobile-title">
-          <!-- svelte-ignore a11y-click-events-have-key-events -->
-          <div class="back-button" on:click="{handleBackButton}" role="button" tabindex="-1">
-            <LeftChevron primaryColor="var(--text-color-default)" height="1.4rem"></LeftChevron>
-          </div>
-          <h4>{title}</h4>
-        </div>
-      {/if}
       <LibraryHeader
         title="{title}"
         currentFolderId="{directory}"
         ancestors="{ancestors}"
+        itemCount="{sorted.length}"
         sortableProps="{sortableProps}"
         onSearchChange="{onSearchChange}"
         onClear="{onClear}"
         onHandle="{resetToolbar}"
         onBack="{handleBackButton}"
-        bind:showToolbar="{showToolbar}"
+        showToolbar="{$showToolbar}"
       >
         <div class="header-attached">
           {#if $loadingSearch}
@@ -304,7 +240,7 @@
       </LibraryHeader>
     </div>
 
-    <div bind:this="{scrollbox}" class="scrollbox" on:scroll="{onScroll}">
+    <div use:scrollboxAction class="scrollbox">
       {#if loadingLibrary}
         <div class="loader">
           <SyncLoader size="5" color="var(--button-primary)" unit="rem" duration="1s" />

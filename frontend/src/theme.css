@@ -40,6 +40,9 @@
   /* focus-visible ring */
   --focus-ring: 0 0 0 2px var(--background), 0 0 0 4px var(--color-primary-400);
 
+  /* layout */
+  --app-bar-height: 3rem;
+
   --light-1: white;
   --light-2: #e4e5f1;
   --light-3: #d2d3db;

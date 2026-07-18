@@ -70,7 +70,7 @@
   }
 </script>
 
-<Popover placement="bottom-end" width="9rem" let:close>
+<Popover strategy="fixed" placement="bottom-end" width="9rem" let:close>
   <div slot="trigger" let:toggle let:open class="trigger">
     <button class="property-btn" type="button" on:click="{toggle}" aria-haspopup="menu" aria-expanded="{open}">
       {activeProp}

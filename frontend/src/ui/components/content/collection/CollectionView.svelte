@@ -43,35 +43,9 @@
     opacity: 0.7;
   }
 
-  .mobile-title {
-    display: none;
-    position: relative;
-    z-index: 10;
-    height: 1.5rem;
-    justify-content: left;
-    padding: 1rem;
-    margin-left: 1rem;
-    background: var(--background);
-    border-bottom: 2px solid var(--card-color);
-  }
-
-  .mobile-title h4 {
-    margin: 0;
-  }
-
-  @media (--medium-viewport) {
-    .mobile-title {
-      display: flex;
-    }
-  }
-
   @media (--small-viewport) {
     .collection {
-      height: calc(100vh - 3.5rem);
-    }
-
-    .mobile-title {
-      display: flex;
+      height: calc(100vh - var(--app-bar-height));
     }
   }
 
@@ -97,6 +71,8 @@
   import CollectionGrid from './CollectionGrid.svelte'
   import SearchResults from '../library/search/SearchResults.svelte'
   import { createSearchManager } from '../../../../lib/search'
+  import { setFolderContext, clearFolderContext } from '../../../../stores/folder-context'
+  import { createScrollCollapse } from '../../../../lib/scroll-collapse'
 
   const navigate = useNavigate()
   const { searchActive, filteredResults, onSearchChange, onClear } = createSearchManager()
@@ -114,6 +90,10 @@
 
   // Filter out items where current_item is null (deleted files)
   $: validItems = collection?.items.filter((item) => item.current_item != null).map((item) => item.current_item!) || []
+
+  $: if (collection) {
+    setFolderContext({ title: collection.name, ancestors: [], onBack: handleBackButton })
+  }
 
   const sortableProps = [
     { key: 'title', display: 'name' },
@@ -136,8 +116,11 @@
   onMount(() => {
     return () => {
       activeCollectionId.set(null)
+      clearFolderContext()
     }
   })
+
+  const { showToolbar, register: scrollboxAction, reset: resetToolbar } = createScrollCollapse()
 
   const handleBackButton = () => {
     navigate(-1)
@@ -145,20 +128,17 @@
 </script>
 
 <div class="collection">
-  <div class="mobile-title">
-    <h4>{collection?.name || 'Collection'}</h4>
-  </div>
-
   <div class="header">
     {#if collection}
       <LibraryHeader
         title="{collection.name}"
+        itemCount="{validItems.length}"
         onSearchChange="{onSearchChange}"
         onClear="{onClear}"
         sortableProps="{sortableProps}"
-        showToolbar="{true}"
-        onHandle="{() => {}}"
+        onHandle="{resetToolbar}"
         onBack="{handleBackButton}"
+        showToolbar="{$showToolbar}"
       >
         {#if $searchActive}
           <div class="header-attached">
@@ -169,7 +149,7 @@
     {/if}
   </div>
 
-  <div class="scrollbox">
+  <div use:scrollboxAction class="scrollbox">
     {#if loading}
       <div class="loader">
         <SyncLoader size="3" color="var(--button-primary)" unit="rem" duration="1s" />

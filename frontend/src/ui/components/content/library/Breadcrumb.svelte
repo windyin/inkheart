@@ -59,6 +59,26 @@
     opacity: 1;
   }
 
+  .ellipsis-trigger.solo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    margin-top: 0.1rem;
+    margin-left: 1rem;
+
+    font-size: var(--font-base);
+    color: var(--text-color-light);
+    opacity: 1;
+  }
+
+  .ellipsis-trigger.solo:hover {
+    color: var(--text-color-default);
+  }
+
   .up-hint {
     display: inline-flex;
 
@@ -76,6 +96,7 @@
   import type { AncestorRecord } from '../../../../types/library-item'
 
   export let ancestors: AncestorRecord[] = []
+  export let ellipsisOnly = false
 
   const navigate = useNavigate()
 
@@ -102,7 +123,31 @@
 
 {#if crumbs.length > 0}
   <nav class="breadcrumb" aria-label="Folder path">
-    {#if collapsed}
+    {#if ellipsisOnly}
+      <Popover strategy="fixed" placement="bottom-start" let:close>
+        <button
+          slot="trigger"
+          let:toggle
+          let:open
+          class="ellipsis-trigger solo"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="{open}"
+          aria-label="Show folder path"
+          on:click="{toggle}"
+        >
+          <Icon icon="mdi:dots-horizontal" />
+        </button>
+
+        {#each crumbs as crumb}
+          <OptionRow onSelect="{() => goTo(crumb.to, close)}">
+            <span slot="leading" class="up-hint"><Icon icon="lucide:corner-left-up" /></span>
+
+            {crumb.label}
+          </OptionRow>
+        {/each}
+      </Popover>
+    {:else if collapsed}
       <Link to="{crumbs[0].to}">{crumbs[0].label}</Link>
       <span class="separator">/</span>
 

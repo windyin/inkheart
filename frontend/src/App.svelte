@@ -31,24 +31,71 @@
 
   .hamburger {
     grid-area: header;
-    z-index: 50;
+    z-index: 150;
 
     display: none;
+    align-items: center;
     justify-content: space-between;
     width: 100%;
-    height: 3.5rem;
+    height: var(--app-bar-height);
 
-    padding-left: 0.5rem;
+    padding-left: 0;
 
-    background: var(--foreground);
-    box-shadow: var(--elevation-2);
+    box-sizing: border-box;
+
+    background: var(--card-subtle);
+    border-bottom: 1px solid var(--card-color);
   }
 
   h2 {
-    display: block;
-    margin-right: 2em;
-    font-size: var(--font-lg);
-    line-height: 1.15rem;
+    margin: 0 1em 0 0;
+
+    flex-shrink: 0;
+
+    font-size: var(--font-md);
+    font-weight: var(--weight-wordmark);
+    letter-spacing: var(--tracking-wordmark);
+    color: var(--text-color-default);
+    line-height: 1;
+  }
+
+  .hamburger :global(button.hamburger) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bar-nav {
+    display: flex;
+    align-items: center;
+    gap: 0;
+
+    flex: 1;
+    min-width: 0;
+    margin-left: -0.25rem;
+    margin-top: 0.15rem;
+  }
+
+  .bar-back {
+    display: inline-flex;
+    align-items: center;
+
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+
+    cursor: pointer;
+  }
+
+  .bar-title {
+    min-width: 0;
+    margin-top: -0.1rem;
+
+    font-size: var(--font-md);
+    color: var(--text-color-default);
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .overlay {
@@ -141,6 +188,9 @@
   import { createGetRequest } from './lib/create-request'
   import { apiUrl } from './utils/api'
   import { initTextIndexToast } from './services/text-index-toast'
+  import { folderContext } from './stores/folder-context'
+  import LeftChevron from './ui/icons/LeftChevron.svelte'
+  import Breadcrumb from './ui/components/content/library/Breadcrumb.svelte'
 
   export let useAuth = false
 
@@ -177,6 +227,13 @@
 
   const handleBannerClose = () => {
     showTelemetryBanner = false
+  }
+
+  const onBarBackKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      $folderContext?.onBack()
+    }
   }
 
   onMount(() => {
@@ -221,11 +278,32 @@
       <Hamburger
         bind:open="{sidebarOpen}"
         type="spin"
-        --layer-width="2rem"
-        --layer-height="0.2rem"
+        --layer-width="1.4rem"
+        --layer-height="0.125rem"
         --color="var(--text-color-light)"
       />
-      <h2 class="test">Inkheart</h2>
+
+      {#if $folderContext}
+        <div class="bar-nav">
+          <div
+            class="bar-back"
+            on:click="{$folderContext.onBack}"
+            on:keydown="{onBarBackKeydown}"
+            role="button"
+            tabindex="0"
+          >
+            <LeftChevron primaryColor="var(--text-color-default)" height="1.2rem"></LeftChevron>
+          </div>
+
+          <span class="bar-title">{$folderContext.title}</span>
+
+          {#if $folderContext.ancestors.length > 0}
+            <Breadcrumb ancestors="{$folderContext.ancestors}" ellipsisOnly="{true}" />
+          {/if}
+        </div>
+      {/if}
+
+      <h2>Inkheart</h2>
     </div>
     {#if logged_in && show_sidebar}
       <div class="sidebar">

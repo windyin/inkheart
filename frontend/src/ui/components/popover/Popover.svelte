@@ -91,19 +91,29 @@
       left = anchor.right + gap
     }
 
+    const pw = panelElement.offsetWidth
+    const ph = panelElement.offsetHeight
+
+    left = Math.max(gap, Math.min(left, window.innerWidth - pw - gap))
+    top = Math.max(gap, Math.min(top, window.innerHeight - ph - gap))
+
     panelElement.style.top = `${top}px`
     panelElement.style.left = `${left}px`
   }
 
   const reposition = () => positionPanel()
 
+  const onFixedScroll = () => {
+    close()
+  }
+
   const addFixedListeners = () => {
-    window.addEventListener('scroll', reposition, { capture: true, passive: true })
+    window.addEventListener('scroll', onFixedScroll, { capture: true, passive: true })
     window.addEventListener('resize', reposition)
   }
 
   const removeFixedListeners = () => {
-    window.removeEventListener('scroll', reposition, { capture: true })
+    window.removeEventListener('scroll', onFixedScroll, { capture: true })
     window.removeEventListener('resize', reposition)
   }
 

@@ -163,7 +163,7 @@
   @media (--small-viewport) {
     .nav {
       position: fixed;
-      height: calc(100% - 3.5rem);
+      height: calc(100% - var(--app-bar-height));
       /* for mobile open and close*/
       transform: translateX(-13rem);
 

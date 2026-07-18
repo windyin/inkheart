@@ -87,7 +87,7 @@
 </script>
 
 <div class="wrapper">
-  <Popover placement="bottom-end" width="11rem">
+  <Popover strategy="fixed" placement="bottom-end" width="11rem">
     <div slot="trigger" let:toggle let:open class="button">
       <div class="button-main">
         <button

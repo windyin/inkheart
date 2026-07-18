@@ -200,7 +200,7 @@
     <SearchFilter></SearchFilter>
   </div>
 
-  <Popover placement="bottom-start" width="12rem" let:close>
+  <Popover strategy="fixed" placement="bottom-start" width="12rem" let:close>
     <div slot="trigger" let:toggle let:open class="scope-anchor">
       <button
         class="scope-label {open ? 'open' : ''} {isGlobal ? 'global' : ''} {value.length > 0 ? 'has-value' : ''}"
