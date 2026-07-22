@@ -3,8 +3,6 @@
     /* max-width: calc(100vw - 5rem); */
     height: 100%;
 
-    border-left: 3px solid var(--separator-1);
-
     box-sizing: border-box;
     overflow-y: hidden;
   }
@@ -31,13 +29,14 @@
 
 <script lang="ts">
   import IframePdf from '../ui/components/pdf/IframePdf.svelte'
+  import NativePdf from '../ui/components/pdf/NativePdf.svelte'
   import EmbedModal from '../ui/components/modal/EmbedModal.svelte'
   import Button from '../ui/components/button/Button.svelte'
   import { useLocation } from 'svelte-navigator'
   import queryString from 'query-string'
   import { fileUrl } from '../utils/api'
   import { routeUrl } from '../utils/path'
-  import { loadPageProgress, savePageProgress } from '../stores/reader'
+  import { loadPageProgress, savePageProgress, useLegacyReaderStore } from '../stores/reader'
 
   export let file = ''
 
@@ -70,17 +69,27 @@
 </script>
 
 <main>
-  <IframePdf file="{fileUrl(file)}" bind:page="{currentPage}" bind:previewTitle="{previewTitle}" />
-  <div class="toolbar">
-    <Button variant="secondary" href="{`${routeUrl(`/fullscreen/${file}`)}?page=${currentPage}`}" target="_blank">
-      Fullscreen
-    </Button>
-    <Button variant="secondary" onClick="{handleEmbedClick}">Embed</Button>
-  </div>
-  <EmbedModal
-    bind:open="{modalOpen}"
-    baseUrl="{`${window.location.origin}${routeUrl(`/embed/${file}`)}`}"
-    pageNumber="{currentPage}"
-    previewText="{navPreviewTitle || previewTitle}"
-  />
+  {#if $useLegacyReaderStore}
+    <IframePdf file="{fileUrl(file)}" bind:page="{currentPage}" bind:previewTitle="{previewTitle}" />
+    <div class="toolbar">
+      <Button variant="secondary" href="{`${routeUrl(`/fullscreen/${file}`)}?page=${currentPage}`}" target="_blank">
+        Fullscreen
+      </Button>
+      <Button variant="secondary" onClick="{handleEmbedClick}">Embed</Button>
+    </div>
+    <EmbedModal
+      bind:open="{modalOpen}"
+      baseUrl="{`${window.location.origin}${routeUrl(`/embed/${file}`)}`}"
+      pageNumber="{currentPage}"
+      previewText="{navPreviewTitle || previewTitle}"
+    />
+  {:else}
+    <NativePdf
+      file="{fileUrl(file)}"
+      fileId="{file}"
+      title="{navPreviewTitle}"
+      bind:page="{currentPage}"
+      mode="reader"
+    />
+  {/if}
 </main>

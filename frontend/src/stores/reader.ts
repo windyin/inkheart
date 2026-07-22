@@ -112,6 +112,8 @@ const documentCardModeStore = persist<DocumentCardMode>(
 
 const showProgressOnCoversStore = persist<boolean>(writable(true), createLocalStorage(), 'showProgressOnCovers')
 
+const useLegacyReaderStore = persist<boolean>(writable(false), createLocalStorage(), 'useLegacyReader')
+
 interface ReadingProgressMap {
   [fileId: string]: {
     page: number
@@ -178,4 +180,5 @@ export {
   defaultZoomStore,
   documentCardModeStore,
   showProgressOnCoversStore,
+  useLegacyReaderStore,
 }

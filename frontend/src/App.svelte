@@ -2,6 +2,7 @@
   .container {
     display: grid;
     grid-template-columns: auto 1fr;
+    grid-template-rows: 1fr;
     grid-template-areas: 'sidebar main';
 
     height: 100%;
@@ -19,6 +20,8 @@
 
   .content {
     grid-area: main;
+
+    min-height: 0;
   }
 
   .loader-container {
@@ -189,6 +192,7 @@
   import { apiUrl } from './utils/api'
   import { initTextIndexToast } from './services/text-index-toast'
   import { folderContext } from './stores/folder-context'
+  import { readerContext } from './stores/reader-context'
   import LeftChevron from './ui/icons/LeftChevron.svelte'
   import Breadcrumb from './ui/components/content/library/Breadcrumb.svelte'
 
@@ -233,6 +237,13 @@
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       $folderContext?.onBack()
+    }
+  }
+
+  const onReaderBackKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      $readerContext?.onBack()
     }
   }
 
@@ -283,7 +294,21 @@
         --color="var(--text-color-light)"
       />
 
-      {#if $folderContext}
+      {#if $readerContext}
+        <div class="bar-nav">
+          <div
+            class="bar-back"
+            on:click="{$readerContext.onBack}"
+            on:keydown="{onReaderBackKeydown}"
+            role="button"
+            tabindex="0"
+          >
+            <LeftChevron primaryColor="var(--text-color-default)" height="1.2rem"></LeftChevron>
+          </div>
+
+          <span class="bar-title">{$readerContext.title}</span>
+        </div>
+      {:else if $folderContext}
         <div class="bar-nav">
           <div
             class="bar-back"
@@ -303,7 +328,9 @@
         </div>
       {/if}
 
-      <h2>Inkheart</h2>
+      {#if !$readerContext}
+        <h2>Inkheart</h2>
+      {/if}
     </div>
     {#if logged_in && show_sidebar}
       <div class="sidebar">
