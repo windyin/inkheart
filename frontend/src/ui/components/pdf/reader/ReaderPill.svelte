@@ -186,7 +186,7 @@
     { value: '4', label: '400%' },
   ]
 
-  const IDLE_MS = 3000
+  const IDLE_MS = 1500
 
   let faded = false
   let idleTimer: ReturnType<typeof setTimeout> | undefined

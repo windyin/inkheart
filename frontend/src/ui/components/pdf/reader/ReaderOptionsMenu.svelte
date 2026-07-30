@@ -41,12 +41,6 @@
     font-size: var(--font-base);
   }
 
-  .new-tab {
-    color: var(--text-color-light);
-    font-size: var(--font-2xs);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-label);
-  }
 </style>
 
 <script lang="ts">
@@ -112,8 +106,6 @@
       <span slot="leading" class="leading">
         <Icon icon="mdi:open-in-new" />
       </span>
-
-      <span slot="trailing" class="new-tab">new tab</span>
     </OptionRow>
   {/if}
 

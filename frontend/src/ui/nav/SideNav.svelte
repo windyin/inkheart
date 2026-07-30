@@ -204,7 +204,7 @@
       </button>
     </div>
     <nav>
-      <slot isOpen="{isOpen}" />
+      <slot expanded="{!collapseSideBar}" />
     </nav>
     {#if collapseSideBar}
       <div class="rail">

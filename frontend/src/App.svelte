@@ -205,7 +205,7 @@
 
   $: logged_in = false
 
-  $: show_sidebar = !($location.pathname.startsWith('/fullscreen') || $location.pathname.startsWith('/embed'))
+  $: show_app_chrome = !($location.pathname.startsWith('/fullscreen') || $location.pathname.startsWith('/embed'))
 
   let sidebarOpen: boolean
   let showTelemetryBanner = false
@@ -284,58 +284,60 @@
 
 <div class="container" class:loading="{loading}">
   {#if !loading}
-    <div class="overlay" class:show="{sidebarOpen}"></div>
-    <div class="hamburger" class:open="{sidebarOpen}">
-      <Hamburger
-        bind:open="{sidebarOpen}"
-        type="spin"
-        --layer-width="1.4rem"
-        --layer-height="0.125rem"
-        --color="var(--text-color-light)"
-      />
+    {#if show_app_chrome}
+      <div class="overlay" class:show="{sidebarOpen}"></div>
+      <div class="hamburger" class:open="{sidebarOpen}">
+        <Hamburger
+          bind:open="{sidebarOpen}"
+          type="spin"
+          --layer-width="1.4rem"
+          --layer-height="0.125rem"
+          --color="var(--text-color-light)"
+        />
 
-      {#if $readerContext}
-        <div class="bar-nav">
-          <div
-            class="bar-back"
-            on:click="{$readerContext.onBack}"
-            on:keydown="{onReaderBackKeydown}"
-            role="button"
-            tabindex="0"
-          >
-            <LeftChevron primaryColor="var(--text-color-default)" height="1.2rem"></LeftChevron>
+        {#if $readerContext}
+          <div class="bar-nav">
+            <div
+              class="bar-back"
+              on:click="{$readerContext.onBack}"
+              on:keydown="{onReaderBackKeydown}"
+              role="button"
+              tabindex="0"
+            >
+              <LeftChevron primaryColor="var(--text-color-default)" height="1.2rem"></LeftChevron>
+            </div>
+
+            <span class="bar-title">{$readerContext.title}</span>
           </div>
+        {:else if $folderContext}
+          <div class="bar-nav">
+            <div
+              class="bar-back"
+              on:click="{$folderContext.onBack}"
+              on:keydown="{onBarBackKeydown}"
+              role="button"
+              tabindex="0"
+            >
+              <LeftChevron primaryColor="var(--text-color-default)" height="1.2rem"></LeftChevron>
+            </div>
 
-          <span class="bar-title">{$readerContext.title}</span>
-        </div>
-      {:else if $folderContext}
-        <div class="bar-nav">
-          <div
-            class="bar-back"
-            on:click="{$folderContext.onBack}"
-            on:keydown="{onBarBackKeydown}"
-            role="button"
-            tabindex="0"
-          >
-            <LeftChevron primaryColor="var(--text-color-default)" height="1.2rem"></LeftChevron>
+            <span class="bar-title">{$folderContext.title}</span>
+
+            {#if $folderContext.ancestors.length > 0}
+              <Breadcrumb ancestors="{$folderContext.ancestors}" ellipsisOnly="{true}" />
+            {/if}
           </div>
+        {/if}
 
-          <span class="bar-title">{$folderContext.title}</span>
-
-          {#if $folderContext.ancestors.length > 0}
-            <Breadcrumb ancestors="{$folderContext.ancestors}" ellipsisOnly="{true}" />
-          {/if}
-        </div>
-      {/if}
-
-      {#if !$readerContext}
-        <h2>Inkheart</h2>
-      {/if}
-    </div>
-    {#if logged_in && show_sidebar}
+        {#if !$readerContext}
+          <h2>Inkheart</h2>
+        {/if}
+      </div>
+    {/if}
+    {#if logged_in && show_app_chrome}
       <div class="sidebar">
-        <SideNav bind:open="{sidebarOpen}" let:isOpen>
-          {#if isOpen}
+        <SideNav bind:open="{sidebarOpen}" let:expanded>
+          {#if expanded}
             <div class="nav-item-wrapper">
               <NavItem path="{'/'}">Files</NavItem>
             </div>
@@ -352,10 +354,10 @@
       <Route path="/login"><Login /></Route>
 
       <Route path="/fullscreen/:file" let:params>
-        <FullscreenReader file="{params.file}" /></Route
+        <FullscreenReader file="{params.file}" mode="fullscreen" /></Route
       >
       <Route path="/embed/:file" let:params>
-        <FullscreenReader file="{params.file}" />
+        <FullscreenReader file="{params.file}" mode="embed" />
       </Route>
       <Route path="/reader/:file" let:params>
         <PdfReader file="{params.file}" />

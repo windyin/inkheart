@@ -109,7 +109,8 @@
   import OutlineTree from './OutlineTree.svelte'
   import AttachmentsList from './AttachmentsList.svelte'
   import LayersTree from './LayersTree.svelte'
-  import type { OutlineNode } from '../../../../lib/reader/outline'
+  import { tick } from 'svelte'
+  import { findCurrentNode, type OutlineNode } from '../../../../lib/reader/outline'
   import type { LayerNode } from '../../../../lib/reader/layers'
 
   export let outlineNodes: OutlineNode[] = []
@@ -127,13 +128,22 @@
   type Tab = 'thumbnails' | 'outline' | 'attachments' | 'layers'
 
   let activeTab: Tab = 'thumbnails'
-  let outlineTree: OutlineTree
+  let selectedOutlineNode: OutlineNode | null = null
+  let bodyEl: HTMLDivElement | undefined
 
   $: hasAttachments = attachments.length > 0
   $: hasLayers = layers.length > 0
 
-  const revealCurrent = () => {
-    outlineTree?.revealCurrent()
+  const revealCurrent = async () => {
+    const node = findCurrentNode(outlineNodes, currentPage)
+
+    if (!node) {
+      return
+    }
+
+    selectedOutlineNode = node
+    await tick()
+    bodyEl?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'center' })
   }
 </script>
 
@@ -196,7 +206,7 @@
           aria-label="Reveal current section"
           title="Reveal current section"
         >
-          <Icon icon="mdi:crosshairs-gps" width="16" />
+          <Icon icon="mdi:image-filter-center-focus" width="16" />
         </button>
       {/if}
 
@@ -214,7 +224,7 @@
     </div>
   </div>
 
-  <div class="body">
+  <div class="body" bind:this="{bodyEl}">
     {#if activeTab === 'thumbnails'}
       <ThumbnailStrip
         numPages="{numPages}"
@@ -225,10 +235,10 @@
     {:else if activeTab === 'outline'}
       {#if outlineNodes.length > 0}
         <OutlineTree
-          bind:this="{outlineTree}"
           nodes="{outlineNodes}"
-          currentPageNumber="{currentPage}"
+          selectedNode="{selectedOutlineNode}"
           onNavigate="{onNavigateOutline}"
+          onSelect="{(node) => (selectedOutlineNode = node)}"
         />
       {:else}
         <div class="empty">

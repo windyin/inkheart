@@ -11,13 +11,18 @@
   }
 
   .cluster {
+    flex: 1 1 0;
     display: flex;
     align-items: center;
     gap: 2px;
   }
 
+  .cluster:last-child {
+    justify-content: flex-end;
+  }
+
   .title {
-    flex: 1;
+    flex: 0 1 auto;
     min-width: 0;
     margin: 0 6px;
     white-space: nowrap;
@@ -76,7 +81,7 @@
 
 <div class="bar">
   <div class="cluster">
-    {#if !isMobile && mode !== 'fullscreen'}
+    {#if !isMobile && mode === 'reader'}
       <button class="icon-btn" type="button" on:click="{onBack}" aria-label="Back" title="Back">
         <Icon icon="mdi:arrow-left" width="18" />
       </button>
@@ -117,15 +122,17 @@
         <Icon icon="ic:baseline-dark-mode" width="18" />
       </button>
 
-      <button
-        class="icon-btn"
-        type="button"
-        on:click="{onFullscreen}"
-        aria-label="Open fullscreen reader"
-        title="Open fullscreen reader"
-      >
-        <Icon icon="mdi:open-in-new" width="18" />
-      </button>
+      {#if mode === 'reader'}
+        <button
+          class="icon-btn"
+          type="button"
+          on:click="{onFullscreen}"
+          aria-label="Open fullscreen reader"
+          title="Open fullscreen reader"
+        >
+          <Icon icon="mdi:open-in-new" width="18" />
+        </button>
+      {/if}
     {/if}
 
     <slot name="options" />

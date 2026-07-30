@@ -116,8 +116,8 @@
   }
 
   .highlight{
-    --highlight-bg-color:rgb(180 0 170 / 0.25);
-    --highlight-selected-bg-color:rgb(0 100 0 / 0.25);
+    --highlight-bg-color:rgba(245, 195, 68, 0.3);
+    --highlight-selected-bg-color:rgba(245, 195, 68, 0.85);
     --highlight-backdrop-filter:none;
     --highlight-selected-backdrop-filter:none;
 
@@ -128,6 +128,11 @@
       --highlight-selected-backdrop-filter:var(
         --hcm-highlight-selected-filter
       );
+    }
+
+    :root.light &{
+      --highlight-bg-color:rgba(224, 166, 16, 0.32);
+      --highlight-selected-bg-color:rgba(224, 166, 16, 0.85);
     }
 
     margin:-1px;

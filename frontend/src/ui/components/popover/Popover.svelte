@@ -11,7 +11,8 @@
     background: var(--card-color);
     border-radius: var(--radius-md);
     box-shadow: var(--elevation-2);
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
 
   .panel.fixed {
@@ -99,11 +100,16 @@
 
     panelElement.style.top = `${top}px`
     panelElement.style.left = `${left}px`
+    panelElement.style.maxHeight = `${window.innerHeight - top - gap}px`
   }
 
   const reposition = () => positionPanel()
 
-  const onFixedScroll = () => {
+  const onFixedScroll = (event: Event) => {
+    if (panelElement && event.target instanceof Node && panelElement.contains(event.target)) {
+      return
+    }
+
     close()
   }
 

@@ -131,15 +131,23 @@
 <script lang="ts">
   import Icon from '@iconify/svelte'
   import { onMount } from 'svelte'
+  import Popover from '../../popover/Popover.svelte'
+  import OptionRow from '../../popover/OptionRow.svelte'
 
   export let query = ''
   export let matchCurrent = 0
   export let matchTotal = 0
   export let highlightAll = true
+  export let caseSensitive = false
+  export let entireWord = false
+  export let matchDiacritics = false
   export let onQueryChange: (value: string) => void = () => {}
   export let onNext = () => {}
   export let onPrev = () => {}
   export let onToggleHighlight = () => {}
+  export let onToggleCaseSensitive = () => {}
+  export let onToggleEntireWord = () => {}
+  export let onToggleMatchDiacritics = () => {}
   export let onClose = () => {}
   export let isMobile = false
 
@@ -219,6 +227,28 @@
     </span>
     <span>Highlight all</span>
   </button>
+
+  <Popover strategy="fixed" placement="bottom-end" width="184px">
+    <div slot="trigger" let:toggle let:open>
+      <button
+        class="icon-btn"
+        type="button"
+        on:click="{toggle}"
+        aria-haspopup="menu"
+        aria-expanded="{open}"
+        aria-label="Search options"
+        title="Search options"
+      >
+        <Icon icon="mdi:tune-variant" width="17" />
+      </button>
+    </div>
+
+    <OptionRow check="{true}" selected="{caseSensitive}" onSelect="{onToggleCaseSensitive}">Match case</OptionRow>
+
+    <OptionRow check="{true}" selected="{entireWord}" onSelect="{onToggleEntireWord}">Whole words</OptionRow>
+
+    <OptionRow check="{true}" selected="{matchDiacritics}" onSelect="{onToggleMatchDiacritics}">Match diacritics</OptionRow>
+  </Popover>
 
   <span class="divider" aria-hidden="true"></span>
 

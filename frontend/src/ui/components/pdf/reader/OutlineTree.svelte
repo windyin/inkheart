@@ -86,71 +86,17 @@
 
 <script lang="ts">
   import Icon from '@iconify/svelte'
-  import { tick } from 'svelte'
   import type { OutlineNode } from '../../../../lib/reader/outline'
 
   export let nodes: OutlineNode[] = []
-  export let currentPageNumber = 1
+  export let selectedNode: OutlineNode | null = null
   export let onNavigate: (node: OutlineNode) => void = () => {}
+  export let onSelect: (node: OutlineNode) => void = () => {}
   export let depth = 0
 
-  export let selectedNode: OutlineNode | null = null
-  export let onSelectBubble: ((node: OutlineNode) => void) | null = null
-
-  let rootEl: HTMLDivElement | undefined
-  let rootSelected: OutlineNode | null = null
-
-  const select =
-    onSelectBubble ??
-    ((node: OutlineNode) => {
-      rootSelected = node
-    })
-
-  $: currentSelection = depth === 0 ? rootSelected : selectedNode
-
   const activateNode = (node: OutlineNode) => {
-    select(node)
+    onSelect(node)
     onNavigate(node)
-  }
-
-  const findCurrentNode = (list: OutlineNode[], currentPage: number): OutlineNode | null => {
-    let activePage: number | null = null
-
-    const walkPage = (items: OutlineNode[]) => {
-      for (const node of items) {
-        if (
-          node.pageNumber !== null &&
-          node.pageNumber <= currentPage &&
-          (activePage === null || node.pageNumber > activePage)
-        ) {
-          activePage = node.pageNumber
-        }
-
-        walkPage(node.items)
-      }
-    }
-
-    walkPage(list)
-
-    if (activePage === null) {
-      return null
-    }
-
-    let match: OutlineNode | null = null
-
-    const walkNode = (items: OutlineNode[]) => {
-      for (const node of items) {
-        if (node.pageNumber === activePage) {
-          match = node
-        }
-
-        walkNode(node.items)
-      }
-    }
-
-    walkNode(list)
-
-    return match
   }
 
   let expanded: boolean[] = []
@@ -167,23 +113,11 @@
     expanded[index] = !expanded[index]
     expanded = expanded
   }
-
-  export function revealCurrent() {
-    const node = findCurrentNode(nodes, currentPageNumber)
-
-    if (node) {
-      select(node)
-
-      tick().then(() => {
-        rootEl?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'center' })
-      })
-    }
-  }
 </script>
 
-<div class="outline-tree" bind:this="{rootEl}">
+<div class="outline-tree">
   {#each nodes as node, index (index)}
-    {@const active = node === currentSelection}
+    {@const active = node === selectedNode}
     <div
       class="outline-row"
       class:active="{active}"
@@ -226,10 +160,9 @@
     {#if expanded[index] && node.items && node.items.length > 0}
       <svelte:self
         nodes="{node.items}"
-        currentPageNumber="{currentPageNumber}"
-        selectedNode="{currentSelection}"
+        selectedNode="{selectedNode}"
         onNavigate="{onNavigate}"
-        onSelectBubble="{select}"
+        onSelect="{onSelect}"
         depth="{depth + 1}"
       />
     {/if}

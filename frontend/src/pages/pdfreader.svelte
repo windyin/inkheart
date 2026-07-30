@@ -22,7 +22,7 @@
     main {
       max-width: 100vw;
       width: 100vw;
-      height: calc(100vh - 85px);
+      height: calc(100vh - var(--app-bar-height));
     }
   }
 </style>

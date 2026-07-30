@@ -1,6 +1,6 @@
 <style>
   .body {
-    width: 22rem;
+    width: 24rem;
     max-width: 90vw;
     background: var(--card-subtle);
     border: 1px solid var(--card-contrast);
@@ -31,9 +31,12 @@
   .content {
     padding: 20px 24px 24px;
     display: grid;
-    grid-template-columns: 96px 1fr;
+    grid-template-columns: 128px 1fr;
     gap: 12px 16px;
     align-items: baseline;
+
+    max-height: 70vh;
+    overflow-y: auto;
   }
 
   .property-label {
@@ -46,9 +49,6 @@
     color: var(--text-color-default);
     min-width: 0;
     word-break: break-word;
-  }
-
-  .property-value.numeric {
     font-variant-numeric: tabular-nums;
   }
 
@@ -67,16 +67,28 @@
   import Modal from '../../modal/Modal.svelte'
   import IconButton from '../../button/IconButton.svelte'
   import Icon from '@iconify/svelte'
+  import type { DocProps } from '../../../../lib/reader/document-props'
 
   export let open = false
 
-  export let properties: {
-    title: string
-    author: string
-    pages: string
-    fileSize: string
-    pageSize: string
-  }
+  export let properties: DocProps
+
+  $: rows = [
+    { label: 'File name', value: properties.fileName },
+    { label: 'File size', value: properties.fileSize },
+    { label: 'Title', value: properties.title },
+    { label: 'Author', value: properties.author },
+    { label: 'Subject', value: properties.subject },
+    { label: 'Keywords', value: properties.keywords },
+    { label: 'Creation Date', value: properties.creationDate },
+    { label: 'Modification Date', value: properties.modificationDate },
+    { label: 'Creator', value: properties.creator },
+    { label: 'PDF Producer', value: properties.producer },
+    { label: 'PDF Version', value: properties.pdfVersion },
+    { label: 'Page Count', value: properties.pages },
+    { label: 'Page Size', value: properties.pageSize },
+    { label: 'Fast Web View', value: properties.fastWebView },
+  ]
 
   const handleClose = () => {
     open = false
@@ -93,40 +105,14 @@
     </div>
 
     <div class="content">
-      <span class="property-label">Title</span>
-      {#if properties.title}
-        <span class="property-value">{properties.title}</span>
-      {:else}
-        <span class="property-value empty">-</span>
-      {/if}
-
-      <span class="property-label">Author</span>
-      {#if properties.author}
-        <span class="property-value">{properties.author}</span>
-      {:else}
-        <span class="property-value empty">-</span>
-      {/if}
-
-      <span class="property-label">Pages</span>
-      {#if properties.pages}
-        <span class="property-value numeric">{properties.pages}</span>
-      {:else}
-        <span class="property-value empty">-</span>
-      {/if}
-
-      <span class="property-label">File size</span>
-      {#if properties.fileSize}
-        <span class="property-value numeric">{properties.fileSize}</span>
-      {:else}
-        <span class="property-value empty">-</span>
-      {/if}
-
-      <span class="property-label">Page size</span>
-      {#if properties.pageSize}
-        <span class="property-value numeric">{properties.pageSize}</span>
-      {:else}
-        <span class="property-value empty">-</span>
-      {/if}
+      {#each rows as row (row.label)}
+        <span class="property-label">{row.label}</span>
+        {#if row.value}
+          <span class="property-value">{row.value}</span>
+        {:else}
+          <span class="property-value empty">-</span>
+        {/if}
+      {/each}
     </div>
   </div>
 </Modal>

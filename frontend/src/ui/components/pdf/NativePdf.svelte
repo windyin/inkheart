@@ -36,6 +36,43 @@
     max-height: 0;
   }
 
+  .reader-bar-handle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 7;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    max-height: 1.1rem;
+    overflow: hidden;
+
+    color: var(--text-color-light);
+    font-size: var(--font-md);
+
+    background: var(--background);
+    border-bottom: 1px solid var(--card-color);
+    cursor: pointer;
+
+    transition: max-height 200ms ease;
+  }
+
+  .reader-bar-handle.hidden {
+    max-height: 0;
+    border-bottom-color: transparent;
+  }
+
+  .reader-bar-handle :global(svg) {
+    transition: opacity 120ms ease;
+  }
+
+  .reader-bar-handle.hidden :global(svg) {
+    opacity: 0;
+  }
+
   .sidebar-host {
     flex: 0 0 auto;
     min-height: 0;
@@ -102,12 +139,67 @@
   .native-pdf.hand-cursor.panning .viewer-container {
     cursor: grabbing;
   }
+
+  .reader-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+
+    pointer-events: none;
+  }
+
+  .load-track {
+    width: min(70%, 340px);
+    height: 3px;
+
+    overflow: hidden;
+
+    background: var(--card-color);
+    border-radius: 999px;
+  }
+
+  .load-fill {
+    height: 100%;
+
+    background: var(--color-primary-500);
+    border-radius: 999px;
+
+    transition: width 150ms ease;
+  }
+
+  .load-fill.indeterminate {
+    width: 40%;
+
+    animation: load-indeterminate 1.1s ease-in-out infinite;
+  }
+
+  @keyframes load-indeterminate {
+    0% {
+      margin-left: -40%;
+    }
+
+    100% {
+      margin-left: 100%;
+    }
+  }
+
+  .load-error {
+    color: var(--text-color-light);
+    font-size: var(--font-sm);
+  }
 </style>
 
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte'
   import { get } from 'svelte/store'
   import { navigate } from 'svelte-navigator'
+  import Icon from '@iconify/svelte'
   import * as pdfjsLib from 'pdfjs-dist/build/pdf.mjs'
 
   // needs to be set on globalThis so that pdfjs-dist can find it when it loads the worker
@@ -126,7 +218,11 @@
   import { enrichOutline, type OutlineNode } from '../../../lib/reader/outline'
   import { buildLayers, type LayerNode } from '../../../lib/reader/layers'
   import { renderThumbnail } from '../../../lib/reader/thumbnail'
-  import { formatBytes, formatPageSize } from '../../../utils/format'
+  import { loadDocumentProps, loadFileSize, emptyDocProps } from '../../../lib/reader/document-props'
+  import { loadAttachments, type AttachmentData } from '../../../lib/reader/attachments'
+  import { grabPan } from '../../../lib/reader/grab-pan'
+  import { createPresentation } from '../../../lib/reader/presentation'
+  import { triggerDownload } from '../../../utils/download'
 
   import { usingAuth } from '../../../stores/auth'
   import { getToken } from '../../../lib/localstorage'
@@ -158,17 +254,25 @@
 
   let numPages = 0
   let docTitle = title
+
+  let loading = true
+  let loadProgress = 0
+  let loadIndeterminate = false
+  let loadError = false
   let sidebarOpen = false
   let zoomValue = get(defaultZoomStore) as string
 
   let findOpen = false
   let findQuery = ''
   let findHighlightAll = true
+  let findCaseSensitive = false
+  let findEntireWord = false
+  let findMatchDiacritics = false
   let matchCurrent = 0
   let matchTotal = 0
 
   let outlineNodes: OutlineNode[] = []
-  let attachmentData: { filename: string; content: Uint8Array }[] = []
+  let attachmentData: AttachmentData[] = []
   let attachments: { filename: string; size: number }[] = []
   let layers: LayerNode[] = []
   let ocgConfig: any = null
@@ -180,20 +284,15 @@
   let scrollMode: 'page' | 'vertical' | 'horizontal' | 'wrapped' = 'vertical'
   let cursorMode: 'select' | 'hand' = 'select'
   let rotation = 0
-  let presentationActive = false
   let panning = false
-  let panStartX = 0
-  let panStartY = 0
-  let scrollStartX = 0
-  let scrollStartY = 0
   let embedOpen = false
   let docPropsOpen = false
-  let docProps = { title: '', author: '', pages: '', fileSize: '', pageSize: '' }
+  let docProps = emptyDocProps()
 
   let isMobile = false
   let mediaQuery: MediaQueryList | null = null
 
-  const { showToolbar, register: scrollboxAction } = createScrollCollapse()
+  const { showToolbar, register: scrollboxAction, reset: revealToolbar } = createScrollCollapse()
 
   // The bound page prop seeds the initial location.
   const initialPage = page
@@ -234,16 +333,19 @@
       source: null,
       type,
       query: findQuery,
-      caseSensitive: false,
-      entireWord: false,
+      caseSensitive: findCaseSensitive,
+      entireWord: findEntireWord,
+      matchDiacritics: findMatchDiacritics,
       highlightAll: findHighlightAll,
       findPrevious,
     })
   }
 
+  const restartFind = () => dispatchFind('')
+
   const onFindQuery = (value: string) => {
     findQuery = value
-    dispatchFind('')
+    restartFind()
   }
 
   const findNext = () => dispatchFind('again', false)
@@ -253,6 +355,21 @@
   const toggleHighlightAll = () => {
     findHighlightAll = !findHighlightAll
     dispatchFind('highlightallchange')
+  }
+
+  const toggleCaseSensitive = () => {
+    findCaseSensitive = !findCaseSensitive
+    restartFind()
+  }
+
+  const toggleEntireWord = () => {
+    findEntireWord = !findEntireWord
+    restartFind()
+  }
+
+  const toggleMatchDiacritics = () => {
+    findMatchDiacritics = !findMatchDiacritics
+    restartFind()
   }
 
   const toggleTheme = () => {
@@ -310,12 +427,12 @@
       return
     }
 
-    const url = URL.createObjectURL(new Blob([attachment.content]))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = attachment.filename
-    link.click()
-    URL.revokeObjectURL(url)
+    triggerDownload(new Blob([attachment.content]), attachment.filename)
+  }
+
+  const applyLayerConfig = (config: any) => {
+    pdfViewer.optionalContentConfigPromise = Promise.resolve(config)
+    layers = buildLayers(config)
   }
 
   const onToggleLayer = (id: string) => {
@@ -325,8 +442,7 @@
 
     const group = ocgConfig.getGroup(id)
     ocgConfig.setVisibility(id, !group?.visible)
-    pdfViewer.optionalContentConfigPromise = Promise.resolve(ocgConfig)
-    layers = buildLayers(ocgConfig)
+    applyLayerConfig(ocgConfig)
   }
 
   const onResetLayers = async () => {
@@ -335,8 +451,7 @@
     }
 
     ocgConfig = await pdfDocument.getOptionalContentConfig()
-    pdfViewer.optionalContentConfigPromise = Promise.resolve(ocgConfig)
-    layers = buildLayers(ocgConfig)
+    applyLayerConfig(ocgConfig)
   }
 
   const setSpread = (mode: 'none' | 'odd' | 'even') => {
@@ -382,12 +497,7 @@
     }
 
     const data = await pdfDocument.getData()
-    const url = URL.createObjectURL(new Blob([data], { type: 'application/pdf' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `${docTitle || fileId || 'document'}.pdf`
-    link.click()
-    URL.revokeObjectURL(url)
+    triggerDownload(new Blob([data], { type: 'application/pdf' }), `${docTitle || fileId || 'document'}.pdf`)
   }
 
   const openEmbed = () => {
@@ -398,87 +508,18 @@
     docPropsOpen = true
   }
 
-  const enterPresentation = async () => {
-    if (!viewerContainer || !pdfViewer) {
-      return
-    }
-
-    await viewerContainer.requestFullscreen()
-
-    presentationActive = true
-    pdfViewer.scrollMode = ScrollMode.PAGE
-    pdfViewer.spreadMode = SpreadMode.NONE
-    pdfViewer.currentScaleValue = 'page-fit'
-  }
-
-  const exitPresentation = () => {
-    presentationActive = false
-
-    if (pdfViewer && ScrollMode) {
-      pdfViewer.scrollMode = ScrollMode[scrollMode.toUpperCase()]
-      pdfViewer.currentScaleValue = get(defaultZoomStore)
-    }
-  }
-
-  const onFullscreenChange = () => {
-    if (!document.fullscreenElement) {
-      exitPresentation()
-    }
-  }
-
-  const onKeydown = (event: KeyboardEvent) => {
-    if (!presentationActive) {
-      return
-    }
-
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' ') {
-      event.preventDefault()
-      gotoPage(Math.min(page + 1, numPages))
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'PageUp') {
-      event.preventDefault()
-      gotoPage(Math.max(page - 1, 1))
-    }
-  }
-
-  const onWheel = (event: WheelEvent) => {
-    if (!presentationActive) {
-      return
-    }
-
-    event.preventDefault()
-
-    if (event.deltaY > 0) {
-      gotoPage(Math.min(page + 1, numPages))
-    } else if (event.deltaY < 0) {
-      gotoPage(Math.max(page - 1, 1))
-    }
-  }
-
-  const onPanDown = (event: MouseEvent) => {
-    if (cursorMode !== 'hand' || !viewerContainer) {
-      return
-    }
-
-    panning = true
-    panStartX = event.clientX
-    panStartY = event.clientY
-    scrollStartX = viewerContainer.scrollLeft
-    scrollStartY = viewerContainer.scrollTop
-    event.preventDefault()
-  }
-
-  const onPanMove = (event: MouseEvent) => {
-    if (!panning || !viewerContainer) {
-      return
-    }
-
-    viewerContainer.scrollLeft = scrollStartX - (event.clientX - panStartX)
-    viewerContainer.scrollTop = scrollStartY - (event.clientY - panStartY)
-  }
-
-  const onPanUp = () => {
-    panning = false
-  }
+  const presentation = createPresentation({
+    getViewer: () => pdfViewer,
+    getContainer: () => viewerContainer,
+    getScrollModeEnum: () => ScrollMode,
+    getSpreadModeEnum: () => SpreadMode,
+    getUserScrollMode: () => scrollMode,
+    getUserSpreadMode: () => spreadMode,
+    getFallbackScale: () => get(defaultZoomStore) as string,
+    getPage: () => page,
+    getNumPages: () => numPages,
+    gotoPage,
+  })
 
   onMount(async () => {
     mediaQuery = window.matchMedia('(max-width: 45rem)')
@@ -514,9 +555,12 @@
       }
     })
 
+    eventBus.on('pagerendered', () => {
+      loading = false
+    })
+
     eventBus.on('pagechanging', (evt: { pageNumber: number }) => {
       page = evt.pageNumber
-      bumpPill()
     })
 
     eventBus.on('scalechanging', (evt: { scale: number; presetValue?: string }) => {
@@ -542,46 +586,44 @@
       cMapPacked: true,
       standardFontDataUrl: routeUrl('static/pdfjs/web/standard_fonts/'),
     })
-    pdfDocument = await loadingTask.promise
+
+    loadingTask.onProgress = ({ loaded, total }: { loaded: number; total: number }) => {
+      if (total > 0) {
+        loadProgress = Math.min(1, loaded / total)
+      } else {
+        loadIndeterminate = true
+      }
+    }
+
+    try {
+      pdfDocument = await loadingTask.promise
+    } catch (e) {
+      loadError = true
+      loading = false
+
+      return
+    }
 
     numPages = pdfDocument.numPages
 
     pdfViewer.setDocument(pdfDocument)
     linkService.setDocument(pdfDocument, null)
 
-    const meta = await pdfDocument.getMetadata()
-    const info = (meta?.info || {}) as { Title?: string; Author?: string }
+    docProps = await loadDocumentProps(pdfDocument)
 
     if (!docTitle) {
       const previewTitle = getMeta()['inkheart:preview-title']
 
       if (previewTitle && previewTitle !== '$OGTITLE') {
         docTitle = previewTitle
-      } else if (info.Title) {
-        docTitle = info.Title
+      } else if (docProps.title) {
+        docTitle = docProps.title
       }
     }
 
-    docProps = {
-      title: info.Title || '',
-      author: info.Author || '',
-      pages: String(numPages),
-      fileSize: '',
-      pageSize: '',
-    }
-
-    try {
-      const firstPage = await pdfDocument.getPage(1)
-      const viewport = firstPage.getViewport({ scale: 1 })
-      docProps = { ...docProps, pageSize: formatPageSize(viewport.width, viewport.height) }
-    } catch (e) {
-      // Page dimensions unavailable.
-    }
-
-    pdfDocument
-      .getDownloadInfo()
-      .then(({ length }) => {
-        docProps = { ...docProps, fileSize: formatBytes(length) }
+    loadFileSize(pdfDocument)
+      .then((size) => {
+        docProps = { ...docProps, fileSize: size }
       })
       .catch(() => {})
 
@@ -591,16 +633,8 @@
       outlineNodes = await enrichOutline(pdfDocument, rawOutline)
     }
 
-    try {
-      const rawAttachments = await pdfDocument.getAttachments()
-
-      if (rawAttachments) {
-        attachmentData = Object.values(rawAttachments).map((a: any) => ({ filename: a.filename, content: a.content }))
-        attachments = attachmentData.map((a) => ({ filename: a.filename, size: a.content?.length ?? 0 }))
-      }
-    } catch (e) {
-      // No attachments, or they could not be read.
-    }
+    attachmentData = await loadAttachments(pdfDocument)
+    attachments = attachmentData.map((a) => ({ filename: a.filename, size: a.content?.length ?? 0 }))
 
     try {
       ocgConfig = await pdfDocument.getOptionalContentConfig()
@@ -611,14 +645,12 @@
   })
 
   onDestroy(() => {
+    presentation.destroy()
     loadingTask?.destroy()
     mediaQuery?.removeEventListener('change', onMediaChange)
     clearReaderContext()
   })
 </script>
-
-<svelte:window on:keydown="{onKeydown}" on:mousemove="{onPanMove}" on:mouseup="{onPanUp}" />
-<svelte:document on:fullscreenchange="{onFullscreenChange}" />
 
 <div class="native-pdf" class:hand-cursor="{cursorMode === 'hand'}" class:panning="{panning}">
   <div class="reader-bar-wrap" class:collapsed="{isMobile && !$showToolbar}">
@@ -639,12 +671,12 @@
         spreadMode="{spreadMode}"
         scrollMode="{scrollMode}"
         cursorMode="{cursorMode}"
-        showFullscreen="{isMobile}"
+        showFullscreen="{isMobile && mode === 'reader'}"
         showTheme="{isMobile}"
         isDark="{isDark}"
         onToggleTheme="{toggleTheme}"
         onFullscreen="{openFullscreen}"
-        onPresentation="{enterPresentation}"
+        onPresentation="{presentation.enter}"
         onDownload="{onDownload}"
         onEmbed="{openEmbed}"
         onSetSpread="{setSpread}"
@@ -657,6 +689,21 @@
     </ReaderBar>
   </div>
 
+  {#if isMobile}
+    <!-- svelte-ignore a11y-no-static-element-interactions -->
+    <div
+      class="reader-bar-handle"
+      class:hidden="{$showToolbar}"
+      on:click="{revealToolbar}"
+      on:keyup="{revealToolbar}"
+      role="button"
+      tabindex="-1"
+      aria-label="Show toolbar"
+    >
+      <Icon icon="material-symbols-light:drag-handle" />
+    </div>
+  {/if}
+
   {#if findOpen}
     <FindPanel
       isMobile="{isMobile}"
@@ -664,10 +711,16 @@
       matchCurrent="{matchCurrent}"
       matchTotal="{matchTotal}"
       highlightAll="{findHighlightAll}"
+      caseSensitive="{findCaseSensitive}"
+      entireWord="{findEntireWord}"
+      matchDiacritics="{findMatchDiacritics}"
       onQueryChange="{onFindQuery}"
       onNext="{findNext}"
       onPrev="{findPrev}"
       onToggleHighlight="{toggleHighlightAll}"
+      onToggleCaseSensitive="{toggleCaseSensitive}"
+      onToggleEntireWord="{toggleEntireWord}"
+      onToggleMatchDiacritics="{toggleMatchDiacritics}"
       onClose="{closeFind}"
     />
   {/if}
@@ -697,18 +750,30 @@
     {/if}
 
     <div class="viewer-wrap">
-      <!-- svelte-ignore a11y-no-static-element-interactions -->
       <div
         class="viewer-container"
         bind:this="{viewerContainer}"
         use:scrollboxAction
-        on:scroll="{bumpPill}"
-        on:pointermove="{bumpPill}"
-        on:mousedown="{onPanDown}"
-        on:wheel|nonpassive="{onWheel}"
+        use:grabPan="{{ enabled: cursorMode === 'hand', onPanningChange: (value) => (panning = value) }}"
       >
         <div class="pdfViewer"></div>
       </div>
+
+      {#if loading}
+        <div class="reader-loading">
+          {#if loadError}
+            <span class="load-error">Failed to load document</span>
+          {:else}
+            <div class="load-track">
+              {#if loadIndeterminate}
+                <div class="load-fill indeterminate"></div>
+              {:else}
+                <div class="load-fill" style="width: {Math.round(loadProgress * 100)}%"></div>
+              {/if}
+            </div>
+          {/if}
+        </div>
+      {/if}
 
       <ReaderPill
         bind:this="{pillRef}"

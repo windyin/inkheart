@@ -23,6 +23,47 @@ export const resolveDestPage = async (pdfDocument: PDFDocumentProxy, dest: unkno
   return null
 }
 
+// Returns the last outline entry whose page is at or before currentPage.
+export const findCurrentNode = (nodes: OutlineNode[], currentPage: number): OutlineNode | null => {
+  let activePage: number | null = null
+
+  const walkPage = (items: OutlineNode[]) => {
+    for (const node of items) {
+      if (
+        node.pageNumber !== null &&
+        node.pageNumber <= currentPage &&
+        (activePage === null || node.pageNumber > activePage)
+      ) {
+        activePage = node.pageNumber
+      }
+
+      walkPage(node.items)
+    }
+  }
+
+  walkPage(nodes)
+
+  if (activePage === null) {
+    return null
+  }
+
+  let match: OutlineNode | null = null
+
+  const walkNode = (items: OutlineNode[]) => {
+    for (const node of items) {
+      if (node.pageNumber === activePage) {
+        match = node
+      }
+
+      walkNode(node.items)
+    }
+  }
+
+  walkNode(nodes)
+
+  return match
+}
+
 export const enrichOutline = async (pdfDocument: PDFDocumentProxy, items: any[]): Promise<OutlineNode[]> => {
   const result: OutlineNode[] = []
 

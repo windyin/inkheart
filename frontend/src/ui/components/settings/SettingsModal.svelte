@@ -179,6 +179,7 @@
     pageSpreadModeStore,
     defaultZoomStore,
     showProgressOnCoversStore,
+    useLegacyReaderStore,
   } from '../../../stores/reader'
 
   export let open = false
@@ -317,6 +318,18 @@
               <option value="3">300%</option>
               <option value="4">400%</option>
             </select>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="meta">
+            <div class="title">Use legacy reader</div>
+            <div class="description">
+              Open documents with the previous PDF reader. This preference is saved locally in your browser.
+            </div>
+          </div>
+          <div class="control">
+            <Toggle bind:checked="{$useLegacyReaderStore}" ariaLabel="Use legacy reader" />
           </div>
         </div>
       </div>
