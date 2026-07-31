@@ -21,7 +21,7 @@
   }
 
   .reader-pill.faded {
-    opacity: 0.18;
+    opacity: 0.3;
   }
 
   .icon-button {
@@ -187,6 +187,9 @@
   ]
 
   const IDLE_MS = 1500
+  const IDLE_TOUCH_MS = 5000
+
+  let lastPointerType = 'mouse'
 
   let faded = false
   let idleTimer: ReturnType<typeof setTimeout> | undefined
@@ -226,9 +229,18 @@
       clearTimeout(idleTimer)
     }
 
-    idleTimer = setTimeout(() => {
-      faded = true
-    }, IDLE_MS)
+    idleTimer = setTimeout(
+      () => {
+        if (menuOpen || editing) {
+          resetIdle()
+
+          return
+        }
+
+        faded = true
+      },
+      lastPointerType === 'touch' ? IDLE_TOUCH_MS : IDLE_MS,
+    )
   }
 
   export function bump() {
@@ -309,6 +321,33 @@
   }
 
   let pillEl: HTMLDivElement | undefined
+  let swallowClick = false
+
+  const onPillHover = (event: PointerEvent) => {
+    if (event.pointerType === 'touch') {
+      return
+    }
+
+    resetIdle()
+  }
+
+  // wake pill on tap.
+  const onPillPointerDown = (event: PointerEvent) => {
+    lastPointerType = event.pointerType || 'mouse'
+
+    if (event.pointerType === 'touch' && faded) {
+      swallowClick = true
+      resetIdle()
+    }
+  }
+
+  const onPillClick = (event: MouseEvent) => {
+    if (swallowClick) {
+      swallowClick = false
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  }
 
   const onWindowPointerDown = (event: PointerEvent) => {
     if (!menuOpen) {
@@ -345,12 +384,15 @@
   })
 </script>
 
+<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
 <div
   class="reader-pill"
   class:faded="{faded}"
   bind:this="{pillEl}"
-  on:pointerenter="{resetIdle}"
-  on:pointermove="{resetIdle}"
+  on:pointerenter="{onPillHover}"
+  on:pointermove="{onPillHover}"
+  on:pointerdown|capture="{onPillPointerDown}"
+  on:click|capture="{onPillClick}"
 >
   <button class="icon-button" type="button" on:click="{onPrevClick}" aria-label="Previous page">
     <Icon icon="mdi:chevron-left" />

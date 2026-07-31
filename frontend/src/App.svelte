@@ -43,6 +43,7 @@
     height: var(--app-bar-height);
 
     padding-left: 0;
+    padding-right: 1rem;
 
     box-sizing: border-box;
 

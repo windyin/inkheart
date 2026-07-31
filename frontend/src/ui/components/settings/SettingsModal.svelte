@@ -180,6 +180,7 @@
     defaultZoomStore,
     showProgressOnCoversStore,
     useLegacyReaderStore,
+    collapsibleToolbarStore,
   } from '../../../stores/reader'
 
   export let open = false
@@ -318,6 +319,19 @@
               <option value="3">300%</option>
               <option value="4">400%</option>
             </select>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="meta">
+            <div class="title">Collapsible reader toolbar</div>
+            <div class="description">
+              Slide the reader toolbar out of view while scrolling on small screens. Scroll up or tap the handle to
+              bring it back.
+            </div>
+          </div>
+          <div class="control">
+            <Toggle bind:checked="{$collapsibleToolbarStore}" ariaLabel="Collapsible reader toolbar" />
           </div>
         </div>
 

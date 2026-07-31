@@ -113,7 +113,6 @@
   }
 
   onMount(() => {
-    // Render the first screenful immediately; the observer lazily fills in the rest as the panel scrolls.
     const cells = rootEl ? Array.from(rootEl.querySelectorAll<HTMLElement>('.thumb')) : []
 
     for (const cell of cells.slice(0, EAGER_COUNT)) {

@@ -107,6 +107,9 @@
     position: absolute;
     inset: 0;
 
+    /* constrain annotation z-indexes */
+    isolation: isolate;
+
     overflow: auto;
 
     scrollbar-width: thin;
@@ -226,7 +229,7 @@
 
   import { usingAuth } from '../../../stores/auth'
   import { getToken } from '../../../lib/localstorage'
-  import { defaultZoomStore, pageSpreadModeStore } from '../../../stores/reader'
+  import { defaultZoomStore, pageSpreadModeStore, collapsibleToolbarStore } from '../../../stores/reader'
   import { selectedTheme } from '../../../stores/options'
   import { getActiveTheme, updateTheme } from '../../../lib/theme'
   import { routeUrl } from '../../../utils/path'
@@ -243,6 +246,7 @@
   type ViewerModule = typeof import('pdfjs-dist/web/pdf_viewer.mjs')
 
   let viewerContainer: HTMLDivElement
+  let handleEl: HTMLDivElement | undefined
   let pillRef: ReaderPill
 
   let pdfDocument: import('pdfjs-dist').PDFDocumentProxy | null = null
@@ -292,10 +296,32 @@
   let isMobile = false
   let mediaQuery: MediaQueryList | null = null
 
-  const { showToolbar, register: scrollboxAction, reset: revealToolbar } = createScrollCollapse()
+  const {
+    showToolbar,
+    register: scrollboxAction,
+    reset: revealToolbar,
+    suppress: suppressScrollCollapse,
+  } = createScrollCollapse()
+
+  $: collapsibleBar = isMobile && $collapsibleToolbarStore
 
   // The bound page prop seeds the initial location.
   const initialPage = page
+  let initialPositionSettled = false
+
+  const settleInitialPosition = () => {
+    if (initialPositionSettled || !initialPage || initialPage <= 1 || !pdfViewer) {
+      return
+    }
+
+    suppressScrollCollapse(1500)
+    pdfViewer.scrollPageIntoView({ pageNumber: initialPage })
+    nudgeLanding()
+  }
+
+  const abandonInitialPosition = () => {
+    initialPositionSettled = true
+  }
 
   $: isDark =
     $selectedTheme === 'dark' ||
@@ -329,6 +355,7 @@
   }
 
   const dispatchFind = (type: string, findPrevious = false) => {
+    suppressScrollCollapse()
     eventBus?.dispatch('find', {
       source: null,
       type,
@@ -380,23 +407,38 @@
     window.open(`${routeUrl(`/fullscreen/${fileId}`)}?page=${page}`, '_blank')
   }
 
-  const prevPage = () => {
-    if (pdfViewer) {
-      pdfViewer.currentPageNumber = Math.max(1, page - 1)
-    }
-  }
+  const breathingPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 2
 
-  const nextPage = () => {
-    if (pdfViewer) {
-      pdfViewer.currentPageNumber = Math.min(numPages, page + 1)
+  // ensure some minor padding.
+  const nudgeLanding = () => {
+    if (!viewerContainer) {
+      return
     }
+
+    const handleOverlay = collapsibleBar && !$showToolbar && handleEl ? handleEl.offsetHeight : 0
+
+    viewerContainer.scrollTop -= handleOverlay + breathingPx()
   }
 
   const gotoPage = (n: number) => {
-    if (pdfViewer) {
-      pdfViewer.currentPageNumber = Math.min(Math.max(1, n), numPages)
+    const target = Math.min(Math.max(1, n), numPages)
+
+    if (!pdfViewer || numPages === 0 || target === page) {
+      return
     }
+
+    abandonInitialPosition()
+
+    suppressScrollCollapse()
+    const scrollLeft = viewerContainer.scrollLeft
+    pdfViewer.currentPageNumber = target
+    viewerContainer.scrollLeft = scrollLeft
+    nudgeLanding()
   }
+
+  const prevPage = () => gotoPage(page - 1)
+
+  const nextPage = () => gotoPage(page + 1)
 
   const zoomOut = () => pdfViewer?.decreaseScale()
 
@@ -534,7 +576,20 @@
     SpreadMode = viewerModule.SpreadMode
 
     eventBus = new EventBus()
-    linkService = new PDFLinkService({ eventBus, ignoreDestinationZoom: true })
+
+    class ReaderLinkService extends PDFLinkService {
+      async goToDestination(dest: string | unknown[]) {
+        suppressScrollCollapse()
+
+        // maintain x scroll position.
+        const scrollLeft = viewerContainer.scrollLeft
+        await super.goToDestination(dest)
+        viewerContainer.scrollLeft = scrollLeft
+        nudgeLanding()
+      }
+    }
+
+    linkService = new ReaderLinkService({ eventBus, ignoreDestinationZoom: true })
     findController = new PDFFindController({ eventBus, linkService })
 
     pdfViewer = new PDFViewer({
@@ -551,12 +606,20 @@
       pdfViewer.spreadMode = SpreadMode[spreadMode.toUpperCase()]
 
       if (initialPage && initialPage > 0) {
+        suppressScrollCollapse(1500)
         pdfViewer.currentPageNumber = initialPage
+        nudgeLanding()
       }
     })
 
     eventBus.on('pagerendered', () => {
       loading = false
+      settleInitialPosition()
+    })
+
+    eventBus.on('pagesloaded', () => {
+      settleInitialPosition()
+      initialPositionSettled = true
     })
 
     eventBus.on('pagechanging', (evt: { pageNumber: number }) => {
@@ -653,7 +716,7 @@
 </script>
 
 <div class="native-pdf" class:hand-cursor="{cursorMode === 'hand'}" class:panning="{panning}">
-  <div class="reader-bar-wrap" class:collapsed="{isMobile && !$showToolbar}">
+  <div class="reader-bar-wrap" class:collapsed="{collapsibleBar && !$showToolbar}">
     <ReaderBar
       title="{docTitle}"
       mode="{mode}"
@@ -689,11 +752,12 @@
     </ReaderBar>
   </div>
 
-  {#if isMobile}
+  {#if collapsibleBar}
     <!-- svelte-ignore a11y-no-static-element-interactions -->
     <div
       class="reader-bar-handle"
       class:hidden="{$showToolbar}"
+      bind:this="{handleEl}"
       on:click="{revealToolbar}"
       on:keyup="{revealToolbar}"
       role="button"
@@ -755,6 +819,8 @@
         bind:this="{viewerContainer}"
         use:scrollboxAction
         use:grabPan="{{ enabled: cursorMode === 'hand', onPanningChange: (value) => (panning = value) }}"
+        on:pointerdown="{abandonInitialPosition}"
+        on:wheel="{abandonInitialPosition}"
       >
         <div class="pdfViewer"></div>
       </div>

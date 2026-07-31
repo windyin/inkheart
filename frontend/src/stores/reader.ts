@@ -114,6 +114,8 @@ const showProgressOnCoversStore = persist<boolean>(writable(true), createLocalSt
 
 const useLegacyReaderStore = persist<boolean>(writable(false), createLocalStorage(), 'useLegacyReader')
 
+const collapsibleToolbarStore = persist<boolean>(writable(true), createLocalStorage(), 'readerCollapsibleToolbar')
+
 interface ReadingProgressMap {
   [fileId: string]: {
     page: number
@@ -181,4 +183,5 @@ export {
   documentCardModeStore,
   showProgressOnCoversStore,
   useLegacyReaderStore,
+  collapsibleToolbarStore,
 }
