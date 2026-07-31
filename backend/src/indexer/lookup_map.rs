@@ -120,14 +120,19 @@ impl ItemRecord {
     pub fn from_path(path: &Path) -> ItemRecord {
         let file_path = path.to_string_lossy().to_string();
         let hash = hash_string(&file_path);
-        let title = path
-            .file_stem()
-            .map(|s| s.to_string_lossy().to_string())
-            .unwrap_or("".to_string());
+        let is_dir = path.is_dir();
         let filename = path
             .file_name()
             .map(|s| s.to_string_lossy().to_string())
             .unwrap_or("".to_string());
+
+        let title = if is_dir {
+            filename.clone()
+        } else {
+            path.file_stem()
+                .map(|s| s.to_string_lossy().to_string())
+                .unwrap_or("".to_string())
+        };
 
         let cover_name_legacy = format!("{}-{}.jpg", hash, title);
         let cover_name = format!("{}-{}.jpg", hash, sanitize_filename_component(&title));
@@ -165,7 +170,7 @@ impl ItemRecord {
             cover_name,
             cover_name_legacy,
             file_path,
-            is_dir: path.is_dir(),
+            is_dir,
             dir_previews: vec![],
             children: vec![],
             last_modified,

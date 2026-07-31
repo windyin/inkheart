@@ -46,7 +46,7 @@ pub fn scan_library(state: AppState) -> Result<(), String> {
     queue_text_indexing(&state, &lookup, &config_dir);
 
     if let Err(e) = state.set_lookup(lookup) {
-        eprintln!("Failed to store lookup with page counts: {}", e);
+        eprintln!("Failed to save lookup table: {}", e);
     }
 
     drop(guard);
@@ -136,11 +136,11 @@ fn extract_covers(
     }
 
     println!("\n=== Indexer Results ===");
-    println!("✓ Successfully processed: {}", success_count);
-    println!("✗ Failed: {}", failed_pdfs.len());
+    println!("Successfully processed: {} documents", success_count);
+    println!("Failed: {} documents", failed_pdfs.len());
 
     if !failed_pdfs.is_empty() {
-        println!("\nFailed PDFs:");
+        println!("\nFailed documents:");
 
         for (path, error) in &failed_pdfs {
             println!("  - {}: {}", path, error);
