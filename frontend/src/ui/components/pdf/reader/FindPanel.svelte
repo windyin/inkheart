@@ -52,6 +52,11 @@
     color: var(--text-color-light);
   }
 
+  .find-input:focus-visible {
+    border-radius: var(--radius-sm);
+    box-shadow: var(--focus-ring);
+  }
+
   .counter {
     color: var(--text-color-light);
     font-size: var(--font-xs);

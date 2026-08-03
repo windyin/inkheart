@@ -304,6 +304,7 @@
               on:keydown="{onReaderBackKeydown}"
               role="button"
               tabindex="0"
+              aria-label="Back"
             >
               <LeftChevron primaryColor="var(--text-color-default)" height="1.2rem"></LeftChevron>
             </div>
@@ -318,6 +319,7 @@
               on:keydown="{onBarBackKeydown}"
               role="button"
               tabindex="0"
+              aria-label="Back"
             >
               <LeftChevron primaryColor="var(--text-color-default)" height="1.2rem"></LeftChevron>
             </div>

@@ -135,6 +135,8 @@
       on:keydown="{(event) => onKey(event, page)}"
       role="button"
       tabindex="0"
+      aria-label="Go to page {page}"
+      aria-current="{currentPage === page ? 'page' : undefined}"
     >
       <div class="thumb-card"></div>
       <div class="thumb-label">{page}</div>

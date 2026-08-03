@@ -155,6 +155,7 @@
       type="button"
       on:click="{() => (activeTab = 'thumbnails')}"
       aria-label="Thumbnails"
+      aria-pressed="{activeTab === 'thumbnails'}"
       title="Thumbnails"
     >
       <Icon icon="mdi:view-grid-outline" width="17" />
@@ -166,6 +167,7 @@
       type="button"
       on:click="{() => (activeTab = 'outline')}"
       aria-label="Outline"
+      aria-pressed="{activeTab === 'outline'}"
       title="Outline"
     >
       <Icon icon="mdi:format-list-bulleted" width="17" />
@@ -178,6 +180,7 @@
         type="button"
         on:click="{() => (activeTab = 'attachments')}"
         aria-label="Attachments"
+        aria-pressed="{activeTab === 'attachments'}"
         title="Attachments"
       >
         <Icon icon="mdi:paperclip" width="16" />
@@ -191,6 +194,7 @@
         type="button"
         on:click="{() => (activeTab = 'layers')}"
         aria-label="Layers"
+        aria-pressed="{activeTab === 'layers'}"
         title="Layers"
       >
         <Icon icon="mdi:layers-outline" width="17" />

@@ -93,6 +93,7 @@
       type="button"
       on:click="{onToggleSidebar}"
       aria-label="Toggle sidebar"
+      aria-pressed="{sidebarOpen}"
       title="Toggle sidebar"
     >
       <Icon icon="mdi:dock-left" width="18" />
@@ -117,6 +118,7 @@
         type="button"
         on:click="{onToggleTheme}"
         aria-label="Toggle theme"
+        aria-pressed="{isDark}"
         title="Toggle theme"
       >
         <Icon icon="ic:baseline-dark-mode" width="18" />

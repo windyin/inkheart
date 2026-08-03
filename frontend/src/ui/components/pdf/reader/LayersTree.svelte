@@ -122,6 +122,7 @@
         style="padding-left: {6 + depth * 14}px"
         role="button"
         tabindex="0"
+        aria-expanded="{expanded[index] ?? true}"
         on:click="{() => toggleGroup(index)}"
         on:keydown="{(event) => onGroupKeydown(event, index)}"
       >

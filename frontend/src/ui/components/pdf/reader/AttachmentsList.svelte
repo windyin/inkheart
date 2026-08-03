@@ -87,7 +87,7 @@
 
         <span class="size">{formatBytes(attachment.size)}</span>
 
-        <button class="icon-btn" type="button" on:click="{() => onDownload(index)}" aria-label="Download">
+        <button class="icon-btn" type="button" on:click="{() => onDownload(index)}" aria-label="Download {attachment.filename}">
           <Icon icon="mdi:download" width="18" />
         </button>
       </div>

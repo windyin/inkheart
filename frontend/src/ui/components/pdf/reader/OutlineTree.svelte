@@ -124,6 +124,7 @@
       data-active="{active}"
       role="button"
       tabindex="0"
+      aria-current="{active ? 'true' : undefined}"
       style="padding-left: {6 + depth * 14}px"
       on:click="{() => activateNode(node)}"
       on:keydown="{(event) => {
