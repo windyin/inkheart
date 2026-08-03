@@ -420,6 +420,35 @@
     viewerContainer.scrollTop -= handleOverlay + breathingPx()
   }
 
+  const currentPageEl = (): HTMLElement | null =>
+    viewerContainer?.querySelector<HTMLElement>(`.page[data-page-number="${pdfViewer?.currentPageNumber}"]`) ?? null
+
+  const centerPageX = (el: HTMLElement) => {
+    const max = viewerContainer.scrollWidth - viewerContainer.clientWidth
+    const target = el.offsetLeft + el.offsetWidth / 2 - viewerContainer.clientWidth / 2
+
+    viewerContainer.scrollLeft = Math.min(Math.max(target, 0), max)
+  }
+
+  // Center when page fits the viewport.
+  const settlePageX = (fallbackScrollLeft: number) => {
+    const el = currentPageEl()
+
+    if (el && el.offsetWidth <= viewerContainer.clientWidth) {
+      centerPageX(el)
+    } else {
+      viewerContainer.scrollLeft = fallbackScrollLeft
+    }
+  }
+
+  // override pdf.js horizontal scroll behavior after zooming.
+  const centerAfterScale = () => {
+    const apply = () => settlePageX(viewerContainer.scrollLeft)
+
+    requestAnimationFrame(() => requestAnimationFrame(apply))
+    setTimeout(apply, 120)
+  }
+
   const gotoPage = (n: number) => {
     const target = Math.min(Math.max(1, n), numPages)
 
@@ -432,7 +461,7 @@
     suppressScrollCollapse()
     const scrollLeft = viewerContainer.scrollLeft
     pdfViewer.currentPageNumber = target
-    viewerContainer.scrollLeft = scrollLeft
+    settlePageX(scrollLeft)
     nudgeLanding()
   }
 
@@ -581,10 +610,9 @@
       async goToDestination(dest: string | unknown[]) {
         suppressScrollCollapse()
 
-        // maintain x scroll position.
         const scrollLeft = viewerContainer.scrollLeft
         await super.goToDestination(dest)
-        viewerContainer.scrollLeft = scrollLeft
+        settlePageX(scrollLeft)
         nudgeLanding()
       }
     }
@@ -629,6 +657,7 @@
     eventBus.on('scalechanging', (evt: { scale: number; presetValue?: string }) => {
       zoomValue = evt.presetValue || String(evt.scale)
       bumpPill()
+      centerAfterScale()
     })
 
     eventBus.on('updatefindmatchescount', (evt: { matchesCount: { current: number; total: number } }) => {
