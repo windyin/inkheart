@@ -8,7 +8,8 @@
     position: absolute;
     z-index: 100;
     min-width: 9rem;
-    background: var(--card-color);
+    background: var(--card-subtle);
+    border: 1px solid var(--card-color);
     border-radius: var(--radius-md);
     box-shadow: var(--elevation-2);
     overflow-y: auto;
@@ -205,7 +206,7 @@
       on:keydown="{onPanelKeydown}"
     >
       {#if $$slots.header}
-        <div class="header"><slot name="header" /></div>
+        <div class="header"><slot name="header" close="{close}" /></div>
       {/if}
 
       <slot close="{close}" />

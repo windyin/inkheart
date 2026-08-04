@@ -134,8 +134,9 @@
   import { useNavigate, useLocation } from 'svelte-navigator'
   import Icon from '@iconify/svelte'
   import { pinnedFolders, missingPins, loadPins } from '../../stores/pins'
-  import { removeMissingPin, removePin } from '../../services/pin-service'
+  import { addPin, removeMissingPin, removePin } from '../../services/pin-service'
   import { toast } from '@zerodevx/svelte-toast'
+  import { pushUndoToast } from '../../lib/undo-toast'
 
   const navigate = useNavigate()
   const location = useLocation()
@@ -149,17 +150,30 @@
     navigate(`/library/${id}`)
   }
 
-  const handleRemove = async (id: string, isMissing: boolean, displayName: string, event: Event) => {
+  const restorePin = async (id: string, displayName?: string) => {
+    try {
+      await addPin(id, displayName || undefined)
+      await loadPins()
+    } catch (error) {
+      console.error('Failed to restore pin:', error)
+      toast.push('Failed to restore pin')
+    }
+  }
+
+  const handleRemove = async (id: string, isMissing: boolean, displayName: string | undefined, event: Event) => {
     event.stopPropagation()
 
     try {
       if (isMissing) {
         await removeMissingPin(id)
-      } else {
-        await removePin(id)
+        await loadPins()
+        toast.push('Removed missing pin')
+        return
       }
+
+      await removePin(id)
       await loadPins()
-      toast.push(isMissing ? 'Removed missing pin' : 'Folder unpinned')
+      pushUndoToast('Folder unpinned', () => restorePin(id, displayName))
     } catch (error) {
       console.error('Failed to remove pin:', error)
       toast.push('Failed to remove pin')
@@ -199,7 +213,7 @@
           </span>
           <button
             class="remove-btn"
-            on:click="{(e) => handleRemove(pin.id, pin.isMissing, pin.display_name || 'Unknown', e)}"
+            on:click="{(e) => handleRemove(pin.id, pin.isMissing, pin.display_name, e)}"
             title="{pin.isMissing ? 'Remove this pin' : 'Unpin folder'}"
           >
             <Icon icon="mdi:close" width="1rem" />

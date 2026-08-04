@@ -105,39 +105,6 @@
     display: none;
   }
 
-  .rail {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    margin-top: 8px;
-  }
-
-  .rail-icon {
-    all: unset;
-    cursor: pointer;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-sm);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-color-light);
-    font-size: var(--font-md);
-  }
-
-  .rail-icon:hover {
-    background: var(--card-color);
-    color: var(--text-color-default);
-  }
-
-  .rail-logo {
-    width: 36px;
-    height: 36px;
-    display: block;
-    margin-bottom: 0.5rem;
-  }
-
   .collapsed .header {
     justify-content: center;
     padding: 2px 0 8px;
@@ -180,6 +147,7 @@
   import Icon from '@iconify/svelte'
   import SettingsButton from '../components/settings/SettingsButton.svelte'
   import Version from './Version.svelte'
+  import SidebarRail from './SidebarRail.svelte'
 
   export let open
   export let isOpen = true
@@ -188,10 +156,6 @@
 
   const toggleSidebar = () => {
     isOpen = !isOpen
-  }
-
-  const expandSidebar = () => {
-    isOpen = true
   }
 </script>
 
@@ -207,18 +171,7 @@
       <slot expanded="{!collapseSideBar}" />
     </nav>
     {#if collapseSideBar}
-      <div class="rail">
-        <img class="rail-logo" src="static/logo.svg" alt="Inkheart" />
-        <button class="rail-icon" title="Files" aria-label="Files" on:click="{expandSidebar}">
-          <Icon icon="mdi:folder-outline" />
-        </button>
-        <button class="rail-icon" title="Pinned" aria-label="Pinned" on:click="{expandSidebar}">
-          <Icon icon="mdi:pin-outline" />
-        </button>
-        <button class="rail-icon" title="Collections" aria-label="Collections" on:click="{expandSidebar}">
-          <Icon icon="mdi:layers-outline" />
-        </button>
-      </div>
+      <SidebarRail />
     {/if}
     <div class="footer">
       <div class="version-wrapper"><Version /></div>

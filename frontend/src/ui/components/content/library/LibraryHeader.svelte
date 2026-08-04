@@ -74,6 +74,10 @@
     cursor: pointer;
   }
 
+  .item-title .back-button.hidden {
+    visibility: hidden;
+  }
+
   .title-stack {
     display: flex;
     flex-direction: column;
@@ -92,6 +96,10 @@
     align-items: baseline;
 
     min-width: 0;
+  }
+
+  .crumb-spacer {
+    font-size: var(--font-xs);
   }
 
   .item-title h3 {
@@ -277,20 +285,26 @@
   <div class="collapse-shell" class:hide="{!showToolbar}">
     <div class="header">
       <div class="item-title" class:empty="{title === ''}">
-        {#if title !== ''}
-          <!-- svelte-ignore a11y-click-events-have-key-events -->
-          <div class="back-button" on:click="{onBack}" role="button" tabindex="-1">
-            <LeftChevron primaryColor="var(--text-color-default)" height="var(--btn-height)"></LeftChevron>
-          </div>
-        {/if}
+        <!-- svelte-ignore a11y-click-events-have-key-events -->
+        <div
+          class="back-button"
+          class:hidden="{title === ''}"
+          on:click="{onBack}"
+          role="button"
+          tabindex="-1"
+        >
+          <LeftChevron primaryColor="var(--text-color-default)" height="var(--btn-height)"></LeftChevron>
+        </div>
 
         <div class="title-stack">
           {#if title !== ''}
             <Breadcrumb ancestors="{ancestors}" />
+          {:else}
+            <div class="crumb-spacer" aria-hidden="true">&nbsp;</div>
           {/if}
 
           <div class="title-row">
-            <h3 title="{title}">{title}</h3>
+            <h3 title="{title || 'Files'}">{title || 'Files'}</h3>
 
             {#if itemCount !== null}
               <span class="item-count">{itemCount} {itemCount === 1 ? 'item' : 'items'}</span>
