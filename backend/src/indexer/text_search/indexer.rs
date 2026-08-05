@@ -179,35 +179,36 @@ fn extract_pdf_text(
         return Err(format!("File not found: {}", file_path));
     }
 
-    let document = pdfium
-        .0
-        .load_pdf_from_file(path, None)
-        .map_err(|e| format!("Failed to load PDF '{}': {:?}", file_path, e))?;
+    pdfium.with_pdfium(|p| -> Result<Vec<PageContent>, String> {
+        let document = p
+            .load_pdf_from_file(path, None)
+            .map_err(|e| format!("Failed to load PDF '{}': {:?}", file_path, e))?;
 
-    let bookmarks_by_page = collect_bookmarks_by_page(&document);
+        let bookmarks_by_page = collect_bookmarks_by_page(&document);
 
-    let mut pages = Vec::new();
+        let mut pages = Vec::new();
 
-    for (page_idx, page) in document.pages().iter().enumerate() {
-        let text = page
-            .text()
-            .map_err(|e| format!("Failed to get text from page: {:?}", e))?
-            .all();
+        for (page_idx, page) in document.pages().iter().enumerate() {
+            let text = page
+                .text()
+                .map_err(|e| format!("Failed to get text from page: {:?}", e))?
+                .all();
 
-        let headings = detect_headings(&text);
-        let bookmarks = bookmarks_by_page
-            .get(&(page_idx as i32))
-            .map(|titles| titles.join("\n"))
-            .unwrap_or_default();
+            let headings = detect_headings(&text);
+            let bookmarks = bookmarks_by_page
+                .get(&(page_idx as i32))
+                .map(|titles| titles.join("\n"))
+                .unwrap_or_default();
 
-        pages.push(PageContent {
-            content: text,
-            headings,
-            bookmarks,
-        });
-    }
+            pages.push(PageContent {
+                content: text,
+                headings,
+                bookmarks,
+            });
+        }
 
-    Ok(pages)
+        Ok(pages)
+    })
 }
 
 /// Walks the PDF outline and returns a map of page index to bookmark titles pointing at that page.
