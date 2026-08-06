@@ -2,9 +2,30 @@
 
 All notable changes to this project will be documented in this file.
 
-## [1.3.0] - Primer (2026-05-11)
+## [1.4.0] - Factotum (2026-08-06)
 
-### fixed
+### Added
+
+- Integrated PDF reader built on PDF.js, replacing the embedded viewer, with a redesigned interface and a proper mobile layout
+- Page counts and reading progress on document cards, with view options for card presentation
+- Breadcrumb navigation, including in the mobile app bar
+- Collapsed sidebar now provides access to the same features as the expanded sidebar
+- `Use legacy reader` setting to fall back to the previous viewer
+
+### Changed
+
+- App-wide UI refresh: sidebar, search bar, modals, buttons, document and folder cards
+- Search scope can be set to any ancestor folder, not just the current folder or the whole library
+- Improved accessibility of interactive controls
+
+### Fixed
+
+- Folder names containing dots are no longer truncated
+- Concurrent PDF operations could break all PDF processing until restart
+
+## [1.3.1] - Primer (2026-05-11)
+
+### Fixed
 
 - back navigation no longer disappears on smaller screens
 
