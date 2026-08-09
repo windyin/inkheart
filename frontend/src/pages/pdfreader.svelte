@@ -23,6 +23,7 @@
       max-width: 100vw;
       width: 100vw;
       height: calc(100vh - var(--app-bar-height));
+      height: calc(100dvh - var(--app-bar-height));
     }
   }
 </style>

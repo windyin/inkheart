@@ -2,6 +2,7 @@
   .library {
     width: 100%;
     height: 100vh;
+    height: 100dvh;
 
     display: grid;
     grid-template-rows: auto 1fr;
@@ -78,6 +79,7 @@
   @media (--small-viewport) {
     .library {
       height: calc(100vh - var(--app-bar-height));
+      height: calc(100dvh - var(--app-bar-height));
     }
   }
 </style>

@@ -2,6 +2,7 @@
   main {
     width: 100vw;
     height: calc(100vh);
+    height: calc(100dvh);
 
     display: flex;
     justify-content: center;

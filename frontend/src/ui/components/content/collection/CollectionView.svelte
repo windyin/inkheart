@@ -2,6 +2,7 @@
   .collection {
     width: 100%;
     height: 100vh;
+    height: 100dvh;
 
     display: grid;
     grid-template-rows: auto 1fr;
@@ -46,6 +47,7 @@
   @media (--small-viewport) {
     .collection {
       height: calc(100vh - var(--app-bar-height));
+      height: calc(100dvh - var(--app-bar-height));
     }
   }
 
@@ -54,6 +56,7 @@
     top: 5.5rem;
     width: 100%;
     max-height: calc(100vh - 5.5rem);
+    max-height: calc(100dvh - 5.5rem);
     overflow-y: auto;
     background: var(--background);
     box-shadow: var(--elevation-2);

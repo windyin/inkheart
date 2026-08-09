@@ -27,6 +27,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100dvh;
 
   overflow: hidden !important;
 }
@@ -45,6 +46,7 @@ h1 {
 #app {
   text-align: center;
   height: 100vh;
+  height: 100dvh;
 }
 
 button {

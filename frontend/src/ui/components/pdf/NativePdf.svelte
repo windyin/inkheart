@@ -24,16 +24,20 @@
     min-height: 0;
   }
 
-  .reader-bar-wrap {
-    overflow: hidden;
+  .reader-bar-wrap.collapsible {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 6;
 
-    max-height: 36px;
+    transform: translateY(0);
 
-    transition: max-height 200ms ease;
+    transition: transform 100ms ease;
   }
 
-  .reader-bar-wrap.collapsed {
-    max-height: 0;
+  .reader-bar-wrap.collapsible.collapsed {
+    transform: translateY(-100%);
   }
 
   .reader-bar-handle {
@@ -132,6 +136,11 @@
 
   .viewer-container::-webkit-scrollbar-thumb:hover {
     background: var(--text-color-light);
+  }
+
+  /* space for the reader bar */
+  .native-pdf.collapsible-bar .viewer-container {
+    padding-top: 36px;
   }
 
   .native-pdf.hand-cursor .viewer-container {
@@ -744,8 +753,13 @@
   })
 </script>
 
-<div class="native-pdf" class:hand-cursor="{cursorMode === 'hand'}" class:panning="{panning}">
-  <div class="reader-bar-wrap" class:collapsed="{collapsibleBar && !$showToolbar}">
+<div
+  class="native-pdf"
+  class:hand-cursor="{cursorMode === 'hand'}"
+  class:panning="{panning}"
+  class:collapsible-bar="{collapsibleBar}"
+>
+  <div class="reader-bar-wrap" class:collapsible="{collapsibleBar}" class:collapsed="{collapsibleBar && !$showToolbar}">
     <ReaderBar
       title="{docTitle}"
       mode="{mode}"
