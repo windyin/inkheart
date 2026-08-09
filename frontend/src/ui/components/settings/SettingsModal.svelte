@@ -4,6 +4,7 @@
     max-width: 90vw;
     height: 35rem;
     max-height: 80vh;
+    max-height: 80dvh;
     background: var(--card-subtle);
     border: 1px solid var(--card-contrast);
     border-radius: var(--radius-sm);
@@ -161,6 +162,7 @@
       max-width: 90vw;
       height: auto;
       max-height: 85vh;
+      max-height: 85dvh;
     }
   }
 </style>

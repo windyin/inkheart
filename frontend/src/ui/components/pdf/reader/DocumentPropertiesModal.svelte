@@ -36,6 +36,7 @@
     align-items: baseline;
 
     max-height: 70vh;
+    max-height: 70dvh;
     overflow-y: auto;
   }
 

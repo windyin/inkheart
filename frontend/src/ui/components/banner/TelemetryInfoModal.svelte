@@ -3,6 +3,7 @@
     width: 50rem;
     max-width: 90vw;
     max-height: 80vh;
+    max-height: 80dvh;
     background: var(--card-subtle);
     border: 1px solid var(--card-contrast);
     border-radius: var(--radius-sm);
@@ -86,6 +87,7 @@
     .body {
       width: 90vw;
       max-height: 85vh;
+      max-height: 85dvh;
     }
   }
 </style>

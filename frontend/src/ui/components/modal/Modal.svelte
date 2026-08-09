@@ -6,6 +6,10 @@
     padding: 0;
     border: none;
     transform: translateY(-5%);
+
+    /* override defaults */
+    max-width: calc(100vw - 2rem);
+    max-width: calc(100dvw - 2rem);
   }
 
   .modal.behind {
@@ -18,7 +22,7 @@
 
   @media (max-width: 768px) {
     .modal {
-      transform: translateY(-10%);
+      transform: none;
     }
   }
 </style>
