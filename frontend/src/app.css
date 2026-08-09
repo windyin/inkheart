@@ -30,6 +30,8 @@ body {
   min-height: 100dvh;
 
   overflow: hidden !important;
+
+  -webkit-tap-highlight-color: transparent;
 }
 
 h1 {
