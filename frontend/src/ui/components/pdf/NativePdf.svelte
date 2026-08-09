@@ -92,6 +92,10 @@
     box-shadow: 6px 0 20px rgba(0, 0, 0, 0.4);
   }
 
+  .sidebar-host.sidebar-hidden {
+    display: none;
+  }
+
   .scrim {
     position: absolute;
     inset: 0;
@@ -273,6 +277,7 @@
   let loadIndeterminate = false
   let loadError = false
   let sidebarOpen = false
+  let sidebarMounted = false
   let zoomValue = get(defaultZoomStore) as string
 
   let findOpen = false
@@ -348,6 +353,11 @@
 
   $: if (mode === 'reader') {
     setReaderContext({ title: docTitle, onBack: handleBack })
+  }
+
+  // mount on first open
+  $: if (sidebarOpen) {
+    sidebarMounted = true
   }
 
   const toggleSidebar = () => {
@@ -657,6 +667,12 @@
     eventBus.on('pagesloaded', () => {
       settleInitialPosition()
       initialPositionSettled = true
+
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(() => (sidebarMounted = true))
+      } else {
+        setTimeout(() => (sidebarMounted = true), 2000)
+      }
     })
 
     eventBus.on('pagechanging', (evt: { pageNumber: number }) => {
@@ -833,13 +849,13 @@
   {/if}
 
   <div class="reader-body">
-    {#if sidebarOpen}
-      {#if isMobile}
-        <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-        <div class="scrim" on:click="{toggleSidebar}"></div>
-      {/if}
+    {#if sidebarOpen && isMobile}
+      <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
+      <div class="scrim" on:click="{toggleSidebar}"></div>
+    {/if}
 
-      <div class="sidebar-host" class:drawer="{isMobile}">
+    {#if sidebarMounted}
+      <div class="sidebar-host" class:drawer="{isMobile}" class:sidebar-hidden="{!sidebarOpen}">
         <ReaderSidebar
           outlineNodes="{outlineNodes}"
           currentPage="{page}"
@@ -852,6 +868,8 @@
           onDownloadAttachment="{onDownloadAttachment}"
           onToggleLayer="{onToggleLayer}"
           onResetLayers="{onResetLayers}"
+          isMobile="{isMobile}"
+          onClose="{toggleSidebar}"
         />
       </div>
     {/if}

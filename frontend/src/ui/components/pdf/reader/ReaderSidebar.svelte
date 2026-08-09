@@ -32,6 +32,11 @@
   .body {
     flex: 1;
     min-height: 0;
+  }
+
+  .panel {
+    box-sizing: border-box;
+    height: 100%;
 
     overflow-y: auto;
     overflow-x: hidden;
@@ -39,20 +44,24 @@
     padding: 10px;
   }
 
-  .body::-webkit-scrollbar {
+  .panel-hidden {
+    display: none;
+  }
+
+  .panel::-webkit-scrollbar {
     width: 0.5rem;
   }
 
-  .body::-webkit-scrollbar-track {
+  .panel::-webkit-scrollbar-track {
     background: transparent;
   }
 
-  .body::-webkit-scrollbar-thumb {
+  .panel::-webkit-scrollbar-thumb {
     background: var(--card-subtle);
     border-radius: var(--radius-sm);
   }
 
-  .body::-webkit-scrollbar-thumb:hover {
+  .panel::-webkit-scrollbar-thumb:hover {
     background: var(--text-color-light);
   }
 
@@ -124,6 +133,8 @@
   export let onDownloadAttachment: (index: number) => void = () => {}
   export let onToggleLayer: (id: string) => void = () => {}
   export let onResetLayers: () => void = () => {}
+  export let isMobile = false
+  export let onClose: () => void = () => {}
 
   type Tab = 'thumbnails' | 'outline' | 'attachments' | 'layers'
 
@@ -225,18 +236,26 @@
           <Icon icon="mdi:restore" width="16" />
         </button>
       {/if}
+
+      {#if isMobile}
+        <button class="icon-btn" type="button" on:click="{onClose}" aria-label="Close sidebar" title="Close sidebar">
+          <Icon icon="mdi:close" width="16" />
+        </button>
+      {/if}
     </div>
   </div>
 
   <div class="body" bind:this="{bodyEl}">
-    {#if activeTab === 'thumbnails'}
+    <div class="panel" class:panel-hidden="{activeTab !== 'thumbnails'}">
       <ThumbnailStrip
         numPages="{numPages}"
         currentPage="{currentPage}"
         onNavigate="{onNavigatePage}"
         renderThumb="{renderThumb}"
       />
-    {:else if activeTab === 'outline'}
+    </div>
+
+    <div class="panel" class:panel-hidden="{activeTab !== 'outline'}">
       {#if outlineNodes.length > 0}
         <OutlineTree
           nodes="{outlineNodes}"
@@ -250,10 +269,18 @@
           <span>This document has no outline.</span>
         </div>
       {/if}
-    {:else if activeTab === 'attachments'}
-      <AttachmentsList attachments="{attachments}" onDownload="{onDownloadAttachment}" />
-    {:else if activeTab === 'layers'}
-      <LayersTree layers="{layers}" onToggle="{onToggleLayer}" />
+    </div>
+
+    {#if hasAttachments}
+      <div class="panel" class:panel-hidden="{activeTab !== 'attachments'}">
+        <AttachmentsList attachments="{attachments}" onDownload="{onDownloadAttachment}" />
+      </div>
+    {/if}
+
+    {#if hasLayers}
+      <div class="panel" class:panel-hidden="{activeTab !== 'layers'}">
+        <LayersTree layers="{layers}" onToggle="{onToggleLayer}" />
+      </div>
     {/if}
   </div>
 </div>
