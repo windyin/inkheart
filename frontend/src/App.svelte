@@ -195,6 +195,7 @@
   import { folderContext } from './stores/folder-context'
   import { readerContext } from './stores/reader-context'
   import LeftChevron from './ui/icons/LeftChevron.svelte'
+  import { overflowFade } from './lib/overflow-fade'
   import Breadcrumb from './ui/components/content/library/Breadcrumb.svelte'
 
   export let useAuth = false
@@ -309,7 +310,7 @@
               <LeftChevron primaryColor="var(--text-color-default)" height="1.2rem"></LeftChevron>
             </div>
 
-            <span class="bar-title">{$readerContext.title}</span>
+            <span class="bar-title" use:overflowFade>{$readerContext.title}</span>
           </div>
         {:else if $folderContext}
           <div class="bar-nav">
