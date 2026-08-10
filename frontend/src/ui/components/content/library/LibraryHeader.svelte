@@ -112,6 +112,10 @@
     white-space: nowrap;
   }
 
+  .item-title h3.hidden {
+    visibility: hidden;
+  }
+
   .item-count {
     display: none;
   }
@@ -304,7 +308,7 @@
           {/if}
 
           <div class="title-row">
-            <h3 title="{title || 'Files'}">{title || 'Files'}</h3>
+            <h3 class:hidden="{title === ''}" title="{title || 'Files'}">{title || 'Files'}</h3>
 
             {#if itemCount !== null}
               <span class="item-count">{itemCount} {itemCount === 1 ? 'item' : 'items'}</span>

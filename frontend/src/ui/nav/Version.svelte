@@ -3,13 +3,13 @@
     display: flex;
     flex-direction: column;
     color: var(--text-color-light);
-    font-size: var(--font-xs);
+    font-size: var(--font-sm);
     line-height: 1.3;
   }
 
   .version-name {
     color: var(--dark-5);
-    font-size: var(--font-2xs);
+    font-size: var(--font-xs);
   }
 
   .hidden {

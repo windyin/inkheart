@@ -94,7 +94,7 @@
     padding: 7px 2.2rem 7px 10px;
     border-radius: var(--radius-sm);
     color: var(--text-color-light);
-    font-size: var(--font-xs);
+    font-size: var(--font-sm);
     cursor: pointer;
     transition: background-color 0.1s;
   }

@@ -25,7 +25,6 @@
 
   .search:focus-within {
     border-color: var(--color-primary-400);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary-400) 22%, transparent);
   }
 
   .filter-area {

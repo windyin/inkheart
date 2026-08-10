@@ -49,7 +49,7 @@
     text-decoration: none;
     text-align: left;
     color: var(--text-color-light);
-    font-size: var(--font-xs);
+    font-size: var(--font-sm);
 
     box-sizing: border-box;
     width: 100%;
