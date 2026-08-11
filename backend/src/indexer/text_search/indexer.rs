@@ -8,7 +8,7 @@ use tantivy::{IndexWriter, Term, doc};
 
 use crate::{pdfium::bindings::BindingsWrapper, server::state::AppState};
 
-use super::{ChangeTracker, TextSearchIndex};
+use super::{ChangeTracker, TextSearchIndex, path_facet};
 
 pub enum TextIndexJob {
     IndexPdf {
@@ -46,6 +46,7 @@ fn index_pdf(
         Ok(pages) => {
             let page_count = pages.len();
             let mut indexed_pages = 0;
+            let facet = path_facet(file_path);
 
             for (page_num, page) in pages.into_iter().enumerate() {
                 if !page.content.trim().is_empty() {
@@ -58,6 +59,7 @@ fn index_pdf(
                             text_index.headings_field => page.headings,
                             text_index.bookmarks_field => page.bookmarks,
                             text_index.cover_name_field => cover_name.to_string(),
+                            text_index.path_field => facet.clone(),
                         ))
                         .ok();
 
@@ -177,35 +179,36 @@ fn extract_pdf_text(
         return Err(format!("File not found: {}", file_path));
     }
 
-    let document = pdfium
-        .0
-        .load_pdf_from_file(path, None)
-        .map_err(|e| format!("Failed to load PDF '{}': {:?}", file_path, e))?;
+    pdfium.with_pdfium(|p| -> Result<Vec<PageContent>, String> {
+        let document = p
+            .load_pdf_from_file(path, None)
+            .map_err(|e| format!("Failed to load PDF '{}': {:?}", file_path, e))?;
 
-    let bookmarks_by_page = collect_bookmarks_by_page(&document);
+        let bookmarks_by_page = collect_bookmarks_by_page(&document);
 
-    let mut pages = Vec::new();
+        let mut pages = Vec::new();
 
-    for (page_idx, page) in document.pages().iter().enumerate() {
-        let text = page
-            .text()
-            .map_err(|e| format!("Failed to get text from page: {:?}", e))?
-            .all();
+        for (page_idx, page) in document.pages().iter().enumerate() {
+            let text = page
+                .text()
+                .map_err(|e| format!("Failed to get text from page: {:?}", e))?
+                .all();
 
-        let headings = detect_headings(&text);
-        let bookmarks = bookmarks_by_page
-            .get(&(page_idx as i32))
-            .map(|titles| titles.join("\n"))
-            .unwrap_or_default();
+            let headings = detect_headings(&text);
+            let bookmarks = bookmarks_by_page
+                .get(&(page_idx as i32))
+                .map(|titles| titles.join("\n"))
+                .unwrap_or_default();
 
-        pages.push(PageContent {
-            content: text,
-            headings,
-            bookmarks,
-        });
-    }
+            pages.push(PageContent {
+                content: text,
+                headings,
+                bookmarks,
+            });
+        }
 
-    Ok(pages)
+        Ok(pages)
+    })
 }
 
 /// Walks the PDF outline and returns a map of page index to bookmark titles pointing at that page.

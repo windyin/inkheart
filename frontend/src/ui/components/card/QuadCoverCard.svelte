@@ -17,8 +17,8 @@
   .details {
     padding: 0.5rem;
     color: var(--text-color-light);
-    font-size: 1.2rem;
-    font-weight: 500;
+    font-size: var(--font-lg);
+    font-weight: var(--weight-body);
     width: calc(15rem - 1rem);
 
     display: flex;
@@ -27,8 +27,8 @@
   }
 
   .title {
-    font-size: 1rem;
-    font-weight: 500;
+    font-size: var(--font-title);
+    font-weight: var(--weight-body);
     padding-left: 0.3rem;
 
     overflow: hidden;

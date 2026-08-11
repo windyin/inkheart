@@ -26,8 +26,9 @@ export default defineConfig({
   plugins: [svelte()],
   base: process.env.BASE_PATH || './',
   publicDir: 'public',
-  optimizeDeps: { exclude: ['svelte-navigator'] },
+  optimizeDeps: { exclude: ['svelte-navigator', 'pdfjs-dist'] },
   build: {
+    target: 'esnext',
     rollupOptions: {
       output: {
         assetFileNames: (assetInfo) => {

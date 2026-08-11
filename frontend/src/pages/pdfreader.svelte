@@ -3,8 +3,6 @@
     /* max-width: calc(100vw - 5rem); */
     height: 100%;
 
-    border-left: 3px solid var(--separator-1);
-
     box-sizing: border-box;
     overflow-y: hidden;
   }
@@ -16,42 +14,30 @@
 
     display: flex;
     flex-direction: row;
-    justify-content: space-evenly;
     align-items: center;
-
-    font-size: 1.2rem;
-    font-weight: 600;
-  }
-
-  .toolbar > a div {
-    background-color: var(--foreground);
-    margin: 0.5rem;
-    padding: 0.1rem 0.3rem;
-    border-radius: 0.5rem;
-    color: var(--text-color-light);
-  }
-
-  .toolbar > a {
-    cursor: pointer;
+    gap: 0.75rem;
   }
 
   @media (--small-viewport) {
     main {
       max-width: 100vw;
       width: 100vw;
-      height: calc(100vh - 85px);
+      height: calc(100vh - var(--app-bar-height));
+      height: calc(100dvh - var(--app-bar-height));
     }
   }
 </style>
 
 <script lang="ts">
   import IframePdf from '../ui/components/pdf/IframePdf.svelte'
+  import NativePdf from '../ui/components/pdf/NativePdf.svelte'
   import EmbedModal from '../ui/components/modal/EmbedModal.svelte'
-  import { Link, link, useLocation } from 'svelte-navigator'
+  import Button from '../ui/components/button/Button.svelte'
+  import { useLocation } from 'svelte-navigator'
   import queryString from 'query-string'
   import { fileUrl } from '../utils/api'
   import { routeUrl } from '../utils/path'
-  import { loadPageProgress, savePageProgress } from '../stores/reader'
+  import { loadPageProgress, savePageProgress, useLegacyReaderStore } from '../stores/reader'
 
   export let file = ''
 
@@ -76,27 +62,35 @@
     savePageProgress(file, currentPage)
   }
 
+  $: navPreviewTitle = $location.state?.previewTitle || ''
+
   const handleEmbedClick = () => {
     modalOpen = !modalOpen
   }
 </script>
 
 <main>
-  <IframePdf file="{fileUrl(file)}" bind:page="{currentPage}" bind:previewTitle="{previewTitle}" />
-  <div class="toolbar">
-    <a use:link href="fullscreen/{file}?page={currentPage}" target="_blank"
-      ><div class="openMozviewer">Fullscreen</div></a
-    >
-
-    <!-- svelte-ignore a11y-missing-attribute -->
-    <a on:click="{handleEmbedClick}" on:keyup="{handleEmbedClick}" role="button" tabindex="-1"
-      ><div class="copyEmbedLink">Embed</div></a
-    >
-  </div>
-  <EmbedModal
-    bind:open="{modalOpen}"
-    baseUrl="{`${window.location.origin}${routeUrl(`/embed/${file}`)}`}"
-    pageNumber="{currentPage}"
-    previewText="{previewTitle}"
-  />
+  {#if $useLegacyReaderStore}
+    <IframePdf file="{fileUrl(file)}" bind:page="{currentPage}" bind:previewTitle="{previewTitle}" />
+    <div class="toolbar">
+      <Button variant="secondary" href="{`${routeUrl(`/fullscreen/${file}`)}?page=${currentPage}`}" target="_blank">
+        Fullscreen
+      </Button>
+      <Button variant="secondary" onClick="{handleEmbedClick}">Embed</Button>
+    </div>
+    <EmbedModal
+      bind:open="{modalOpen}"
+      baseUrl="{`${window.location.origin}${routeUrl(`/embed/${file}`)}`}"
+      pageNumber="{currentPage}"
+      previewText="{navPreviewTitle || previewTitle}"
+    />
+  {:else}
+    <NativePdf
+      file="{fileUrl(file)}"
+      fileId="{file}"
+      title="{navPreviewTitle}"
+      bind:page="{currentPage}"
+      mode="reader"
+    />
+  {/if}
 </main>

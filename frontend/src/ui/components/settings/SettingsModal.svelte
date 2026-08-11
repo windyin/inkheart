@@ -4,174 +4,155 @@
     max-width: 90vw;
     height: 35rem;
     max-height: 80vh;
-    background: var(--background);
-    border: 2px solid var(--card-color);
+    max-height: 80dvh;
+    background: var(--card-subtle);
+    border: 1px solid var(--card-contrast);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--elevation-2);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-
     box-sizing: border-box;
+    text-align: left;
   }
 
   .header {
-    padding: 1.5rem 2rem;
-    border-bottom: 2px solid var(--card-color);
+    padding: 20px 24px;
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--card-color);
+    flex-shrink: 0;
   }
 
   h2 {
     margin: 0;
-    font-size: 1.3rem;
-    font-weight: 400;
-    color: var(--text-color-default);
-  }
-
-  .close-button {
-    all: unset;
-    cursor: pointer;
-    color: var(--text-color-light);
-    font-size: 1.5rem;
-  }
-
-  .close-button:hover {
+    font-size: var(--font-lg);
+    font-weight: var(--weight-light);
     color: var(--text-color-default);
   }
 
   .content {
-    padding: 2rem;
+    padding: 16px 24px;
     overflow-y: auto;
     flex: 1;
-    text-align: left;
   }
 
-  .footer {
-    padding: 0 2rem 1.5rem 2rem;
+  .setting-section {
     display: flex;
-    justify-content: flex-end;
+    flex-direction: column;
   }
 
-  h3 {
-    margin: 0 0 1.25rem 0;
-    font-size: 1rem;
-    font-weight: 400;
+  .setting-section + .setting-section {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--card-color);
+  }
+
+  .setting-heading {
+    margin: 0 0 2px;
+    font-size: var(--font-sm);
+    font-weight: var(--weight-bold);
     color: var(--text-color-default);
   }
 
-  .section-header {
+  .setting-heading .qualifier {
+    margin-left: 8px;
+    font-size: var(--font-xs);
+    font-weight: var(--weight-regular);
+    color: var(--text-color-light);
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 14px 0;
+  }
+
+  .setting-row + .setting-row {
+    border-top: 1px solid var(--card-color);
+  }
+
+  .meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .meta .title {
+    font-size: var(--font-sm);
+    font-weight: var(--weight-bold);
+    color: var(--text-color-default);
+  }
+
+  .meta .description {
+    margin-top: 4px;
+    max-width: 56ch;
+    font-size: var(--font-xs);
+    line-height: 1.5;
+    color: var(--text-color-light);
+  }
+
+  .control {
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .section-header h3 {
-    margin: 0;
-  }
-
-  .browser-only {
-    font-size: 0.75rem;
-    color: var(--text-color-light);
-    font-weight: 300;
-  }
-
-  .section {
-    margin-bottom: 2rem;
+    padding-top: 2px;
   }
 
   select {
-    padding: 0.4rem 0.6rem;
-    border: 2px solid var(--separator-1);
+    height: 36px;
+    width: 184px;
+    padding: 0 38px 0 14px;
     background: var(--card-color);
+    border: 1px solid var(--card-contrast);
+    border-radius: var(--radius-sm);
     color: var(--text-color-default);
-    border-radius: 0.25rem;
-    font-size: 0.9rem;
+    font-family: var(--default-font);
+    font-size: var(--font-sm);
     cursor: pointer;
-    margin-top: 0.5rem;
-  }
-
-  select:hover {
-    border-color: var(--text-color-light);
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239394a5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
   }
 
   select:focus {
     outline: none;
-    border-color: var(--button-primary);
+    border-color: var(--color-primary-400);
   }
 
-  .setting-item {
-    display: flex;
-    gap: 0.75rem;
-    align-items: flex-start;
-    padding-left: 0.2rem;
-  }
-
-  input[type='checkbox'] {
-    width: 1.1rem;
-    height: 1.1rem;
-    margin-top: 0.15rem;
+  .learn {
+    all: unset;
+    display: inline-block;
+    margin-top: 8px;
+    font-size: var(--font-xs);
+    color: var(--color-primary-500);
+    text-decoration: underline;
     cursor: pointer;
-    accent-color: var(--button-primary);
-    flex-shrink: 0;
-    appearance: none;
-    border: 2px solid var(--separator-1);
-    background: var(--card-color);
   }
 
-  input[type='checkbox']:checked {
-    background: var(--button-primary);
-    border-color: var(--button-primary);
-  }
-
-  input[type='checkbox']:checked::after {
-    content: '✓';
-    display: block;
-    color: white;
-    font-size: 0.9rem;
-    text-align: center;
-    line-height: 1.1rem;
-  }
-
-  input[type='checkbox']:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  label {
-    flex: 1;
+  .learn:hover {
     color: var(--text-color-default);
-    font-size: 0.9rem;
-  }
-
-  input[type='checkbox']:disabled ~ div label {
-    color: var(--text-color-light);
-  }
-
-  .description {
-    margin-top: 0.4rem;
-    font-size: 0.8rem;
-    line-height: 1.5;
-    color: var(--text-color-light);
   }
 
   .loader {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 3rem 0;
+    padding: 2rem 0;
   }
 
-  .learn-more {
-    background: transparent;
-    color: var(--button-primary);
-    text-decoration: underline;
-    padding: 0.5rem 0;
-    border: none;
-    cursor: pointer;
-    font-size: 0.8rem;
+  .footer {
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid var(--card-color);
+    flex-shrink: 0;
   }
 
-  .learn-more:hover {
-    color: var(--text-color-default);
+  .footer .spacer {
+    flex: 1;
   }
 
   @media (max-width: 768px) {
@@ -180,22 +161,28 @@
       max-width: 90vw;
       height: auto;
       max-height: 85vh;
-    }
-
-    .header,
-    .content {
-      padding: 1.5rem;
+      max-height: 85dvh;
     }
   }
 </style>
 
 <script lang="ts">
   import Modal from '../modal/Modal.svelte'
+  import Icon from '@iconify/svelte'
+  import IconButton from '../button/IconButton.svelte'
+  import Toggle from '../input/Toggle.svelte'
   import { SyncLoader } from 'svelte-loading-spinners'
   import { createGetRequest, createPatchRequest } from '../../../lib/create-request'
   import { apiUrl } from '../../../utils/api'
   import TelemetryInfoModal from '../banner/TelemetryInfoModal.svelte'
-  import { progressTrackingStore, pageSpreadModeStore } from '../../../stores/reader'
+  import {
+    progressTrackingStore,
+    pageSpreadModeStore,
+    defaultZoomStore,
+    showProgressOnCoversStore,
+    useLegacyReaderStore,
+    collapsibleToolbarStore,
+  } from '../../../stores/reader'
 
   export let open = false
 
@@ -253,12 +240,10 @@
     }
   }
 
-  // Fetch settings when modal opens
   $: if (open && !initialized) {
     fetchSettings()
   }
 
-  // Update settings when telemetry checkbox changes (only after user interaction)
   $: if (initialized && telemetryEnabled !== previousTelemetryValue) {
     updateTelemetrySetting()
   }
@@ -270,77 +255,137 @@
   <div class="body">
     <div class="header">
       <h2>Settings</h2>
-      <button class="close-button" on:click="{handleClose}" aria-label="Close">×</button>
+      <IconButton onClick="{handleClose}" ariaLabel="Close">
+        <Icon icon="mdi:close" width="18" />
+      </IconButton>
     </div>
 
     <div class="content">
-      <div class="section">
-        <div class="section-header">
-          <h3>Reader</h3>
-          <span class="browser-only">(Browser only)</span>
-        </div>
+      <div class="setting-section">
+        <p class="setting-heading">Reader <span class="qualifier">(Browser only)</span></p>
 
-        <div class="setting-item">
-          <input type="checkbox" bind:checked="{$progressTrackingStore}" id="progress-tracking" />
-          <div>
-            <label for="progress-tracking">Reading progress tracking</label>
+        <div class="setting-row">
+          <div class="meta">
+            <div class="title">Reading progress tracking</div>
             <div class="description">
               Remember your reading position in each document. Progress is saved locally in your browser.
             </div>
           </div>
+          <div class="control">
+            <Toggle bind:checked="{$progressTrackingStore}" ariaLabel="Reading progress tracking" />
+          </div>
         </div>
 
-        <div class="setting-item" style="margin-top: 1rem;">
-          <div style="flex: 1;">
-            <label for="page-spread-mode">Default page spread mode</label>
-            <div class="description" style="margin-bottom: 0.5rem;">
-              Choose how pages are displayed in the reader by default.
-            </div>
-            <select id="page-spread-mode" bind:value="{$pageSpreadModeStore}">
+        <div class="setting-row">
+          <div class="meta">
+            <div class="title">Show progress on covers</div>
+            <div class="description">Display a reading meter and page position on document covers.</div>
+          </div>
+          <div class="control">
+            <Toggle bind:checked="{$showProgressOnCoversStore}" ariaLabel="Show progress on covers" />
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="meta">
+            <div class="title">Default page spread mode</div>
+            <div class="description">Choose how pages are displayed in the reader by default.</div>
+          </div>
+          <div class="control">
+            <select bind:value="{$pageSpreadModeStore}" aria-label="Default page spread mode">
               <option value="none">No spreads</option>
               <option value="odd">Odd spreads</option>
               <option value="even">Even spreads</option>
             </select>
           </div>
         </div>
+
+        <div class="setting-row">
+          <div class="meta">
+            <div class="title">Default zoom level</div>
+            <div class="description">Choose the zoom level the reader opens with by default.</div>
+          </div>
+          <div class="control">
+            <select bind:value="{$defaultZoomStore}" aria-label="Default zoom level">
+              <option value="auto">Automatic</option>
+              <option value="page-actual">Actual size</option>
+              <option value="page-fit">Page fit</option>
+              <option value="page-width">Page width</option>
+              <option value="0.5">50%</option>
+              <option value="0.75">75%</option>
+              <option value="1">100%</option>
+              <option value="1.25">125%</option>
+              <option value="1.5">150%</option>
+              <option value="2">200%</option>
+              <option value="3">300%</option>
+              <option value="4">400%</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="meta">
+            <div class="title">Collapsible reader toolbar</div>
+            <div class="description">
+              Slide the reader toolbar out of view while scrolling on small screens. Scroll up or tap the handle to
+              bring it back.
+            </div>
+          </div>
+          <div class="control">
+            <Toggle bind:checked="{$collapsibleToolbarStore}" ariaLabel="Collapsible reader toolbar" />
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="meta">
+            <div class="title">Use legacy reader</div>
+            <div class="description">
+              Open documents with the previous PDF reader. This preference is saved locally in your browser.
+            </div>
+          </div>
+          <div class="control">
+            <Toggle bind:checked="{$useLegacyReaderStore}" ariaLabel="Use legacy reader" />
+          </div>
+        </div>
       </div>
 
-      <div class="section">
-        <h3>Privacy</h3>
+      <div class="setting-section">
+        <p class="setting-heading">Privacy</p>
 
         {#if loading}
           <div class="loader">
             <SyncLoader size="3" color="var(--button-primary)" unit="rem" duration="1s" />
           </div>
         {:else}
-          <div class="setting-item">
-            <input
-              type="checkbox"
-              bind:checked="{telemetryEnabled}"
-              id="telemetry-setting"
-              disabled="{telemetryConfigOverride || loading}"
-            />
-            <div>
-              <label for="telemetry-setting">Enable Telemetry</label>
+          <div class="setting-row">
+            <div class="meta">
+              <div class="title">Enable Telemetry</div>
               <div class="description">
                 Help improve Inkheart by sending anonymous instance telemetry (version, library size range,
                 country-level location, and CPU architecture). This information helps guide development priorities and
                 understand how Inkheart is used, without tracking individual users or documents.
-                <br />
-                <button type="button" class="learn-more" on:click="{() => (showTelemetryInfo = true)}"
-                  >Learn more</button
-                >
                 {#if telemetryConfigOverride}
                   <br />
                   <strong>Note:</strong> Telemetry has been disabled in the application configuration.
                 {/if}
+                <br />
+                <button type="button" class="learn" on:click="{() => (showTelemetryInfo = true)}">Learn more</button>
               </div>
+            </div>
+            <div class="control">
+              <Toggle
+                bind:checked="{telemetryEnabled}"
+                disabled="{telemetryConfigOverride || loading}"
+                ariaLabel="Enable Telemetry"
+              />
             </div>
           </div>
         {/if}
       </div>
     </div>
+
     <div class="footer">
+      <span class="spacer"></span>
       <a href="https://ko-fi.com/U7U06VWIR" target="_blank" rel="noreferrer">
         <img
           height="36"

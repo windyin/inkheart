@@ -8,31 +8,33 @@
     flex-direction: row;
     align-items: center;
 
-    border: 3px solid var(--card-color);
+    border: 1px solid var(--card-contrast);
     background: var(--card-subtle);
     padding: 0 0.6rem 0 0.4rem;
-    border-radius: 1rem;
-    height: 3rem;
+    border-radius: var(--radius-xl);
+    height: 2.75rem;
 
     color: var(--text-color-default);
 
     transition:
-      height 100ms ease-out 0ms,
-      border 100ms ease-out 0ms;
+      border-color 140ms ease,
+      box-shadow 140ms ease;
 
     position: relative;
   }
 
   .search:focus-within {
-    border: 3px solid var(--text-color-light);
-    height: 3.5rem;
-    transition:
-      height 100ms ease-out 0ms,
-      border 100ms ease-out 0ms;
+    border-color: var(--color-primary-400);
   }
 
   .filter-area {
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .scope-anchor {
+    min-width: 0;
     display: flex;
     align-items: center;
   }
@@ -48,12 +50,12 @@
     background: none;
     border: none;
     color: var(--text-color-default);
-    font-size: 0.9rem;
+    font-size: var(--font-sm);
     font-family: inherit;
 
     padding: 0.3rem 0.5rem;
     margin-left: 0.2rem;
-    border-radius: 0.4rem;
+    border-radius: var(--radius-md);
 
     cursor: pointer;
 
@@ -120,7 +122,7 @@
     flex-shrink: 0;
     width: 1px;
     height: 1.4rem;
-    background: var(--card-color);
+    background: var(--card-contrast);
     margin: 0 0.5rem;
   }
 
@@ -136,7 +138,7 @@
     outline: none;
     color: var(--text-color-default);
 
-    font-size: 1rem;
+    font-size: var(--font-base);
   }
 
   .closeIcon {
@@ -149,7 +151,7 @@
     flex-direction: row;
     align-items: center;
 
-    font-size: 1.3rem;
+    font-size: var(--font-lg);
 
     cursor: pointer;
     pointer-events: none;
@@ -166,12 +168,15 @@
   import Icon from '@iconify/svelte'
   import SearchFilter from './SearchFilter.svelte'
   import ScopePopover from './ScopePopover.svelte'
+  import Popover from '../../../popover/Popover.svelte'
   import { searchScope } from '../../../../../stores/search-scope'
+  import type { AncestorRecord } from '../../../../../types/library-item'
 
   // Current folder context, passed in by parent so the popover knows what
   // "scope to current folder" means.
   export let currentFolderId: string = ''
   export let currentFolderName: string = ''
+  export let ancestors: AncestorRecord[] = []
 
   export let onInput = () => {}
   export let onClear = () => {}
@@ -179,7 +184,6 @@
   export let onBlur = () => {}
 
   let value = ''
-  let scopePopoverOpen = false
 
   $: scopeLabel = $searchScope.type === 'folder' ? $searchScope.folderName : 'All files'
   $: isGlobal = $searchScope.type === 'global'
@@ -188,50 +192,43 @@
     value = ''
     onClear()
   }
-
-  const toggleScopePopover = (event: Event) => {
-    event.stopPropagation()
-    scopePopoverOpen = !scopePopoverOpen
-  }
-
-  const closeScopePopover = () => {
-    scopePopoverOpen = false
-  }
-
-  const handleOutsideClick = (event: MouseEvent) => {
-    if (!scopePopoverOpen) return
-
-    const target = event.target as Element
-    if (!target.closest('.scope-label') && !target.closest('.popover')) {
-      scopePopoverOpen = false
-    }
-  }
 </script>
-
-<svelte:window on:click="{handleOutsideClick}" />
 
 <div class="search">
   <div class="filter-area">
     <SearchFilter></SearchFilter>
   </div>
 
-  <button
-    class="scope-label {scopePopoverOpen ? 'open' : ''} {isGlobal ? 'global' : ''} {value.length > 0 ? 'has-value' : ''}"
-    on:mousedown="{(e) => e.preventDefault()}"
-    on:click="{toggleScopePopover}"
-    title="Search scope: {scopeLabel}"
-    type="button"
-  >
-    <span class="scope-icon">
-      <Icon icon="{isGlobal ? 'mdi:collection' : 'carbon:folder'}" width="1rem" />
-    </span>
-    <span class="scope-name">{scopeLabel}</span>
-    <span class="scope-caret {scopePopoverOpen ? 'open' : ''}">
-      <Icon icon="mdi:chevron-down" width="1rem" />
-    </span>
-  </button>
+  <Popover strategy="fixed" placement="bottom-start" width="12rem" let:close>
+    <div slot="trigger" let:toggle let:open class="scope-anchor">
+      <button
+        class="scope-label {open ? 'open' : ''} {isGlobal ? 'global' : ''} {value.length > 0 ? 'has-value' : ''}"
+        on:mousedown="{(e) => e.preventDefault()}"
+        on:click="{toggle}"
+        title="Search scope: {scopeLabel}"
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded="{open}"
+      >
+        <span class="scope-icon">
+          <Icon icon="{isGlobal ? 'mdi:collection' : 'carbon:folder'}" width="1rem" />
+        </span>
+        <span class="scope-name">{scopeLabel}</span>
+        <span class="scope-caret {open ? 'open' : ''}">
+          <Icon icon="mdi:chevron-down" width="1rem" />
+        </span>
+      </button>
 
-  <div class="divider"></div>
+      <div class="divider"></div>
+    </div>
+
+    <ScopePopover
+      currentFolderId="{currentFolderId || null}"
+      currentFolderName="{currentFolderName}"
+      ancestors="{ancestors}"
+      close="{close}"
+    />
+  </Popover>
 
   <input
     bind:value="{value}"
@@ -252,12 +249,4 @@
   >
     <Icon icon="ion:close" />
   </div>
-
-  {#if scopePopoverOpen}
-    <ScopePopover
-      currentFolderId="{currentFolderId || null}"
-      currentFolderName="{currentFolderName}"
-      onClose="{closeScopePopover}"
-    />
-  {/if}
 </div>

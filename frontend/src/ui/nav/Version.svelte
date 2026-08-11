@@ -1,20 +1,15 @@
 <style>
   .version {
-    width: 100%;
     display: flex;
     flex-direction: column;
-    align-items: center;
-
     color: var(--text-color-light);
-  }
-
-  .version-number {
-    font-size: 1rem;
+    font-size: var(--font-sm);
+    line-height: 1.3;
   }
 
   .version-name {
-    font-size: 0.85rem;
-    opacity: 0.8;
+    color: var(--dark-5);
+    font-size: var(--font-xs);
   }
 
   .hidden {

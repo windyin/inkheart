@@ -1,12 +1,24 @@
 use std::{
     env::current_dir,
     path::{Path, PathBuf},
-    sync::{Arc, OnceLock},
+    sync::{Arc, Mutex, OnceLock},
 };
 
 use pdfium_render::prelude::Pdfium;
 
-pub struct BindingsWrapper(pub Pdfium);
+/// make sure we can lock the pdfium instance across threads.
+pub struct BindingsWrapper(Mutex<Pdfium>);
+
+impl BindingsWrapper {
+    pub fn with_pdfium<R>(&self, f: impl FnOnce(&Pdfium) -> R) -> R {
+        let guard = self
+            .0
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+
+        f(&guard)
+    }
+}
 
 static PDFIUM_INSTANCE: OnceLock<Arc<BindingsWrapper>> = OnceLock::new();
 
@@ -34,7 +46,7 @@ pub fn init_pdfium() -> Arc<BindingsWrapper> {
                 Err(error) => panic!("Failed to load Pdfium library! {}", error),
             };
 
-            Arc::new(BindingsWrapper(Pdfium::new(bindings)))
+            Arc::new(BindingsWrapper(Mutex::new(Pdfium::new(bindings))))
         })
         .clone()
 }

@@ -1,99 +1,144 @@
 <style>
   .body {
-    width: 30rem;
+    width: 34.5rem;
     max-width: 90vw;
-    color: var(--text-color-default);
+    background: var(--card-subtle);
+    border: 1px solid var(--card-contrast);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--elevation-2);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    justify-content: space-evenly;
-    align-items: start;
-    padding: 2rem;
-    background-color: var(--background);
-    border: 2px solid var(--card-color);
-
     box-sizing: border-box;
-  }
-
-  .form-field {
     text-align: left;
-    width: 100%;
-    margin-bottom: 1rem;
   }
 
-  .form-field label {
-    display: block;
-    margin-left: 0.2rem;
-    font-size: 1rem;
-    margin-bottom: 0.2rem;
+  .header {
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--card-color);
   }
 
-  .form-field input {
-    height: 2rem;
-    width: calc(100% - 1rem);
-    background-color: var(--card-color);
-    border-radius: 0.3rem;
-    border: 0.13rem solid var(--separator-1);
+  h2 {
+    margin: 0;
+    font-size: var(--font-md);
+    font-weight: var(--weight-light);
     color: var(--text-color-default);
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
   }
 
-  .form-field input:read-only {
+  .content {
+    padding: 20px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .embed-row {
+    display: grid;
+    grid-template-columns: 104px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  label {
+    font-size: var(--font-sm);
+    font-weight: var(--weight-bold);
+    color: var(--text-color-default);
+  }
+
+  input {
+    width: 100%;
+    height: 36px;
+    padding: 0 14px;
+    background: var(--card-color);
+    border: 1px solid var(--card-contrast);
+    border-radius: var(--radius-sm);
+    color: var(--text-color-default);
+    font-size: var(--font-sm);
+    box-sizing: border-box;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--color-primary-400);
+  }
+
+  input.readonly {
+    background: var(--background);
     color: var(--text-color-light);
   }
 
-  .embed-footer {
-    margin-top: 2rem;
+  .stepper {
+    position: relative;
+  }
+
+  .stepper input {
+    padding-right: 34px;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .stepper input::-webkit-outer-spin-button,
+  .stepper input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .stepper .stepper-buttons {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
     display: flex;
-    justify-content: space-between;
-    margin-bottom: 0;
+    flex-direction: column;
+    gap: 2px;
   }
 
-  button {
-    cursor: pointer;
-    border: 0;
-    border-radius: 0.3rem;
-    font-weight: 600;
-    width: auto;
-    padding: 0.5rem 1rem;
-    line-height: 1.1rem;
-    box-shadow: var(--elevation-1);
-    transition: 0.2s;
-  }
-
-  .embed-btn {
-    color: var(--text-color-contrast);
-    background-color: var(--button-primary);
-    border: 0.15rem solid var(--button-primary);
-  }
-
-  .cancel-btn {
+  .stepper .stepper-buttons button {
+    all: unset;
+    width: 22px;
+    height: 15px;
+    border-radius: var(--radius-xs);
+    background: var(--card-contrast);
     color: var(--text-color-default);
-    background-color: var(--button-secondary);
-    border: 0.15rem solid var(--separator-1);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .cancel-btn:hover {
-    box-shadow: 0 0 0.2rem var(--separator-1);
+  .stepper .stepper-buttons button:hover {
+    background: var(--dark-5);
   }
 
-  .embed-btn:hover {
-    box-shadow: 0 0 0.5rem var(--separator-1);
+  .embed-output {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding-top: 20px;
+    border-top: 1px solid var(--card-color);
+  }
+
+  .embed-output input {
+    flex: 1;
+    min-width: 0;
   }
 
   @media (max-width: 768px) {
     .body {
       width: 90vw;
-      padding: 1.5rem;
-    }
-
-    .embed-footer {
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    button {
-      width: 100%;
     }
   }
 </style>
@@ -102,6 +147,9 @@
   import { toast } from '@zerodevx/svelte-toast'
   import { copyTextToClipboard } from '../../../lib/copy-to-clipboard'
   import Modal from './Modal.svelte'
+  import Button from '../button/Button.svelte'
+  import IconButton from '../button/IconButton.svelte'
+  import Icon from '@iconify/svelte'
 
   export let open = false
 
@@ -120,25 +168,51 @@
     copyTextToClipboard(url)
     toast.push('Link copied!')
   }
+
+  const increment = () => {
+    pageNumber = (pageNumber || 0) + 1
+  }
+
+  const decrement = () => {
+    pageNumber = Math.max(1, (pageNumber || 1) - 1)
+  }
 </script>
 
 <Modal bind:open="{open}">
   <div class="body">
-    <div class="form-field">
-      <label for="embed-page-number">Page Number</label>
-      <input id="embed-page-number" type="number" min="1" bind:value="{pageNumber}" />
+    <div class="header">
+      <h2>Embed</h2>
+      <IconButton onClick="{handleClose}" ariaLabel="Close">
+        <Icon icon="mdi:close" width="18" />
+      </IconButton>
     </div>
-    <div class="form-field">
-      <label for="embed-page-number">Preview Text</label>
-      <input id="embed-page-number" bind:value="{previewText}" />
-    </div>
-    <div class="form-field">
-      <label for="embed-page-number">Url</label>
-      <input id="embed-url" value="{url}" readonly />
-    </div>
-    <div class="form-field embed-footer">
-      <button class="embed-btn" on:click="{handleCopy}">Copy Embed Link</button>
-      <button class="cancel-btn" on:click="{handleClose}">Close</button>
+
+    <div class="content">
+      <div class="embed-row">
+        <div class="field">
+          <label for="embed-page-number">Page Number</label>
+          <div class="stepper">
+            <input id="embed-page-number" type="number" min="1" bind:value="{pageNumber}" />
+            <div class="stepper-buttons">
+              <button type="button" aria-label="Increase page" on:click="{increment}">
+                <Icon icon="mdi:chevron-up" width="14" />
+              </button>
+              <button type="button" aria-label="Decrease page" on:click="{decrement}">
+                <Icon icon="mdi:chevron-down" width="14" />
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="embed-preview-text">Preview Text</label>
+          <input id="embed-preview-text" bind:value="{previewText}" />
+        </div>
+      </div>
+
+      <div class="embed-output">
+        <input class="readonly" value="{url}" readonly aria-label="Embed link" />
+        <Button variant="primary" onClick="{handleCopy}">Copy Embed Link</Button>
+      </div>
     </div>
   </div>
 </Modal>

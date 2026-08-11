@@ -16,15 +16,13 @@
 
     background: var(--background);
     box-shadow: var(--elevation-1);
-
-    transition: height 100ms ease 0ms;
   }
 
   .toolbar-handle {
     display: none;
 
     max-height: 2rem;
-    font-size: 1.8rem;
+    font-size: var(--font-3xl);
 
     height: 2rem;
 
@@ -76,10 +74,50 @@
     cursor: pointer;
   }
 
+  .item-title .back-button.hidden {
+    visibility: hidden;
+  }
+
+  .title-stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    gap: 0.15rem;
+
+    min-width: 0;
+    overflow: hidden;
+
+    text-align: left;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: baseline;
+
+    min-width: 0;
+  }
+
+  .crumb-spacer {
+    font-size: var(--font-xs);
+  }
+
   .item-title h3 {
+    margin: 0;
+
+    min-width: 0;
+
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .item-title h3.hidden {
+    visibility: hidden;
+  }
+
+  .item-count {
+    display: none;
   }
 
   h3:focus {
@@ -98,39 +136,84 @@
 
   .buttons {
     display: flex;
+    align-items: center;
+    gap: 0.5rem;
     margin-left: 1rem;
   }
 
   .view-options {
-    margin-left: 1rem;
+    display: flex;
   }
 
   @media (--medium-viewport) {
-    .item-title {
-      display: none;
+    .collapse-shell {
+      display: grid;
+      grid-template-rows: 1fr;
+
+      transition: grid-template-rows 100ms ease;
+    }
+
+    .collapse-shell.hide {
+      grid-template-rows: 0fr;
     }
 
     .header {
-      grid-template-columns: 1fr;
-      grid-template-areas: 'main';
+      display: flex;
+      flex-direction: column;
+
+      height: auto;
+      min-height: 0;
+
+      overflow: hidden;
+    }
+
+    .item-title {
+      margin: 0 2rem;
+      padding-top: 1rem;
+
+      align-items: flex-end;
+    }
+
+    .title-stack {
+      flex: 1;
+    }
+
+    .item-title.empty {
+      display: none;
+    }
+
+    .item-title .back-button {
+      margin-right: 0.6rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .item-title h3 {
+      font-size: var(--font-md);
+      font-weight: var(--weight-regular);
+    }
+
+    .item-count {
+      display: block;
+
+      margin-left: auto;
+      padding-left: 0.75rem;
+
+      flex-shrink: 0;
+
+      font-size: var(--font-xs);
+      color: var(--text-color-light);
     }
 
     .header-main {
       margin: 0 2rem;
+      padding: 1.375rem 0;
+
       justify-content: space-between;
     }
 
     .search {
       margin-left: 0rem;
       max-width: none;
-    }
-
-    .header.hide {
-      overflow: hidden;
-
-      height: 0rem;
-
-      transition: height 100ms ease 0ms;
     }
 
     .toolbar-handle {
@@ -151,17 +234,12 @@
   }
 
   @media (--small-viewport) {
+    .item-title {
+      display: none;
+    }
+
     .header-main {
       margin: 0 1rem;
-    }
-
-    .search {
-      max-width: 12rem;
-      transition: max-width 200ms ease;
-    }
-
-    .search:focus-within {
-      max-width: 100%;
     }
 
     .hide-small {
@@ -176,9 +254,13 @@
   import SortMenu from './sort/SortMenu.svelte'
   import ViewMenu from './view-options/ViewMenu.svelte'
   import LeftChevron from '../../../icons/LeftChevron.svelte'
+  import Breadcrumb from './Breadcrumb.svelte'
+  import type { AncestorRecord } from '../../../../types/library-item'
 
   export let title = ''
   export let currentFolderId: string = ''
+  export let ancestors: AncestorRecord[] = []
+  export let itemCount: number | null = null
 
   export let onSearchChange
   export let onClear
@@ -204,31 +286,52 @@
 </script>
 
 <div class="wrapper">
-  <div class="header" class:hide="{!showToolbar}">
-    <div class="item-title">
-      {#if title !== ''}
+  <div class="collapse-shell" class:hide="{!showToolbar}">
+    <div class="header">
+      <div class="item-title" class:empty="{title === ''}">
         <!-- svelte-ignore a11y-click-events-have-key-events -->
-        <div class="back-button" on:click="{onBack}" role="button" tabindex="-1">
+        <div
+          class="back-button"
+          class:hidden="{title === ''}"
+          on:click="{onBack}"
+          role="button"
+          tabindex="-1"
+        >
           <LeftChevron primaryColor="var(--text-color-default)" height="var(--btn-height)"></LeftChevron>
         </div>
-      {/if}
 
-      <h3 title="{title}">{title}</h3>
-    </div>
-    <div class="header-main">
-      <div class="search">
-        <SearchBox
-          currentFolderId="{currentFolderId}"
-          currentFolderName="{title}"
-          onInput="{onSearchChange}"
-          onClear="{onClear}"
-          onFocus="{onFocus}"
-          onBlur="{onBlur}"
-        ></SearchBox>
+        <div class="title-stack">
+          {#if title !== ''}
+            <Breadcrumb ancestors="{ancestors}" />
+          {:else}
+            <div class="crumb-spacer" aria-hidden="true">&nbsp;</div>
+          {/if}
+
+          <div class="title-row">
+            <h3 class:hidden="{title === ''}" title="{title || 'Files'}">{title || 'Files'}</h3>
+
+            {#if itemCount !== null}
+              <span class="item-count">{itemCount} {itemCount === 1 ? 'item' : 'items'}</span>
+            {/if}
+          </div>
+        </div>
       </div>
-      <div class="buttons {searchFocused ? 'hide-small' : ''}">
-        <SortMenu sortableProps="{sortableProps}"></SortMenu>
-        <div class="view-options"><ViewMenu withHeader="{title !== ''}"></ViewMenu></div>
+      <div class="header-main">
+        <div class="search">
+          <SearchBox
+            currentFolderId="{currentFolderId}"
+            currentFolderName="{title}"
+            ancestors="{ancestors}"
+            onInput="{onSearchChange}"
+            onClear="{onClear}"
+            onFocus="{onFocus}"
+            onBlur="{onBlur}"
+          ></SearchBox>
+        </div>
+        <div class="buttons {searchFocused ? 'hide-small' : ''}">
+          <SortMenu sortableProps="{sortableProps}"></SortMenu>
+          <div class="view-options"><ViewMenu withHeader="{title !== ''}"></ViewMenu></div>
+        </div>
       </div>
     </div>
   </div>

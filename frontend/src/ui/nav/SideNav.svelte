@@ -9,13 +9,16 @@
     height: 100%;
     width: 13rem;
     position: relative;
+    box-sizing: border-box;
+    overflow: hidden;
 
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas: 'top' 'nav' 'version';
+    display: flex;
+    flex-direction: column;
 
-    background-color: var(--foreground);
-    box-shadow: var(--elevation-2);
+    padding: 16px 12px 14px;
+
+    background-color: var(--card-subtle);
+    border-right: 1px solid var(--card-color);
 
     transition: width 100ms ease-in-out;
   }
@@ -27,51 +30,68 @@
     transition: transform 50ms linear;
   }
 
-  h2 {
-    margin: 0;
-    padding: 0 1rem 1rem 1rem;
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 8px 16px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--card-color);
   }
 
-  .nav nav {
-    grid-area: nav;
+  h2 {
+    margin: 0;
+    font-size: var(--font-md);
+    font-weight: var(--weight-wordmark);
+    letter-spacing: var(--tracking-wordmark);
+    color: var(--text-color-default);
+    white-space: nowrap;
+    overflow: hidden;
+    transition: opacity 80ms ease 70ms;
+  }
+
+  .collapse-btn {
+    all: unset;
+    cursor: pointer;
+    color: var(--text-color-light);
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-md);
+  }
+
+  .collapse-btn:hover {
+    color: var(--text-color-default);
+  }
+
+  nav {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
     display: flex;
     flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
+  }
+
+  .footer {
+    margin-top: auto;
+    padding: 14px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    color: var(--text-color-light);
+    text-align: center;
   }
 
   .version-wrapper {
-    grid-area: version;
-    padding: 2rem;
-    margin-bottom: 1rem;
+    align-self: center;
   }
 
-  .separator {
-    border-bottom: 1px solid var(--separator-1);
-    margin-bottom: 1rem;
-    width: 80%;
-    margin-left: 10%;
-    overflow: hidden;
-  }
-
-  .topbar {
-    grid-area: top;
-
-    width: 100%;
-
-    display: flex;
-    flex-direction: column;
-    align-items: end;
-  }
-
-  .toggleOpen {
-    all: unset; /* Resets all inherited and default button styles */
-    cursor: pointer; /* Ensures the pointer cursor is still applied */
-    font-size: 1.5rem; /* Optional: Custom font size */
-    color: inherit; /* Ensures the button text inherits the parent's color */
-
-    font-size: 1.5rem;
-    margin-right: 1rem;
+  .settings-wrapper {
+    align-self: flex-end;
+    margin-top: 16px;
   }
 
   .collapsed {
@@ -82,59 +102,52 @@
   }
 
   .collapsed nav {
-    width: 4rem;
-    opacity: 0;
-  }
-
-  .collapsed .topbar {
-    align-items: center;
-    width: 4rem;
-  }
-
-  .collapsed .toggleOpen {
-    margin: 0;
-  }
-
-  .collapsed .version-wrapper {
-    width: 4rem;
-    padding: 2rem 0;
-    margin-bottom: 0;
-  }
-
-  .logo {
-    width: 3rem;
-    margin-top: 0.5rem;
     display: none;
   }
 
-  .collapsed .logo {
-    display: block;
+  .collapsed .header {
+    justify-content: center;
+    padding: 2px 0 8px;
+    margin-bottom: 0;
+    border-bottom: none;
+  }
+
+  .collapsed .header h2 {
+    width: 0;
+    opacity: 0;
+    transition: opacity 60ms ease;
+  }
+
+  .collapsed .footer {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .collapsed .settings-wrapper {
+    align-self: center;
   }
 
   @media (--small-viewport) {
-    h2,
-    .separator {
-      display: none;
-    }
-
     .nav {
       position: fixed;
-      height: calc(100% - 3.5rem);
+      height: calc(100% - var(--app-bar-height));
       /* for mobile open and close*/
       transform: translateX(-13rem);
 
       transition: transform 50ms linear;
     }
 
-    .topbar {
+    .header {
       display: none;
     }
   }
 </style>
 
 <script lang="ts">
+  import Icon from '@iconify/svelte'
   import SettingsButton from '../components/settings/SettingsButton.svelte'
   import Version from './Version.svelte'
+  import SidebarRail from './SidebarRail.svelte'
 
   export let open
   export let isOpen = true
@@ -148,24 +161,21 @@
 
 <div class="container">
   <div class="nav" class:open="{open}" class:collapsed="{collapseSideBar}">
-    <div class="topbar">
-      <button class="toggleOpen" on:click="{toggleSidebar}">
-        {#if isOpen}
-          «
-        {:else}
-          »
-        {/if}
+    <div class="header">
+      <h2>Inkheart</h2>
+      <button class="collapse-btn" on:click="{toggleSidebar}" aria-label="Collapse sidebar">
+        <Icon icon="{isOpen ? 'mdi:chevron-left' : 'mdi:chevron-right'}" />
       </button>
-      <img alt="logo" class="logo" src="static/logo.png" />
     </div>
     <nav>
-      <h2>Inkheart</h2>
-      <div class="separator"></div>
-      <slot isOpen="{isOpen}" />
+      <slot expanded="{!collapseSideBar}" />
     </nav>
-    <div class="version-wrapper">
-      <Version compact="{collapseSideBar}"></Version>
+    {#if collapseSideBar}
+      <SidebarRail />
+    {/if}
+    <div class="footer">
+      <div class="version-wrapper"><Version /></div>
+      <div class="settings-wrapper"><SettingsButton /></div>
     </div>
-    <SettingsButton compact="{collapseSideBar}" />
   </div>
 </div>

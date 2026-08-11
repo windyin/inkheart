@@ -1,24 +1,16 @@
 <style>
-  .settings-container {
-    position: absolute;
-    bottom: 1rem;
-    right: 1rem;
-    transition: all 0.2s;
-  }
-
-  .settings-container.compact {
-    right: 50%;
-    transform: translateX(50%);
-  }
-
   .settings-icon {
     all: unset;
     cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     color: var(--text-color-light);
-    font-size: 1.5rem;
+    font-size: var(--font-base);
+  }
+
+  .settings-icon:hover {
+    color: var(--text-color-default);
   }
 </style>
 
@@ -35,10 +27,8 @@
   }
 </script>
 
-<div class="settings-container" class:compact="{compact}">
-  <button class="settings-icon" on:click="{handleClick}" aria-label="Settings">
-    <Icon icon="mdi:cog" />
-  </button>
-</div>
+<button class="settings-icon" on:click="{handleClick}" aria-label="Settings">
+  <Icon icon="mdi:cog" />
+</button>
 
 <SettingsModal bind:open="{settingsOpen}" />

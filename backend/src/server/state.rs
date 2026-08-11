@@ -124,6 +124,12 @@ impl AppState {
         let data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
         Ok((data.text_index_total, data.text_index_processed))
     }
+
+    pub fn set_lookup(&self, lookup: LookupMap) -> io::Result<()> {
+        let mut data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
+        data.lookup_table = lookup;
+        Ok(())
+    }
 }
 
 impl Deref for AppState {

@@ -72,41 +72,60 @@ fn extract_pdf_page(
         return Err(format!("File not found: {}", file_path));
     }
 
-    let document = pdfium
-        .0
-        .load_pdf_from_file(Path::new(file_path), None)
-        .map_err(|e| format!("Failed to load PDF '{}': {:?}", file_path, e))?;
+    pdfium.with_pdfium(|p| -> Result<(), String> {
+        let document = p
+            .load_pdf_from_file(Path::new(file_path), None)
+            .map_err(|e| format!("Failed to load PDF '{}': {:?}", file_path, e))?;
 
-    let page_count = document.pages().len();
-    if page_index >= page_count {
-        return Err(format!(
-            "Page index {} out of range (PDF has {} pages)",
-            page_index, page_count
-        ));
-    }
+        let page_count = document.pages().len();
+        if page_index >= page_count {
+            return Err(format!(
+                "Page index {} out of range (PDF has {} pages)",
+                page_index, page_count
+            ));
+        }
 
-    let render_config = PdfRenderConfig::new()
-        .set_target_width(width)
-        .set_maximum_height(height)
-        .rotate_if_landscape(PdfPageRenderRotation::Degrees90, true);
+        let render_config = PdfRenderConfig::new()
+            .set_target_width(width)
+            .set_maximum_height(height)
+            .rotate_if_landscape(PdfPageRenderRotation::Degrees90, true);
 
-    let _page = document
-        .pages()
-        .get(page_index)
-        .map_err(|e| format!("Failed to get page {}: {:?}", page_index, e))?;
+        let _page = document
+            .pages()
+            .get(page_index)
+            .map_err(|e| format!("Failed to get page {}: {:?}", page_index, e))?;
 
-    let dynamic_image = _page
-        .render_with_config(&render_config)
-        .map_err(|e| format!("Failed to render page: {:?}", e))?
-        .as_image()
-        .map_err(|e| format!("Failed to convert render to image: {:?}", e))?;
+        let dynamic_image = _page
+            .render_with_config(&render_config)
+            .map_err(|e| format!("Failed to render page: {:?}", e))?
+            .as_image()
+            .map_err(|e| format!("Failed to convert render to image: {:?}", e))?;
 
-    let rgb_image = dynamic_image.to_rgb8();
-    rgb_image
-        .save_with_format(output, image::ImageFormat::Jpeg)
-        .map_err(|e| format!("Failed to save image to {:?}: {}", output, e))?;
+        let rgb_image = dynamic_image.to_rgb8();
+        rgb_image
+            .save_with_format(output, image::ImageFormat::Jpeg)
+            .map_err(|e| format!("Failed to save image to {:?}: {}", output, e))?;
+
+        Ok(())
+    })?;
 
     Ok(())
+}
+
+pub fn count_pdf_pages(file_path: &String, pdfium: Arc<BindingsWrapper>) -> Result<u32, String> {
+    let path = Path::new(file_path);
+
+    if !path.exists() {
+        return Err(format!("File not found: {}", file_path));
+    }
+
+    pdfium.with_pdfium(|p| -> Result<u32, String> {
+        let document = p
+            .load_pdf_from_file(path, None)
+            .map_err(|e| format!("Failed to load PDF '{}': {:?}", file_path, e))?;
+
+        Ok(document.pages().len() as u32)
+    })
 }
 
 #[cfg(test)]

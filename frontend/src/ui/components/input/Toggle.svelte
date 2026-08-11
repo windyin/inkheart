@@ -25,7 +25,7 @@
     bottom: 0;
     background-color: var(--card-color);
     border: 0.15rem solid var(--separator-1);
-    border-radius: 1.5rem;
+    border-radius: var(--radius-xl);
     transition: all 0.2s ease;
   }
 
@@ -37,7 +37,7 @@
     left: 0.15rem;
     bottom: 0.1rem;
     background-color: var(--text-color-light);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     transition: all 0.2s ease;
   }
 

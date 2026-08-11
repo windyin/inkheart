@@ -1,12 +1,16 @@
 <section>
   <p align="center">
-      <img src="frontend/public/static/logo.png" alt="Inkheart logo" width="200" height="200">
+      <img src="frontend/public/static/logo.svg" alt="Inkheart logo" width="200" height="200">
   </p>
 
   <h3 align="center">Inkheart</h3>
 
   <p align="center">
     A self-hosted PDF library indexer and reader.
+  </p>
+
+  <p align="center">
+    <a href="https://ko-fi.com/U7U06VWIR/posts"><img src="https://img.shields.io/badge/Ko--fi-Follow_for_updates-FF5E5B?logo=kofi&logoColor=white" alt="Follow development updates on Ko-fi"></a>
   </p>
 </section>
 <br><br>
@@ -15,26 +19,19 @@
     <img src="screenshots/example.png" alt="example screenshot">
 </p>
 
-## Built with
+## About
 
-<p align="center">
-  <a href="https://www.rust-lang.org/">
-    <img src="https://cdn.worldvectorlogo.com/logos/rust.svg" alt="Rust" width="41">
-  </a>
-  <a href="https://svelte.dev/">
-    <img src="https://cdn.worldvectorlogo.com/logos/svelte-1.svg" alt="Svelte" width="35">
-  </a>
-  <a href="https://www.docker.com/">
-    <img src="https://cdn.worldvectorlogo.com/logos/docker-4.svg" alt="Docker" width="41">
-  </a>
-  <a href="https://mozilla.github.io/pdf.js/">
-    <img src="https://mozilla.github.io/pdf.js/images/logo.svg" alt="Docker" width="41">
-  </a>
-</p>
+Inkheart is a lightweight self-hosted PDF library, designed with simplicity as the main concern. Documents are indexed as a folder tree, preserving the structure of the library as it exists on disk, and a text index is compiled for full-text search. No database is used to store any metadata about the documents.
+
+It is deliberately not a full e-book library manager, a use-case already served well by other applications like Komga, Kavita, or BookOrbit. The goal of Inkheart is to handle PDFs and to do so well, and to remain a lightweight and focused tool.
 
 ## Project Status
 
-Inkheart is considered **stable**, and I am confident enough in its current state to bump the version to 1.0.0. I use it regularly for my own reading and reference. Bug reports, issue submissions, and feature requests are welcome, and I try to respond to them in a timely manner. However, please note that this is a personal side project among several others, and my motivation to work on it comes and goes. As a result, **new features or enhancements may take time** (or may not happen at all). Thanks for your understanding!
+Inkheart is considered **stable**. I use it regularly for my own reading and reference.
+
+Since the app in its current state already meets my own needs, feature requests are the main way new features get added. Several recent features have started as user requests. If there's something you want Inkheart to do (multi-user support, for example, is on the table if people ask for it), open an issue. Native (non-Docker) builds remain on the wishlist but are not actively planned.
+
+However, please note that this is a personal side project among several others, and my motivation to work on it comes and goes. As a result, **new features or enhancements may take time** (or may not happen at all). Bug reports are welcome, and I try to respond to them in a timely manner. Thanks for your understanding!
 
 ## Platform Support
 
@@ -48,15 +45,15 @@ Docker will automatically pull the correct image for your platform.
 ## Features
 
 - Filesystem based navigation
-- Embedded PDF.js reader
+- Integrated PDF reader built on PDF.js
 - Direct linking to specific pages
+- Embeddable reader
 - Reading progress tracking with automatic page position saving
-- Configurable page spread mode (single page, odd spreads, even spreads)
 - Collections for organizing PDFs into custom groups
 - Pinned folders for quick sidebar access
+- Filename and full-text search across PDF content
 - Optional authentication via Firebase Auth with whitelisting
 - Light and dark color themes
-- Filename and full-text search across PDF content
 
 ## Privacy & Telemetry
 
@@ -87,7 +84,7 @@ Telemetry is **enabled by default** but easily disabled:
 
 - **Before deployment:** Set `TELEMETRY_ENABLED=false` in config
 - **On first access:** Click "Disable" in the consent banner
-- **After setup:** Toggle off in Settings → Privacy
+- **After setup:** Toggle off in Settings -> Privacy
 
 **For developers:**
 
@@ -102,10 +99,6 @@ cargo build --release --no-default-features
 - Does not store metadata
 - File index is stored in-memory and may scale poorly for very large libraries
 - Full-text indexing extracts text from every page of every PDF on first scan, which can be slow for large libraries (subsequent scans only re-process changed files)
-
-## Why does this exist?
-
-Considering the amount of other self-hosted PDF/E-book applications with more features (Paperless-ngx, Kavita, Komga, etc), why make this? Aside from it being a fun project, I also felt most of the existing applications were overkill for my needs, I mainly need to be able to link to a page in a PDF from Notion.so, and I have some PDFs that are too large to be viewed by Google Drive's built in reader. So having a light weight, simple, hosting solution was all I needed.
 
 ## Setup with Docker Compose
 
@@ -246,9 +239,7 @@ When `TEXT_INDEX_ENABLED` is on (default), the application also extracts text fr
 
 ## Authentication
 
-Inkheart has no user-based access control, it treats every authenticated request the same. Because of that, you can put Inkheart behind any external authentication layer of your choice (Authelia, Authentik, basic auth via nginx/Caddy, a VPN, etc.) and it'll work fine. There's currently no built-in OIDC support because adding OIDC without user-based access control wouldn't add anything beyond what an external proxy already provides.
-
-The built-in Firebase Authentication is provided as a convenience for users who want a simple drop-in identity layer with optional whitelisting, but it's entirely optional. Leave the Firebase config unset and Inkheart will accept all requests, suitable for use behind your own auth proxy or on a trusted network.
+Inkheart ships with an optional authentication gate using Firebase, this is provided as a convenience for users who want something simple to drop in. It can be left unconfigured if you prefer a different authentication solution (Authelia, basic auth, a VPN, etc.). There is currently no OIDC support as Inkheart does not have any concept of multiple users, anyone who is authenticated has full access.
 
 ### Firebase Authentication
 
@@ -275,19 +266,16 @@ After signing in once you can open the Firebase Console and find the ID of the u
 
 ## Screenshots
 
-<img src="screenshots/folders.png" align="center" width="25%" alt="Folders">
-<img src="screenshots/files.png" align="center" width="25%" alt="Files">
-<img src="screenshots/reader.png" align="center" width="25%" alt="Reader">
-<img src="screenshots/opengraph-preview.png" align="center" width="25%" alt="Link Preview">
-
-## Future plans
-
-Most of the original roadmap items have been delivered. Native (non-Docker) builds are still on the wishlist but not actively planned.
-
-If there's something you'd like to see, feel free to open an issue with a feature request. As mentioned in the Project Status section above, this is a side project and my time on it ebbs and flows, but I do read every issue and weigh ideas seriously; several of the features shipped in recent versions started as user requests.
+<img src="screenshots/folders.png" align="center" width="19%" alt="Folders">
+<img src="screenshots/files.png" align="center" width="19%" alt="Files">
+<img src="screenshots/reader.png" align="center" width="19%" alt="Reader">
+<img src="screenshots/reader-spread.png" align="center" width="19%" alt="Reader Spread">
+<img src="screenshots/opengraph-preview.png" align="center" width="19%" alt="Link Preview">
 
 ## Support
 
 If Inkheart is useful to you, consider supporting development:
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/U7U06VWIR)
+
+You can also support me via [GitHub Sponsors](https://github.com/sponsors/Nystik-gh).

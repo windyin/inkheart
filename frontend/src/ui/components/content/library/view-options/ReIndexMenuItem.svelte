@@ -1,32 +1,19 @@
 <style>
-  .menu-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
-    padding-left: 0.8rem;
-    cursor: pointer;
-  }
-
-  .menu-icon {
-    width: 1.6rem;
-    height: 1.6rem;
-    font-size: 1.6rem;
-    color: var(--button-secondary);
-    display: flex;
-    align-items: center;
-    padding: 0.1rem;
-    margin-left: 0.6rem;
-    margin-right: 0.6rem;
-    cursor: pointer;
+  .lifecycle-icon {
     position: relative;
+    display: flex;
+    align-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    color: var(--button-secondary);
   }
 
   .icon-wrapper {
     position: absolute;
     top: 0;
     left: 0;
+    display: flex;
+    align-items: center;
   }
 
   .checkmark-icon {
@@ -42,6 +29,7 @@
   import { Circle } from 'svelte-loading-spinners'
   import { fade } from 'svelte/transition'
   import { get } from 'svelte/store'
+  import OptionRow from '../../../popover/OptionRow.svelte'
 
   let indexerRunning = false
   let showCheckmark = false
@@ -70,6 +58,7 @@
 
   onMount(() => {
     const initialRunning = get(IndexerWatcher)
+
     if (initialRunning) {
       indexerRunning = true
       clickable = false
@@ -101,37 +90,31 @@
 
   onDestroy(() => {
     unsubscribe()
+
     if (checkmarkTimeout) clearTimeout(checkmarkTimeout)
   })
 </script>
 
-<div
-  class="menu-row"
-  on:click="{handleClick}"
-  on:keyup="{(e) => {
-    if (e.key === 'Enter' || e.key === ' ') handleClick()
-  }}"
-  role="button"
-  tabindex="0"
->
-  <div class="menu-text">Re-index</div>
-  <div class="menu-icon">
+<OptionRow onSelect="{handleClick}">
+  Re-index
+
+  <span slot="trailing" class="lifecycle-icon">
     {#if indexerRunning}
-      <div class="icon-wrapper" transition:fade="{{ duration: 100 }}">
+      <span class="icon-wrapper" transition:fade="{{ duration: 100 }}">
         <Circle size="1.4" unit="rem" color="var(--button-primary)" />
-      </div>
+      </span>
     {/if}
 
     {#if showCheckmark}
-      <div class="icon-wrapper checkmark-icon" transition:fade="{{ duration: 300 }}">
+      <span class="icon-wrapper checkmark-icon" transition:fade="{{ duration: 300 }}">
         <Icon icon="ic:baseline-check" />
-      </div>
+      </span>
     {/if}
 
     {#if !indexerRunning && !showCheckmark}
-      <div class="icon-wrapper" transition:fade="{{ duration: 100 }}">
+      <span class="icon-wrapper" transition:fade="{{ duration: 100 }}">
         <Icon icon="ic:baseline-refresh" />
-      </div>
+      </span>
     {/if}
-  </div>
-</div>
+  </span>
+</OptionRow>
