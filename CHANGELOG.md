@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [1.4.0] - Factotum (2026-08-06)
+## [1.4.0] - Factotum (2026-08-11)
 
 ### Added
 
