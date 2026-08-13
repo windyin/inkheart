@@ -63,7 +63,7 @@ if [ $? -ne 0 ]; then
 fi
 
 echo ""
-echo "✓ AMD64 build completed successfully"
+echo "OK: AMD64 build completed successfully"
 
 echo ""
 echo "=== Saving AMD64 Image ==="
@@ -72,7 +72,7 @@ echo ""
 mkdir -p image
 
 docker save $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA > image/inkheart.tar
-echo "✓ Saved AMD64 image to image/inkheart.tar"
+echo "OK: Saved AMD64 image to image/inkheart.tar"
 
 echo ""
 echo "=== Exporting Build Artifacts ==="
@@ -94,7 +94,7 @@ echo ""
 echo "========================================="
 echo "AMD64 Build Complete"
 echo "========================================="
-echo "✓ AMD64 image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
-echo "✓ Image tar: image/inkheart.tar"
-echo "✓ Build artifacts: build/"
+echo "OK: AMD64 image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+echo "OK: Image tar: image/inkheart.tar"
+echo "OK: Build artifacts: build/"
 echo "========================================="

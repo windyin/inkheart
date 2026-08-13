@@ -61,7 +61,7 @@ if [ $? -ne 0 ]; then
 fi
 
 echo ""
-echo "✓ ARM64 build completed successfully"
+echo "OK: ARM64 build completed successfully"
 
 echo ""
 echo "=== Saving ARM64 Image ==="
@@ -70,12 +70,12 @@ echo ""
 mkdir -p image
 
 docker save $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA-arm64 > image/inkheart-arm64.tar
-echo "✓ Saved ARM64 image to image/inkheart-arm64.tar"
+echo "OK: Saved ARM64 image to image/inkheart-arm64.tar"
 
 echo ""
 echo "========================================="
 echo "ARM64 Build Complete"
 echo "========================================="
-echo "✓ ARM64 image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA-arm64"
-echo "✓ Image tar: image/inkheart-arm64.tar"
+echo "OK: ARM64 image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA-arm64"
+echo "OK: Image tar: image/inkheart-arm64.tar"
 echo "========================================="
