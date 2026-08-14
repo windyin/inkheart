@@ -10,7 +10,7 @@
   </p>
 
   <p align="center">
-    <a href="https://ko-fi.com/U7U06VWIR/posts"><img src="https://img.shields.io/badge/Ko--fi-Follow_for_updates-FF5E5B?logo=kofi&logoColor=white" alt="Follow development updates on Ko-fi"></a>
+    <a href="https://ko-fi.com/nystik/posts"><img src="https://img.shields.io/badge/Ko--fi-Follow_for_updates-FF5E5B?logo=kofi&logoColor=white" alt="Follow development updates on Ko-fi"></a>
   </p>
 </section>
 <br><br>
@@ -276,6 +276,6 @@ After signing in once you can open the Firebase Console and find the ID of the u
 
 If Inkheart is useful to you, consider supporting development:
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/U7U06VWIR)
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/nystik)
 
 You can also support me via [GitHub Sponsors](https://github.com/sponsors/Nystik-gh).
