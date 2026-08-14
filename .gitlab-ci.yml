@@ -34,12 +34,13 @@ preemptive-merge-unit-tests:
   variables:
     GIT_CHECKOUT: 'false'
     GIT_STRATEGY: 'clone'
+    GIT_DEPTH: '0'
   only:
     - merge_requests
   script:
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
-    - git merge $CI_COMMIT_SHA --allow-unrelated-histories
+    - git merge $CI_COMMIT_SHA
     - ./ci-cd/unit-tests.cicd.sh
 
 preemptive-merge-build:
@@ -49,12 +50,13 @@ preemptive-merge-build:
   variables:
     GIT_CHECKOUT: 'false'
     GIT_STRATEGY: 'clone'
+    GIT_DEPTH: '0'
   only:
     - merge_requests
   script:
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
-    - git merge $CI_COMMIT_SHA --allow-unrelated-histories
+    - git merge $CI_COMMIT_SHA
     - ./ci-cd/build-amd64.cicd.sh
     # REMOVED: mkdir -p image
     # REMOVED: docker save line
@@ -72,12 +74,13 @@ preemptive-merge-integration-tests:
   variables:
     GIT_CHECKOUT: 'false'
     GIT_STRATEGY: 'clone'
+    GIT_DEPTH: '0'
   only:
     - merge_requests
   script:
     - git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - git checkout -B $CI_MERGE_REQUEST_TARGET_BRANCH_NAME origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
-    - git merge $CI_COMMIT_SHA --allow-unrelated-histories
+    - git merge $CI_COMMIT_SHA
     - docker load -i image/inkheart.tar
     - ./ci-cd/integration-tests.cicd.sh
 
