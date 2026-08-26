@@ -178,6 +178,7 @@
   import NavItem from './ui/nav/NavItem.svelte'
   import PinnedFolders from './ui/nav/PinnedFolders.svelte'
   import Collections from './ui/nav/Collections.svelte'
+  import OpenDocuments from './ui/nav/OpenDocuments.svelte'
   import PdfReader from './pages/pdfreader.svelte'
   import CollectionPage from './pages/collection.svelte'
   import Login from './pages/login.svelte'
@@ -194,6 +195,8 @@
   import { initTextIndexToast } from './services/text-index-toast'
   import { folderContext } from './stores/folder-context'
   import { readerContext } from './stores/reader-context'
+  import { useLegacyReaderStore } from './stores/reader'
+  import ReaderTabShell from './ui/components/pdf/ReaderTabShell.svelte'
   import LeftChevron from './ui/icons/LeftChevron.svelte'
   import { overflowFade } from './lib/overflow-fade'
   import Breadcrumb from './ui/components/content/library/Breadcrumb.svelte'
@@ -346,6 +349,7 @@
               <NavItem path="{'/'}">Files</NavItem>
             </div>
             <div class="scroll-container">
+              <OpenDocuments />
               <PinnedFolders />
               <Collections />
             </div>
@@ -372,6 +376,10 @@
       <Route path="/library/:item" let:params>
         <Main directory="{params.item}" />
       </Route>
+
+      {#if logged_in && !$useLegacyReaderStore}
+        <ReaderTabShell />
+      {/if}
     </div>
     {#if showTelemetryBanner && logged_in}
       <TelemetryBanner onClose="{handleBannerClose}" />

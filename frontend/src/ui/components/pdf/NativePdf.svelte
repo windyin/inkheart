@@ -247,7 +247,6 @@
   import { getActiveTheme, updateTheme } from '../../../lib/theme'
   import { routeUrl } from '../../../utils/path'
   import { getMeta } from '../../../utils/meta'
-  import { setReaderContext, clearReaderContext } from '../../../stores/reader-context'
   import { createScrollCollapse } from '../../../lib/scroll-collapse'
 
   export let file = ''
@@ -255,6 +254,7 @@
   export let page = 1
   export let title = ''
   export let mode: 'reader' | 'fullscreen' | 'embed' = 'reader'
+  export let onTitleResolved: (title: string) => void = () => {}
 
   type ViewerModule = typeof import('pdfjs-dist/web/pdf_viewer.mjs')
 
@@ -337,6 +337,12 @@
     initialPositionSettled = true
   }
 
+  export function goToPage(pageNumber: number) {
+    if (pdfViewer && pageNumber >= 1 && pageNumber <= numPages) {
+      pdfViewer.scrollPageIntoView({ pageNumber })
+    }
+  }
+
   $: isDark =
     $selectedTheme === 'dark' ||
     ($selectedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
@@ -349,10 +355,6 @@
 
   const onMediaChange = (event: MediaQueryListEvent) => {
     isMobile = event.matches
-  }
-
-  $: if (mode === 'reader') {
-    setReaderContext({ title: docTitle, onBack: handleBack })
   }
 
   // mount on first open
@@ -738,6 +740,10 @@
       }
     }
 
+    if (docTitle) {
+      onTitleResolved(docTitle)
+    }
+
     loadFileSize(pdfDocument)
       .then((size) => {
         docProps = { ...docProps, fileSize: size }
@@ -765,7 +771,6 @@
     presentation.destroy()
     loadingTask?.destroy()
     mediaQuery?.removeEventListener('change', onMediaChange)
-    clearReaderContext()
   })
 </script>
 
