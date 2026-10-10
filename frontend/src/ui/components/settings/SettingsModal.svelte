@@ -182,6 +182,7 @@
     showProgressOnCoversStore,
     useLegacyReaderStore,
     collapsibleToolbarStore,
+    openInNewTabStore,
   } from '../../../stores/reader'
 
   export let open = false
@@ -320,6 +321,16 @@
               <option value="3">300%</option>
               <option value="4">400%</option>
             </select>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="meta">
+            <div class="title">Open documents in new tabs</div>
+            <div class="description">Automatically open documents in new reader tabs.</div>
+          </div>
+          <div class="control">
+            <Toggle bind:checked="{$openInNewTabStore}" ariaLabel="Open documents in new tabs" />
           </div>
         </div>
 

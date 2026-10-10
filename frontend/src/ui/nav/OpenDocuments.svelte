@@ -53,6 +53,11 @@
 
     box-sizing: border-box;
     width: 100%;
+    user-select: none;
+  }
+
+  .open-item.preview .open-name {
+    font-style: italic;
   }
 
   .close-btn {
@@ -94,7 +99,6 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
@@ -108,7 +112,8 @@
 <script lang="ts">
   import { useNavigate, useLocation } from 'svelte-navigator'
   import Icon from '@iconify/svelte'
-  import { openTabs, setActive, closeTab } from '../../stores/tabs'
+  import { openTabs, setActive, closeTab, keepTab } from '../../stores/tabs'
+  import { hoverScroll } from '../../lib/hover-scroll'
 
   const navigate = useNavigate()
   const location = useLocation()
@@ -124,6 +129,10 @@
   const handleClose = (id: string, event: Event) => {
     event.stopPropagation()
     closeTab(id)
+
+    if (isActive(id)) {
+      navigate(-1)
+    }
   }
 </script>
 
@@ -135,14 +144,16 @@
         <div
           class="open-item"
           class:active="{isActive(tab.fileId)}"
+          class:preview="{tab.preview}"
           on:click="{() => goToTab(tab.fileId)}"
+          on:dblclick="{() => keepTab(tab.fileId)}"
           role="button"
           tabindex="0"
           on:keydown="{(e) => e.key === 'Enter' && goToTab(tab.fileId)}"
           title="{tab.title}"
         >
           <Icon icon="mdi:book-open-outline" class="icon" />
-          <span class="open-name">{tab.title || 'Untitled'}</span>
+          <span class="open-name" use:hoverScroll>{tab.title || 'Untitled'}</span>
           <button
             class="close-btn"
             on:click="{(e) => handleClose(tab.fileId, e)}"

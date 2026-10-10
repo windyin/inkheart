@@ -1,4 +1,3 @@
-// Focuses the item at `position` among the open popover panel's [data-popover-item] elements.
 export const focusPanelItem = (position: number): void => {
   const panel = document.querySelector('.panel[role="menu"]')
 

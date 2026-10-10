@@ -22,7 +22,7 @@
 
   let mountedIds: string[] = []
 
-  const syncMounted = (activeId: string | null, tabs: TabEntry[]) => {
+  const mountActiveTab = (activeId: string | null, tabs: TabEntry[]) => {
     const open = new Set(tabs.map((tab) => tab.fileId))
     let next = mountedIds.filter((id) => open.has(id))
 
@@ -39,7 +39,10 @@
 
   $: onReader = $location.pathname.startsWith('/reader/')
 
-  $: syncMounted(onReader ? $activeTabId : null, $openTabs)
+  // Tabs mount only while visible, since pdf.js sizes pages from its container.
+  $: if (onReader) {
+    mountActiveTab($activeTabId, $openTabs)
+  }
 
   const handleBack = () => navigate(-1)
 
@@ -51,20 +54,6 @@
 
   $: if (!onReader) {
     clearReaderContext()
-  }
-
-  let hadActive = false
-
-  $: if (onReader && $activeTabId !== null) {
-    hadActive = true
-  }
-
-  $: if (!onReader) {
-    hadActive = false
-  }
-
-  $: if (onReader && hadActive && $activeTabId === null) {
-    navigate('/')
   }
 
   onDestroy(clearReaderContext)

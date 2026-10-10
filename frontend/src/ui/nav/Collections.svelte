@@ -100,7 +100,6 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
@@ -137,6 +136,7 @@
   import CollectionOptionsModal from '../components/collections/CollectionOptionsModal.svelte'
   import NewCollectionModal from '../components/collections/NewCollectionModal.svelte'
   import { collections, loadCollections } from '../../stores/collections'
+  import { hoverScroll } from '../../lib/hover-scroll'
 
   const navigate = useNavigate()
   const location = useLocation()
@@ -195,7 +195,7 @@
           title="{collection.name}"
         >
           <Icon icon="mdi:layers-outline" class="icon" />
-          <span class="collection-name">
+          <span class="collection-name" use:hoverScroll>
             {collection.name}
           </span>
           <button

@@ -108,8 +108,9 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
+    -webkit-mask-image: var(--edge-fade-mask);
+    mask-image: var(--edge-fade-mask);
   }
 
   .row-action {

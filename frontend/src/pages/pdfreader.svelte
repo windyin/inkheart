@@ -38,7 +38,7 @@
   import { fileUrl } from '../utils/api'
   import { routeUrl } from '../utils/path'
   import { loadPageProgress, savePageProgress, useLegacyReaderStore, openInNewTabStore } from '../stores/reader'
-  import { openOrActivate, replaceActive, setEntryPage } from '../stores/tabs'
+  import { openOrActivate, openPreview, setEntryPage } from '../stores/tabs'
 
   export let file = ''
 
@@ -78,7 +78,7 @@
     if ($location.state?.forceNewTab || get(openInNewTabStore)) {
       openOrActivate(entryFileId, entryTitle)
     } else {
-      replaceActive(entryFileId, entryTitle)
+      openPreview(entryFileId, entryTitle)
     }
   }
 

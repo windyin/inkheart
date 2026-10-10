@@ -4,6 +4,7 @@ import { writable, get } from 'svelte/store'
 export interface TabEntry {
   fileId: string
   title: string
+  preview?: boolean
 }
 
 const openTabs = persist<TabEntry[]>(writable<TabEntry[]>([]), createLocalStorage(), 'readerOpenTabs')
@@ -12,17 +13,33 @@ const activeTabId = persist<string | null>(writable<string | null>(null), create
 
 const isOpen = (tabs: TabEntry[], fileId: string): boolean => tabs.some((tab) => tab.fileId === fileId)
 
+export const keepTab = (fileId: string): void => {
+  const tabs = get(openTabs)
+  const index = tabs.findIndex((tab) => tab.fileId === fileId)
+
+  if (index === -1 || !tabs[index].preview) {
+    return
+  }
+
+  const updated = [...tabs]
+  updated[index] = { fileId, title: tabs[index].title }
+  openTabs.set(updated)
+}
+
 export const openOrActivate = (fileId: string, title: string): void => {
   const tabs = get(openTabs)
 
-  if (!isOpen(tabs, fileId)) {
-    openTabs.set([...tabs, { fileId, title }])
+  if (isOpen(tabs, fileId)) {
+    keepTab(fileId)
+  } else {
+    const insertAt = tabs[0]?.preview ? 1 : 0
+    openTabs.set([...tabs.slice(0, insertAt), { fileId, title }, ...tabs.slice(insertAt)])
   }
 
   activeTabId.set(fileId)
 }
 
-export const replaceActive = (fileId: string, title: string): void => {
+export const openPreview = (fileId: string, title: string): void => {
   const tabs = get(openTabs)
 
   if (isOpen(tabs, fileId)) {
@@ -30,16 +47,7 @@ export const replaceActive = (fileId: string, title: string): void => {
     return
   }
 
-  const activeIndex = tabs.findIndex((tab) => tab.fileId === get(activeTabId))
-
-  if (activeIndex === -1) {
-    openTabs.set([...tabs, { fileId, title }])
-  } else {
-    const next = [...tabs]
-    next[activeIndex] = { fileId, title }
-    openTabs.set(next)
-  }
-
+  openTabs.set([{ fileId, title, preview: true }, ...tabs.filter((tab) => !tab.preview)])
   activeTabId.set(fileId)
 }
 
@@ -77,7 +85,6 @@ interface EntryTarget {
   page: number
 }
 
-// Pending ?page target from the URL.
 const entryTarget = writable<EntryTarget | null>(null)
 
 export const setEntryPage = (fileId: string, page: number): void => {

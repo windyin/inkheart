@@ -93,8 +93,13 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
+    -webkit-mask-image: var(--edge-fade-mask);
+    mask-image: var(--edge-fade-mask);
+  }
+
+  .popover-row.preview .row-name {
+    font-style: italic;
   }
 
   .row-action {
@@ -157,9 +162,12 @@
 
   const handleCloseTab = async (index: number, fileId: string) => {
     closeTab(fileId)
-    await tick()
 
-    // Each row renders a row button and an action button, so row N starts at item index N * 2.
+    if (currentPath === `/reader/${fileId}`) {
+      navigate(-1)
+    }
+
+    await tick()
     focusPanelItem(index * 2)
   }
 </script>
@@ -193,6 +201,7 @@
         <button
           class="popover-row"
           class:active="{isActive}"
+          class:preview="{tab.preview}"
           data-popover-item
           data-selected="{isActive ? 'true' : undefined}"
           role="menuitem"

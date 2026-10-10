@@ -104,6 +104,31 @@
     opacity: 1;
   }
 
+  .new-tab-icon {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    cursor: pointer;
+    opacity: 0;
+    transition:
+      opacity 0.2s,
+      color 0.2s,
+      background 0.2s;
+    z-index: 10;
+    color: var(--light-2);
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .cover-card:hover .new-tab-icon {
+    opacity: 1;
+  }
+
   .skeleton {
     position: absolute;
     inset: 0;
@@ -134,6 +159,7 @@
 
 <script lang="ts">
   import { onMount } from 'svelte'
+  import Icon from '@iconify/svelte'
   import { loadPageProgress, showProgressOnCoversStore } from '../../../stores/reader'
   import CollectionButton from './CollectionButton.svelte'
 
@@ -145,6 +171,7 @@
   export let showCollectionButton = false
   export let collectionButtonMode: 'toggle' | 'popover' = 'toggle'
   export let onShowModal: (() => void) | null = null
+  export let onOpenInNewTab: (() => void) | null = null
   export let mode: 'poster' | 'minimal' = 'poster'
 
   $: savedPage = itemId ? loadPageProgress(itemId) : null
@@ -189,6 +216,19 @@
 <div class="cover-card pin-container" class:minimal="{mode === 'minimal'}" class:small="{small}">
   {#if showCollectionButton && itemId}
     <CollectionButton itemId="{itemId}" mode="{collectionButtonMode}" onShowModal="{onShowModal}" />
+  {/if}
+
+  {#if onOpenInNewTab}
+    <div
+      class="new-tab-icon"
+      on:click|preventDefault|stopPropagation="{onOpenInNewTab}"
+      on:keydown="{(e) => e.key === 'Enter' && onOpenInNewTab()}"
+      role="button"
+      tabindex="0"
+      title="Open in new tab"
+    >
+      <Icon icon="mdi:book-plus-outline" width="1.25rem" />
+    </div>
   {/if}
 
   <div class="art" bind:this="{containerElement}">
