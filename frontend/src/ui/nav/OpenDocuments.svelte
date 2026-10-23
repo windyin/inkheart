@@ -150,7 +150,7 @@
           role="button"
           tabindex="0"
           on:keydown="{(e) => e.key === 'Enter' && goToTab(tab.fileId)}"
-          title="{tab.title}"
+          title="{tab.preview ? `${tab.title}\nDouble-click to keep.` : tab.title}"
         >
           <Icon icon="mdi:book-open-outline" class="icon" />
           <span class="open-name" use:hoverScroll>{tab.title || 'Untitled'}</span>
