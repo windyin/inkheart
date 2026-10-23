@@ -122,6 +122,8 @@ services:
       - /path/to/config:/config # User data: pins, collections, settings, full-text search index, optional auth files. Persist this volume to keep your data and avoid re-indexing on restart.
     environment:
       - MEDIA_DIR=/media
+      - IMAGE_DIR=/covers
+      - THUMBNAIL_DIR=/thumbnails
       - CONFIG_PATH=/config/inkheart.toml # path to a config file
       - BIND_ADDR=0.0.0.0 # Only needed if you want to change from default
     restart: always
