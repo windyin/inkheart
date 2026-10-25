@@ -173,7 +173,7 @@ impl Config {
         if !Path::new(&base.config_path).exists() {
             println!(
                 "path not found: {}, falling back to environment",
-                CONFIG_FILE_PATH
+                base.config_path
             );
             return base;
         }
