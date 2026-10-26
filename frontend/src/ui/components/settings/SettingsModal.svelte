@@ -37,7 +37,6 @@
     overflow-y: auto;
     flex: 1;
   }
-
   .setting-section {
     display: flex;
     flex-direction: column;
