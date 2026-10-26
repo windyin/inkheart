@@ -12,6 +12,10 @@
     max-width: calc(100dvw - 2rem);
   }
 
+  .modal::backdrop {
+    background: rgba(0, 0, 0, 0.3);
+  }
+
   .modal.behind {
     visibility: hidden;
   }

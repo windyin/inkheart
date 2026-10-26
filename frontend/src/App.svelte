@@ -183,6 +183,7 @@
   import CollectionPage from './pages/collection.svelte'
   import Login from './pages/login.svelte'
   import TelemetryBanner from './ui/components/banner/TelemetryBanner.svelte'
+  import TabsOnboarding from './ui/components/onboarding/TabsOnboarding.svelte'
 
   import { onMount } from 'svelte'
   import { initFirebase } from './lib/firebase'
@@ -214,29 +215,38 @@
 
   let sidebarOpen: boolean
   let showTelemetryBanner = false
+  let tabsOnboardingShown = true
 
   interface UserSettingsResponse {
     telemetry_enabled: boolean
     telemetry_banner_shown: boolean
+    tabs_onboarding_shown: boolean
     telemetry_config_override: boolean
   }
 
-  const checkTelemetryBanner = async () => {
+  const loadUserSettings = async () => {
     try {
       const response = await fetch(...createGetRequest(apiUrl('api/settings')))
       if (response.ok) {
         const data: UserSettingsResponse = await response.json()
         // Show banner if it hasn't been shown yet and telemetry is not overridden by config
         showTelemetryBanner = !data.telemetry_banner_shown && !data.telemetry_config_override
+        tabsOnboardingShown = data.tabs_onboarding_shown
       }
     } catch (e) {
-      console.error('Failed to check telemetry banner status:', e)
+      console.error('Failed to load user settings:', e)
     }
   }
 
   const handleBannerClose = () => {
     showTelemetryBanner = false
   }
+
+  const handleTabsOnboardingDismiss = () => {
+    tabsOnboardingShown = true
+  }
+
+  $: showTabsOnboarding = !tabsOnboardingShown && !showTelemetryBanner && !$useLegacyReaderStore && show_app_chrome
 
   const onBarBackKeydown = (event: KeyboardEvent) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -263,7 +273,7 @@
     } else {
       loading = false
       logged_in = true
-      checkTelemetryBanner()
+      loadUserSettings()
       initTextIndexToast()
     }
   })
@@ -279,7 +289,7 @@
         user.getIdToken().then((idToken) => {
           setToken(idToken)
           loading = false
-          checkTelemetryBanner()
+          loadUserSettings()
           initTextIndexToast()
         })
       }
@@ -383,6 +393,9 @@
     </div>
     {#if showTelemetryBanner && logged_in}
       <TelemetryBanner onClose="{handleBannerClose}" />
+    {/if}
+    {#if logged_in}
+      <TabsOnboarding open="{showTabsOnboarding}" onDismiss="{handleTabsOnboardingDismiss}" />
     {/if}
   {:else}
     <div class="loader-container">

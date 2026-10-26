@@ -138,7 +138,9 @@
 
 {#if $openTabs.length > 0}
   <details class="open-header" open>
-    <summary><span>Open · {$openTabs.length}</span><span class="chevron"><Icon icon="mdi:chevron-down" /></span></summary>
+    <summary
+      ><span>Open · {$openTabs.length}</span><span class="chevron"><Icon icon="mdi:chevron-down" /></span></summary
+    >
     <div class="open-section">
       {#each $openTabs as tab (tab.fileId)}
         <div

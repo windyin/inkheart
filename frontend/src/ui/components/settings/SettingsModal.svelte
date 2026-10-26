@@ -326,11 +326,11 @@
 
         <div class="setting-row">
           <div class="meta">
-            <div class="title">Open documents in new tabs</div>
-            <div class="description">Automatically open documents in new reader tabs.</div>
+            <div class="title">Keep every document open</div>
+            <div class="description">Documents stay in the Open list until you close them.</div>
           </div>
           <div class="control">
-            <Toggle bind:checked="{$openInNewTabStore}" ariaLabel="Open documents in new tabs" />
+            <Toggle bind:checked="{$openInNewTabStore}" ariaLabel="Keep every document open" />
           </div>
         </div>
 

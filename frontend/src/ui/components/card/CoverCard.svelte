@@ -225,7 +225,7 @@
       on:keydown="{(e) => e.key === 'Enter' && onOpenInNewTab()}"
       role="button"
       tabindex="0"
-      title="Open in new tab"
+      title="Open pinned"
     >
       <Icon icon="mdi:book-plus-outline" width="1.25rem" />
     </div>
