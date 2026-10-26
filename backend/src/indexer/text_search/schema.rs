@@ -3,8 +3,13 @@ use std::path::Path;
 use tantivy::{
     Index, IndexReader, ReloadPolicy,
     directory::MmapDirectory,
-    schema::{Facet, FacetOptions, Field, STORED, STRING, Schema, TEXT},
+    schema::{
+        Facet, FacetOptions, Field, IndexRecordOption, STORED, STRING, Schema, TEXT,
+        TextFieldIndexing, TextOptions,
+    },
 };
+
+use super::{PDF_TEXT_TOKENIZER, pdf_text_analyzer};
 
 /// Encodes a file path into a hierarchical `Facet`
 pub fn path_facet(path: &str) -> Facet {
@@ -34,13 +39,19 @@ impl TextSearchIndex {
         std::fs::create_dir_all(index_dir)
             .map_err(|e| format!("Failed to create text index directory: {}", e))?;
 
+        let pdf_text_options = TextOptions::default().set_indexing_options(
+            TextFieldIndexing::default()
+                .set_tokenizer(PDF_TEXT_TOKENIZER)
+                .set_index_option(IndexRecordOption::WithFreqsAndPositions),
+        );
+
         let mut schema_builder = Schema::builder();
         let doc_id_field = schema_builder.add_text_field("doc_id", STRING | STORED);
         let page_num_field =
             schema_builder.add_u64_field("page_num", tantivy::schema::INDEXED | STORED);
         let title_field = schema_builder.add_text_field("title", TEXT | STORED);
-        let content_field = schema_builder.add_text_field("content", TEXT);
-        let headings_field = schema_builder.add_text_field("headings", TEXT);
+        let content_field = schema_builder.add_text_field("content", pdf_text_options.clone());
+        let headings_field = schema_builder.add_text_field("headings", pdf_text_options);
         let bookmarks_field = schema_builder.add_text_field("bookmarks", TEXT);
         let cover_name_field = schema_builder.add_text_field("cover_name", STRING | STORED);
         let path_field = schema_builder.add_facet_field("path", FacetOptions::default());
@@ -51,6 +62,10 @@ impl TextSearchIndex {
 
         let index = Index::open_or_create(dir, schema.clone())
             .map_err(|e| format!("Failed to open or create text index: {}", e))?;
+
+        index
+            .tokenizers()
+            .register(PDF_TEXT_TOKENIZER, pdf_text_analyzer());
 
         let reader = index
             .reader_builder()
