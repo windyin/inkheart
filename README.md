@@ -131,6 +131,18 @@ services:
 
 > **_NOTE:_** The `/config` volume holds user data including the full-text search index (under `/config/text_index/`). On a fresh deployment of a large library this index can take a while to build; persisting the volume across restarts means subsequent starts skip the rebuild.
 
+## Multiple Media Directories
+
+To serve PDFs from more than one location, mount each location as a subfolder of `/media` and leave `MEDIA_DIR` set to `/media`:
+
+```yaml
+volumes:
+  - /path/to/books:/media/Books
+  - /path/to/comics:/media/Comics
+```
+
+Each mount appears as a top-level folder in the library, named after its mount path (`Books`, `Comics`). You can pin a folder to the sidebar for easy access.
+
 ## Serving from a Subdirectory
 
 To serve Inkheart from a subdirectory (e.g., `/pdfs`), set the `BASE_PATH` environment variable:
