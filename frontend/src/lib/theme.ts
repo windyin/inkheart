@@ -1,4 +1,4 @@
-import { get } from 'svelte/store'
+import { derived, get } from 'svelte/store'
 import type { Theme } from '../stores/options'
 import { selectedTheme } from '../stores/options'
 
@@ -25,21 +25,33 @@ const setThemeOverride = (theme: Theme) => {
   }
 }
 
+const darkSchemeQuery = '(prefers-color-scheme: dark)'
+
 const getSystemTheme = (): 'dark' | 'light' => {
-  const systemTheme: Theme =
-    window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  const systemTheme: Theme = window.matchMedia && window.matchMedia(darkSchemeQuery).matches ? 'dark' : 'light'
 
   return systemTheme
 }
 
-const getActiveTheme = (): 'light' | 'dark' => {
-  const systemTheme = getSystemTheme()
-  const selected: Theme = get(selectedTheme)
+const resolveTheme = (selected: Theme): 'light' | 'dark' => (selected === 'system' ? getSystemTheme() : selected)
 
-  const active = selected === 'system' ? systemTheme : selected
+const getActiveTheme = (): 'light' | 'dark' => resolveTheme(get(selectedTheme))
 
-  return active
-}
+// Follows the OS color scheme while the selected theme is 'system'.
+const activeTheme = derived<typeof selectedTheme, 'light' | 'dark'>(selectedTheme, (selected, set) => {
+  set(resolveTheme(selected))
+
+  if (selected !== 'system' || !window.matchMedia) {
+    return
+  }
+
+  const query = window.matchMedia(darkSchemeQuery)
+  const handleChange = () => set(resolveTheme(selected))
+
+  query.addEventListener('change', handleChange)
+
+  return () => query.removeEventListener('change', handleChange)
+})
 
 const updateTheme = (theme: Theme) => {
   const systemTheme = getSystemTheme()
@@ -49,4 +61,4 @@ const updateTheme = (theme: Theme) => {
   selectedTheme.set(themeToSet)
 }
 
-export { initTheme, getActiveTheme, updateTheme }
+export { initTheme, activeTheme, getActiveTheme, updateTheme }

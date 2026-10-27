@@ -37,7 +37,6 @@
     overflow-y: auto;
     flex: 1;
   }
-
   .setting-section {
     display: flex;
     flex-direction: column;
@@ -182,6 +181,7 @@
     showProgressOnCoversStore,
     useLegacyReaderStore,
     collapsibleToolbarStore,
+    openInNewTabStore,
   } from '../../../stores/reader'
 
   export let open = false
@@ -320,6 +320,16 @@
               <option value="3">300%</option>
               <option value="4">400%</option>
             </select>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="meta">
+            <div class="title">Keep every document open</div>
+            <div class="description">Documents stay in the Open list until you close them.</div>
+          </div>
+          <div class="control">
+            <Toggle bind:checked="{$openInNewTabStore}" ariaLabel="Keep every document open" />
           </div>
         </div>
 

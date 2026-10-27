@@ -40,6 +40,8 @@
   /* focus-visible ring */
   --focus-ring: 0 0 0 2px var(--background), 0 0 0 4px var(--color-primary-400);
 
+  --edge-fade-mask: linear-gradient(to right, black calc(100% - 20px), transparent);
+
   /* layout */
   --app-bar-height: 3rem;
 
