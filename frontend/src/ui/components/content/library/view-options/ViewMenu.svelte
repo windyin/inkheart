@@ -63,8 +63,7 @@
 
 <script lang="ts">
   import Icon from '@iconify/svelte'
-  import { getActiveTheme, updateTheme } from '../../../../../lib/theme'
-  import { selectedTheme } from '../../../../../stores/options'
+  import { activeTheme, updateTheme } from '../../../../../lib/theme'
   import { documentCardModeStore } from '../../../../../stores/reader'
   import Popover from '../../../popover/Popover.svelte'
   import OptionRow from '../../../popover/OptionRow.svelte'
@@ -72,11 +71,10 @@
 
   export let withHeader = false
 
-  $: isDarkMode = $selectedTheme && getActiveTheme() === 'dark'
+  $: isDarkMode = $activeTheme === 'dark'
 
   const toggleDarkmode = () => {
-    const active = getActiveTheme()
-    const newTheme = active === 'dark' ? 'light' : 'dark'
+    const newTheme = $activeTheme === 'dark' ? 'light' : 'dark'
 
     updateTheme(newTheme)
   }

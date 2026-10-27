@@ -23,9 +23,8 @@
   import { get } from 'svelte/store'
   import { navigate } from 'svelte-navigator'
   import { getMeta } from '../../../utils/meta'
-  import { selectedTheme } from '../../../stores/options'
   import { defaultZoomStore } from '../../../stores/reader'
-  import { getActiveTheme, updateTheme } from '../../../lib/theme'
+  import { activeTheme, updateTheme } from '../../../lib/theme'
 
   import IframeToolbarBackButton from './IframeToolbarBackButton.svelte'
   import IframeToolbarDarkModeButton from './IframeToolbarDarkModeButton.svelte'
@@ -124,10 +123,7 @@
 
   // Theme fix
 
-  $: $selectedTheme &&
-    (() => {
-      applyTheme()
-    })
+  $: $activeTheme && applyTheme()
 
   const injectToolbarControls = () => {
     if (!iframe?.contentDocument) return
@@ -149,9 +145,8 @@
       props: {
         iframe,
         onToggle: () => {
-          const newTheme = getActiveTheme() === 'dark' ? 'light' : 'dark'
+          const newTheme = $activeTheme === 'dark' ? 'light' : 'dark'
           updateTheme(newTheme)
-          applyTheme()
         },
       },
     })
@@ -160,7 +155,7 @@
   const applyTheme = () => {
     if (!iframe?.contentDocument) return
 
-    const isDark = getActiveTheme() === 'dark'
+    const isDark = $activeTheme === 'dark'
 
     const existingStyle = iframe.contentDocument.getElementById('pdf-theme-override')
 

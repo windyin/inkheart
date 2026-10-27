@@ -1,8 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte'
   import Icon from '@iconify/svelte'
-  import { selectedTheme } from '../../../stores/options'
-  import { getActiveTheme } from '../../../lib/theme'
 
   export let iframe: HTMLIFrameElement
   export let onToggle: () => void = () => {}

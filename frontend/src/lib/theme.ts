@@ -35,8 +35,6 @@ const getSystemTheme = (): 'dark' | 'light' => {
 
 const resolveTheme = (selected: Theme): 'light' | 'dark' => (selected === 'system' ? getSystemTheme() : selected)
 
-const getActiveTheme = (): 'light' | 'dark' => resolveTheme(get(selectedTheme))
-
 // Follows the OS color scheme while the selected theme is 'system'.
 const activeTheme = derived<typeof selectedTheme, 'light' | 'dark'>(selectedTheme, (selected, set) => {
   set(resolveTheme(selected))
@@ -61,4 +59,4 @@ const updateTheme = (theme: Theme) => {
   selectedTheme.set(themeToSet)
 }
 
-export { initTheme, activeTheme, getActiveTheme, updateTheme }
+export { initTheme, activeTheme, updateTheme }

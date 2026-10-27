@@ -243,8 +243,7 @@
   import { usingAuth } from '../../../stores/auth'
   import { getToken } from '../../../lib/localstorage'
   import { defaultZoomStore, pageSpreadModeStore, collapsibleToolbarStore } from '../../../stores/reader'
-  import { selectedTheme } from '../../../stores/options'
-  import { getActiveTheme, updateTheme } from '../../../lib/theme'
+  import { activeTheme, updateTheme } from '../../../lib/theme'
   import { routeUrl } from '../../../utils/path'
   import { getMeta } from '../../../utils/meta'
   import { createScrollCollapse } from '../../../lib/scroll-collapse'
@@ -343,9 +342,7 @@
     }
   }
 
-  $: isDark =
-    $selectedTheme === 'dark' ||
-    ($selectedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  $: isDark = $activeTheme === 'dark'
 
   const authHeaders = (): Record<string, string> => (get(usingAuth) ? { Authorization: `Bearer ${getToken()}` } : {})
 
@@ -421,7 +418,7 @@
   }
 
   const toggleTheme = () => {
-    updateTheme(getActiveTheme() === 'dark' ? 'light' : 'dark')
+    updateTheme($activeTheme === 'dark' ? 'light' : 'dark')
   }
 
   const openFullscreen = () => {
