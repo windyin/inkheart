@@ -1,5 +1,5 @@
 export const focusPanelItem = (position: number): void => {
-  const panel = document.querySelector('.panel[role="menu"]')
+  const panel = document.querySelector<HTMLElement>('.panel[role="menu"]')
 
   if (!panel) {
     return
@@ -8,6 +8,7 @@ export const focusPanelItem = (position: number): void => {
   const items = Array.from(panel.querySelectorAll<HTMLElement>('[data-popover-item]'))
 
   if (items.length === 0) {
+    panel.focus()
     return
   }
 

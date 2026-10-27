@@ -114,6 +114,7 @@
   import Icon from '@iconify/svelte'
   import { openTabs, setActive, closeTab, keepTab } from '../../stores/tabs'
   import { hoverScroll } from '../../lib/hover-scroll'
+  import { isFirstEntry, navigateBack } from '../../lib/app-history'
 
   const navigate = useNavigate()
   const location = useLocation()
@@ -123,7 +124,7 @@
 
   const goToTab = (id: string) => {
     setActive(id)
-    navigate(`/reader/${id}`, { replace: currentPath.startsWith('/reader/') })
+    navigate(`/reader/${id}`, { replace: currentPath.startsWith('/reader/') && !isFirstEntry() })
   }
 
   const handleClose = (id: string, event: Event) => {
@@ -131,7 +132,7 @@
     closeTab(id)
 
     if (isActive(id)) {
-      navigate(-1)
+      navigateBack()
     }
   }
 </script>

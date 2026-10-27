@@ -9,7 +9,7 @@ export interface TabEntry {
 
 const openTabs = persist<TabEntry[]>(writable<TabEntry[]>([]), createLocalStorage(), 'readerOpenTabs')
 
-const activeTabId = persist<string | null>(writable<string | null>(null), createLocalStorage(), 'readerActiveTab')
+const activeTabId = writable<string | null>(null)
 
 const isOpen = (tabs: TabEntry[], fileId: string): boolean => tabs.some((tab) => tab.fileId === fileId)
 

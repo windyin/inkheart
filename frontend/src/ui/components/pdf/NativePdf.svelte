@@ -214,7 +214,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte'
   import { get } from 'svelte/store'
-  import { navigate } from 'svelte-navigator'
+  import { navigateBack } from '../../../lib/app-history'
   import Icon from '@iconify/svelte'
   import * as pdfjsLib from 'pdfjs-dist/build/pdf.mjs'
 
@@ -318,9 +318,9 @@
 
   $: collapsibleBar = isMobile && $collapsibleToolbarStore
 
-  // The bound page prop seeds the initial location.
-  const initialPage = page
+  let initialPage = page
   let initialPositionSettled = false
+  let pagesReady = false
 
   const settleInitialPosition = () => {
     if (initialPositionSettled || !initialPage || initialPage <= 1 || !pdfViewer) {
@@ -337,7 +337,12 @@
   }
 
   export function goToPage(pageNumber: number) {
-    if (pdfViewer && pageNumber >= 1 && pageNumber <= numPages) {
+    if (!pdfViewer || !pagesReady) {
+      initialPage = pageNumber
+      return
+    }
+
+    if (pageNumber >= 1 && pageNumber <= numPages) {
       pdfViewer.scrollPageIntoView({ pageNumber })
     }
   }
@@ -348,7 +353,7 @@
 
   const bumpPill = () => pillRef?.bump()
 
-  const handleBack = () => navigate(-1)
+  const handleBack = () => navigateBack()
 
   const onMediaChange = (event: MediaQueryListEvent) => {
     isMobile = event.matches
@@ -499,7 +504,11 @@
 
   const renderThumb = (pageNumber: number, container: HTMLElement) => {
     if (pdfDocument) {
-      renderThumbnail(pdfDocument, pageNumber, container)
+      renderThumbnail(pdfDocument, pageNumber, container).catch((e) => {
+        if (e?.name !== 'RenderingCancelledException') {
+          console.error('Failed to render thumbnail:', e)
+        }
+      })
     }
   }
 
@@ -648,6 +657,7 @@
     linkService.setViewer(pdfViewer)
 
     eventBus.on('pagesinit', () => {
+      pagesReady = true
       pdfViewer.currentScaleValue = get(defaultZoomStore)
       pdfViewer.spreadMode = SpreadMode[spreadMode.toUpperCase()]
 

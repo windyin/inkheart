@@ -10,12 +10,12 @@
 
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import { useNavigate, useLocation } from 'svelte-navigator'
+  import { useLocation } from 'svelte-navigator'
   import ReaderTab from './ReaderTab.svelte'
   import { openTabs, activeTabId, type TabEntry } from '../../../stores/tabs'
   import { setReaderContext, clearReaderContext } from '../../../stores/reader-context'
+  import { navigateBack } from '../../../lib/app-history'
 
-  const navigate = useNavigate()
   const location = useLocation()
 
   const MOUNTED_CAP = 8
@@ -44,12 +44,10 @@
     mountActiveTab($activeTabId, $openTabs)
   }
 
-  const handleBack = () => navigate(-1)
-
   $: activeTab = $openTabs.find((tab) => tab.fileId === $activeTabId) ?? null
 
   $: if (onReader && activeTab) {
-    setReaderContext({ title: activeTab.title, onBack: handleBack })
+    setReaderContext({ title: activeTab.title, onBack: navigateBack })
   }
 
   $: if (!onReader) {

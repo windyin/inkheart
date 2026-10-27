@@ -148,6 +148,7 @@
   import Popover from '../components/popover/Popover.svelte'
   import { focusPanelItem } from '../components/popover/popover-focus'
   import { openTabs, setActive, closeTab } from '../../stores/tabs'
+  import { isFirstEntry, navigateBack } from '../../lib/app-history'
 
   const navigate = useNavigate()
   const location = useLocation()
@@ -156,7 +157,7 @@
 
   const goToTab = (id: string, close: () => void) => {
     setActive(id)
-    navigate(`/reader/${id}`, { replace: currentPath.startsWith('/reader/') })
+    navigate(`/reader/${id}`, { replace: currentPath.startsWith('/reader/') && !isFirstEntry() })
     close()
   }
 
@@ -164,7 +165,7 @@
     closeTab(fileId)
 
     if (currentPath === `/reader/${fileId}`) {
-      navigate(-1)
+      navigateBack()
     }
 
     await tick()

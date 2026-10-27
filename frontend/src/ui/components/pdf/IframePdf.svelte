@@ -21,7 +21,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { get } from 'svelte/store'
-  import { navigate } from 'svelte-navigator'
+  import { navigateBack } from '../../../lib/app-history'
   import { getMeta } from '../../../utils/meta'
   import { defaultZoomStore } from '../../../stores/reader'
   import { activeTheme, updateTheme } from '../../../lib/theme'
@@ -133,9 +133,7 @@
         target: document.body, // mounting to outside DOM, since it injects internally
         props: {
           iframe,
-          onBack: () => {
-            navigate(-1)
-          },
+          onBack: navigateBack,
         },
       })
     }
