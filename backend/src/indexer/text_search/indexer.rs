@@ -279,6 +279,15 @@ mod tests {
     }
 
     #[test]
+    fn extract_text_keeps_line_break_marker() {
+        let pdfium = init_pdfium();
+        let pages = extract_pdf_text(&pdfium, "./test/hyphenation.pdf").unwrap();
+
+        assert!(pages[0].content.contains("information"));
+        assert!(pages[0].content.contains("halforc"));
+    }
+
+    #[test]
     fn extract_text_nonexistent_file() {
         let pdfium = init_pdfium();
         let result = extract_pdf_text(&pdfium, "./test/does-not-exist.pdf");
