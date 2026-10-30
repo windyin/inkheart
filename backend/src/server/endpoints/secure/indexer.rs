@@ -1,6 +1,6 @@
 use std::io;
 
-use actix_web::{get, post, web, Responder};
+use actix_web::{get, post, rt, web, Responder};
 use serde::Serialize;
 
 use crate::{
@@ -22,7 +22,7 @@ pub async fn indexer_start(
     _user: FirebaseUser,
 ) -> io::Result<impl Responder> {
     let state = data.get_ref().clone();
-    actix_web::rt::spawn(async move {
+    rt::task::spawn_blocking(move || {
         if let Err(e) = scan_library(state) {
             eprintln!("Indexer task failed: {}", e);
         }
