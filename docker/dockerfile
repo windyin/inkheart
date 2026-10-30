@@ -122,6 +122,11 @@ COPY --from=userfiles /tmp/group /etc/group
 
 WORKDIR /inkheart
 
+# Data directories, expected as volume mounts
+ENV MEDIA_DIR=/media
+ENV IMAGE_DIR=/covers
+ENV THUMBNAIL_DIR=/thumbnails
+
 # Copy our build artifacts
 COPY --from=export ./ ./
 

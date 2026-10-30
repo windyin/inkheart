@@ -118,7 +118,6 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
@@ -137,6 +136,7 @@
   import { addPin, removeMissingPin, removePin } from '../../services/pin-service'
   import { toast } from '@zerodevx/svelte-toast'
   import { pushUndoToast } from '../../lib/undo-toast'
+  import { hoverScroll } from '../../lib/hover-scroll'
 
   const navigate = useNavigate()
   const location = useLocation()
@@ -206,7 +206,7 @@
           title="{pin.last_seen_path}"
         >
           <Icon icon="mdi:pin-outline" class="icon" />
-          <span class="pinned-name">
+          <span class="pinned-name" use:hoverScroll>
             {pin.display_name ||
               (!pin.isMissing && 'current_item' in pin ? pin.current_item?.title : null) ||
               'Unknown'}

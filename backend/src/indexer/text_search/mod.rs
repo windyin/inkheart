@@ -4,6 +4,7 @@ mod init;
 mod queue;
 mod schema;
 mod searcher;
+mod tokenizer;
 
 pub use change_tracker::*;
 pub use indexer::*;
@@ -11,3 +12,4 @@ pub use init::*;
 pub use queue::*;
 pub use schema::*;
 pub use searcher::*;
+pub use tokenizer::*;

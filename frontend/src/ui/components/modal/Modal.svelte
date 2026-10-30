@@ -12,6 +12,31 @@
     max-width: calc(100dvw - 2rem);
   }
 
+  .modal::backdrop {
+    background: rgba(0, 0, 0, 0.3);
+  }
+
+  .modal::-webkit-scrollbar,
+  .modal :global(*::-webkit-scrollbar) {
+    width: 0.5rem;
+  }
+
+  .modal::-webkit-scrollbar-track,
+  .modal :global(*::-webkit-scrollbar-track) {
+    background: transparent;
+  }
+
+  .modal::-webkit-scrollbar-thumb,
+  .modal :global(*::-webkit-scrollbar-thumb) {
+    background: var(--card-contrast);
+    border-radius: var(--radius-sm);
+  }
+
+  .modal::-webkit-scrollbar-thumb:hover,
+  .modal :global(*::-webkit-scrollbar-thumb:hover) {
+    background: var(--text-color-light);
+  }
+
   .modal.behind {
     visibility: hidden;
   }

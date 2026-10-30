@@ -116,6 +116,8 @@ const useLegacyReaderStore = persist<boolean>(writable(false), createLocalStorag
 
 const collapsibleToolbarStore = persist<boolean>(writable(true), createLocalStorage(), 'readerCollapsibleToolbar')
 
+const openInNewTabStore = persist<boolean>(writable(false), createLocalStorage(), 'readerOpenInNewTab')
+
 interface ReadingProgressMap {
   [fileId: string]: {
     page: number
@@ -184,4 +186,5 @@ export {
   showProgressOnCoversStore,
   useLegacyReaderStore,
   collapsibleToolbarStore,
+  openInNewTabStore,
 }

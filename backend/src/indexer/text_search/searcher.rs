@@ -554,4 +554,76 @@ mod tests {
 
         assert_eq!(results.len(), 2);
     }
+
+    fn create_line_break_index() -> (TempDir, TextSearchIndex) {
+        let (tmp, index) = create_test_index();
+        let mut writer = index.index.writer(15_000_000).unwrap();
+
+        add_page(
+            &index,
+            &mut writer,
+            TestPage {
+                doc_id: "doc1",
+                content: "the information age. a halforc fighter.",
+                ..Default::default()
+            },
+        );
+        writer.commit().unwrap();
+        index.reader.reload().unwrap();
+
+        (tmp, index)
+    }
+
+    fn assert_hits(index: &TextSearchIndex, query: &str) {
+        let results = index.search(query, 10, None).unwrap();
+
+        assert_eq!(results.len(), 1, "expected a hit for {query}");
+    }
+
+    fn assert_misses(index: &TextSearchIndex, query: &str) {
+        let results = index.search(query, 10, None).unwrap();
+
+        assert!(results.is_empty(), "expected no hit for {query}");
+    }
+
+    #[test]
+    fn search_finds_word_broken_across_lines() {
+        let (_tmp, index) = create_line_break_index();
+
+        assert_hits(&index, "information");
+    }
+
+    #[test]
+    fn search_finds_compound_broken_across_lines() {
+        let (_tmp, index) = create_line_break_index();
+
+        assert_hits(&index, "half-orc");
+        assert_hits(&index, "\"half orc\"");
+        assert_hits(&index, "half");
+        assert_hits(&index, "orc");
+        assert_hits(&index, "\"a half-orc fighter\"");
+    }
+
+    #[test]
+    fn search_finds_two_word_phrases_on_either_side_of_a_break() {
+        let (_tmp, index) = create_line_break_index();
+
+        assert_hits(&index, "\"the information\"");
+        assert_hits(&index, "\"information age\"");
+    }
+
+    #[test]
+    fn search_misses_three_word_phrase_around_a_break_without_slop() {
+        let (_tmp, index) = create_line_break_index();
+
+        assert_misses(&index, "\"the information age\"");
+        assert_hits(&index, "\"the information age\"~1");
+    }
+
+    #[test]
+    fn search_matches_fragment_of_broken_word() {
+        let (_tmp, index) = create_line_break_index();
+
+        assert_hits(&index, "formation");
+    }
 }

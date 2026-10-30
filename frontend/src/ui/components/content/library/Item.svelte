@@ -23,9 +23,9 @@
 </style>
 
 <script lang="ts">
-  import { Link, link } from 'svelte-navigator'
+  import { Link, link, useNavigate } from 'svelte-navigator'
   import type { LibraryItem } from '../../../../types/library-item'
-  import { documentCardModeStore } from '../../../../stores/reader'
+  import { documentCardModeStore, openInNewTabStore } from '../../../../stores/reader'
   import CoverCard from '../../card/CoverCard.svelte'
   import FolderCard from '../../card/FolderCard.svelte'
   import NewCollectionModal from '../../collections/NewCollectionModal.svelte'
@@ -46,8 +46,14 @@
 
   let showNewCollectionModal = false
 
+  const navigate = useNavigate()
+
   const handleShowModal = () => {
     showNewCollectionModal = true
+  }
+
+  const openInNewTab = () => {
+    navigate(readerLink, { state: { previewTitle: item.title, forceNewTab: true } })
   }
 </script>
 
@@ -67,6 +73,7 @@
         showCollectionButton="{showCollectionButton}"
         collectionButtonMode="{collectionButtonMode}"
         onShowModal="{collectionButtonMode === 'popover' ? handleShowModal : null}"
+        onOpenInNewTab="{$openInNewTabStore ? null : openInNewTab}"
         mode="{cardMode}"
       />
     </Link>

@@ -204,7 +204,7 @@
           </div>
         </div>
         <div class="field">
-          <label for="embed-preview-text">Preview Text</label>
+          <label for="embed-preview-text">Link Preview Title</label>
           <input id="embed-preview-text" bind:value="{previewText}" />
         </div>
       </div>
