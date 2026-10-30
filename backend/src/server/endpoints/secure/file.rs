@@ -14,11 +14,11 @@ pub async fn file(
     let id = path.into_inner();
 
     let data = data.clone();
-    let mut data = data.lock().map_err(|_e| io::ErrorKind::Other)?;
+    let data = data.lock().map_err(|_e| io::ErrorKind::Other)?;
 
     let record = data
         .lookup_table
-        .get_map()
+        .get_map_ref()
         .get(&id)
         .ok_or(io::ErrorKind::NotFound)?;
 

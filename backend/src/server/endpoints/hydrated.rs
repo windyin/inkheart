@@ -2,14 +2,13 @@ use std::{
     cmp,
     fs::{self},
     io,
-    path::Path,
 };
 
 use actix_web::{HttpResponse, Responder, http::StatusCode, routes, web};
 use serde::Deserialize;
 
 use crate::{
-    indexer::{LookupMap, extract_pdf_thumbnail},
+    indexer::extract_pdf_thumbnail,
     server::{
         state::AppState,
         utils::{escape_html_attribute, hydrate_index_html},
@@ -41,19 +40,16 @@ pub async fn multihandler(
     let config = data.get_config()?;
     let pdfium = data.get_pdfium()?;
 
-    let mut lookup = None;
-    if let Ok(data) = data.lock() {
-        let lookup_table = LookupMap::from_dir(Path::new(&data.config.media_root));
-        lookup = Some(lookup_table.clone());
-
-        drop(data);
-    }
+    let lookup = data.get_lookup().ok();
 
     let mut title = String::new();
     let mut img = String::new();
 
-    if let Some(mut lookup) = lookup {
-        let record = lookup.get_map().get(&id).ok_or(io::ErrorKind::NotFound)?;
+    if let Some(lookup) = lookup {
+        let record = lookup
+            .get_map_ref()
+            .get(&id)
+            .ok_or(io::ErrorKind::NotFound)?;
         title = record.title.clone();
         let page = info.page.map(|n| cmp::max(n - 1, 0)).unwrap_or(0);
 

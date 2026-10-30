@@ -58,24 +58,29 @@ pub fn scan_library(state: AppState) -> Result<(), String> {
 fn update_lookup_table(
     state: &AppState,
 ) -> Result<(LookupMap, String, Arc<BindingsWrapper>, i32), String> {
-    let mut data = state
-        .lock()
+    let config = state
+        .get_config()
+        .map_err(|e| format!("Failed to acquire lock: {}", e))?;
+    let pdfium = state
+        .get_pdfium()
         .map_err(|e| format!("Failed to acquire lock: {}", e))?;
 
     println!("Update lookup table...");
 
-    let lookup_table = LookupMap::from_dir(Path::new(&data.config.media_root));
-    let cover_root = data.config.cover_root.clone();
-    let cover_width = data.config.cover_width as i32;
-    let pdfium = data.pdfium.clone();
+    let lookup_table = LookupMap::from_dir(Path::new(&config.media_root));
 
-    data.lookup_table = lookup_table.clone();
-
-    drop(data);
+    state
+        .set_lookup(lookup_table.clone())
+        .map_err(|e| format!("Failed to acquire lock: {}", e))?;
 
     println!("Lookup table updated...");
 
-    Ok((lookup_table, cover_root, pdfium, cover_width))
+    Ok((
+        lookup_table,
+        config.cover_root,
+        pdfium,
+        config.cover_width as i32,
+    ))
 }
 
 fn reconcile_pins(config_dir: &str, lookup: &LookupMap) {

@@ -5,7 +5,7 @@ mod server;
 mod telemetry;
 mod user_settings;
 
-use std::path::Path;
+use std::{path::Path, sync::Arc};
 
 use config::Config;
 use firebase_admin_auth_rs::jwk_auth::JwkAuth;
@@ -32,7 +32,7 @@ async fn main() -> std::io::Result<()> {
     };
 
     let state = AppState::new(AppData {
-        lookup_table: LookupMap::from_dir(&Path::new(&config.media_root.clone())),
+        lookup_table: Arc::new(LookupMap::from_dir(&Path::new(&config.media_root.clone()))),
         config: config.clone(),
         auth,
         pdfium: pdfium.clone(),
