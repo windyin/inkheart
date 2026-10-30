@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.0] - Factor (2026-10-30)
+
+### Added
+
+- Multiple open documents in the sidebar that stay loaded until closed
+- Documentation on using multiple media directories
+
+### Changed
+
+- Full-text search index is rebuilt after upgrading
+- Sidebar and modal UI polish
+
+### Fixed
+
+- Full-text search no longer misses words hyphenated across line breaks
+- Incorrect default media, cover and thumbnail paths in the Docker image
+- Stale theme in theme toggles and the legacy reader
+- Reader back button no longer leaves the app when opened from a direct link
+
 ## [1.4.0] - Factotum (2026-08-11)
 
 ### Added
