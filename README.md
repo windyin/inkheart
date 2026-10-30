@@ -10,7 +10,10 @@
   </p>
 
   <p align="center">
-    <a href="https://inkheart-demo.thiefling.com"><img src="https://img.shields.io/badge/Live_demo-Try_it-9171F8" alt="Try the live demo"></a>
+    <a href="https://inkheart-demo.thiefling.com"><strong>Try the live demo</strong></a>
+  </p>
+
+  <p align="center">
     <a href="https://dev.thiefling.com/inkheart/"><img src="https://img.shields.io/badge/Devlog-Updates-555?logo=rss&logoColor=white" alt="Development updates on the devlog"></a>
     <a href="https://discord.gg/rgyXBAeNMM"><img src="https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white" alt="Join the Discord community"></a>
     <a href="https://ko-fi.com/nystik"><img src="https://img.shields.io/badge/Ko--fi-Support-FF5E5B?logo=kofi&logoColor=white" alt="Support on Ko-fi"></a>
