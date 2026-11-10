@@ -6,9 +6,12 @@ use crate::AppState;
 
 use super::scan_library;
 
+const MIN_SCAN_INTERVAL: u64 = 10;
+
 pub fn start_scheduled_indexer(state: &AppState) -> io::Result<()> {
     let config = state.get_config()?;
     let state = state.clone();
+    let interval = Duration::from_secs(config.scan_interval.max(MIN_SCAN_INTERVAL));
 
     rt::spawn(async move {
         loop {
@@ -20,7 +23,7 @@ pub fn start_scheduled_indexer(state: &AppState) -> io::Result<()> {
                 Err(e) => println!("Scan task failed: {}", e),
             }
 
-            rt::time::sleep(Duration::from_secs(config.scan_interval)).await;
+            rt::time::sleep(interval).await;
         }
     });
 

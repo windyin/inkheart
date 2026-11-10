@@ -5,12 +5,12 @@ use std::{
     time::{Duration, UNIX_EPOCH},
 };
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use super::utils::{hash_string, sanitize_filename_component};
 
 //implements serialize so it can be sent as json response
-#[derive(Clone, Serialize, Debug)]
+#[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct ItemRecord {
     pub id: String,
     pub filename: String,
@@ -26,14 +26,14 @@ pub struct ItemRecord {
     pub pages: Option<u32>,
 }
 
-#[derive(Clone, Serialize, Debug)]
+#[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct AncestorRecord {
     pub id: String,
     pub title: String,
 }
 
 //implements serialize so it can be sent as json response
-#[derive(Clone, Serialize, Debug)]
+#[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct SafeItemRecord {
     pub id: String,
     pub filename: String,
@@ -181,7 +181,7 @@ impl ItemRecord {
 }
 
 //implements serialize so it can be sent as json response
-#[derive(Clone, Serialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct LookupMap(HashMap<String, ItemRecord>);
 
 impl LookupMap {

@@ -38,12 +38,18 @@ pub fn scan_library(state: AppState) -> Result<(), String> {
     println!("Running indexer...");
 
     let (mut lookup, cover_root, pdfium, cover_width) = update_lookup_table(&state)?;
-    let config_dir = state.get_config_dir().map_err(|e| e.to_string())?;
+    let config = state.get_config().map_err(|e| e.to_string())?;
 
-    reconcile_pins(&config_dir, &lookup);
+    reconcile_pins(&config.config_dir, &lookup);
     extract_covers(&mut lookup, &cover_root, &pdfium, cover_width);
     fill_page_counts(&mut lookup, &pdfium);
-    queue_text_indexing(&state, &lookup, &config_dir);
+    queue_text_indexing(&state, &lookup, &config.config_dir);
+
+    if config.index_snapshot_enabled
+        && let Err(e) = lookup.save_snapshot(&config.config_dir, &config.media_root)
+    {
+        eprintln!("Failed to save index snapshot: {}", e);
+    }
 
     if let Err(e) = state.set_lookup(lookup) {
         eprintln!("Failed to save lookup table: {}", e);

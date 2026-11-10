@@ -31,8 +31,17 @@ async fn main() -> std::io::Result<()> {
         None => None,
     };
 
+    let snapshot = if config.index_snapshot_enabled {
+        LookupMap::load_snapshot(&config.config_dir, &config.media_root)
+    } else {
+        None
+    };
+
+    let lookup_table =
+        snapshot.unwrap_or_else(|| LookupMap::from_dir(Path::new(&config.media_root)));
+
     let state = AppState::new(AppData {
-        lookup_table: Arc::new(LookupMap::from_dir(&Path::new(&config.media_root.clone()))),
+        lookup_table: Arc::new(lookup_table),
         config: config.clone(),
         auth,
         pdfium: pdfium.clone(),
