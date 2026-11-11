@@ -19,10 +19,9 @@
 </style>
 
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onDestroy } from 'svelte'
   import { get } from 'svelte/store'
   import { navigateBack } from '../../../lib/app-history'
-  import { getMeta } from '../../../utils/meta'
   import { defaultZoomStore } from '../../../stores/reader'
   import { activeTheme, updateTheme } from '../../../lib/theme'
 
@@ -32,8 +31,7 @@
   export let page = 1
   export let file: string
   export let showBackButton = true
-
-  export let previewTitle = 'Inkheart'
+  export let onDocumentTitle: (title: string) => void = () => {}
 
   const page_internal = page
 
@@ -41,53 +39,11 @@
 
   let pdfApp: any
 
-  let outline: any = {}
+  let injectedControls: { $destroy: () => void }[] = []
 
-  onMount(() => {
-    previewTitle = getPreviewTitle()
-  })
-
-  const getPreviewTitle = () => {
-    const metaTags = getMeta()
-
-    return metaTags['inkheart:preview-title'] === '$OGTITLE' ? 'Inkheart' : metaTags['inkheart:preview-title']
-  }
-
-  interface OutlineItem {
-    dest: { num: number; gen: number }[]
-    title: string
-    items: OutlineItem[]
-  }
-
-  const buildOutline = async () => {
-    const numPages = pdfApp.pdfViewer.pdfDocument.numPages
-    const root: OutlineItem[] = await pdfApp.pdfViewer.pdfDocument.getOutline()
-    const map = {}
-    for (const item of root) {
-      await walkOutline(item, map)
-    }
-
-    let currentTitle = previewTitle
-    for (let i = 1; i <= numPages; i++) {
-      if (map[i] !== undefined) {
-        currentTitle = map[i]
-      } else {
-        map[i] = currentTitle
-      }
-    }
-    outline = map
-  }
-
-  const walkOutline = async (item: OutlineItem, acc: any) => {
-    try {
-      const index = await pdfApp.pdfViewer.pdfDocument.getPageIndex(item.dest[0])
-      if (index !== undefined && index !== null && acc[index + 1] === undefined) {
-        acc[index + 1] = item.title
-      }
-    } catch (e) {}
-
-    for (const ch of item.items) {
-      await walkOutline(ch, acc)
+  export function goToPage(pageNumber: number) {
+    if (pdfApp?.pdfDocument && pageNumber >= 1 && pageNumber <= pdfApp.pagesCount) {
+      pdfApp.page = pageNumber
     }
   }
 
@@ -96,8 +52,6 @@
       pdfApp = (iframe.contentWindow as any).PDFViewerApplication
       pdfApp.initializedPromise.then(() => {
         pdfApp.eventBus.on('pagesinit', (e) => {
-          //buildOutline()
-
           // Set initial zoom level from store
           const zoom = get(defaultZoomStore)
           if (zoom) {
@@ -107,9 +61,10 @@
 
         pdfApp.eventBus.on('pagechanging', (e) => {
           page = e.pageNumber
-          if (outline[page]) {
-            previewTitle = outline[page]
-          }
+        })
+
+        pdfApp.eventBus.on('metadataloaded', () => {
+          onDocumentTitle(pdfApp.documentInfo?.Title || '')
         })
       })
     }
@@ -129,26 +84,34 @@
     if (!iframe?.contentDocument) return
 
     if (showBackButton) {
-      new IframeToolbarBackButton({
+      injectedControls.push(
+        new IframeToolbarBackButton({
+          target: document.body, // mounting to outside DOM, since it injects internally
+          props: {
+            iframe,
+            onBack: navigateBack,
+          },
+        }),
+      )
+    }
+
+    injectedControls.push(
+      new IframeToolbarDarkModeButton({
         target: document.body, // mounting to outside DOM, since it injects internally
         props: {
           iframe,
-          onBack: navigateBack,
+          onToggle: () => {
+            const newTheme = $activeTheme === 'dark' ? 'light' : 'dark'
+            updateTheme(newTheme)
+          },
         },
-      })
-    }
-
-    new IframeToolbarDarkModeButton({
-      target: document.body, // mounting to outside DOM, since it injects internally
-      props: {
-        iframe,
-        onToggle: () => {
-          const newTheme = $activeTheme === 'dark' ? 'light' : 'dark'
-          updateTheme(newTheme)
-        },
-      },
-    })
+      }),
+    )
   }
+
+  onDestroy(() => {
+    injectedControls.forEach((component) => component.$destroy())
+  })
 
   const applyTheme = () => {
     if (!iframe?.contentDocument) return

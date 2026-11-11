@@ -196,7 +196,6 @@
   import { initTextIndexToast } from './services/text-index-toast'
   import { folderContext } from './stores/folder-context'
   import { readerContext } from './stores/reader-context'
-  import { legacyReaderActiveStore } from './stores/reader'
   import ReaderTabShell from './ui/components/pdf/ReaderTabShell.svelte'
   import LeftChevron from './ui/icons/LeftChevron.svelte'
   import { overflowFade } from './lib/overflow-fade'
@@ -246,7 +245,7 @@
     tabsOnboardingShown = true
   }
 
-  $: showTabsOnboarding = !tabsOnboardingShown && !showTelemetryBanner && !$legacyReaderActiveStore && show_app_chrome
+  $: showTabsOnboarding = !tabsOnboardingShown && !showTelemetryBanner && show_app_chrome
 
   const onBarBackKeydown = (event: KeyboardEvent) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -387,7 +386,7 @@
         <Main directory="{params.item}" />
       </Route>
 
-      {#if logged_in && !$legacyReaderActiveStore}
+      {#if logged_in}
         <ReaderTabShell />
       {/if}
     </div>
