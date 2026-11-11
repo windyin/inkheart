@@ -322,6 +322,8 @@
   let initialPage = page
   let initialPositionSettled = false
   let pagesReady = false
+  let initialViewPending = false
+  let resizeObserver: ResizeObserver | null = null
 
   const settleInitialPosition = () => {
     if (initialPositionSettled || !initialPage || initialPage <= 1 || !pdfViewer) {
@@ -657,8 +659,7 @@
 
     linkService.setViewer(pdfViewer)
 
-    eventBus.on('pagesinit', () => {
-      pagesReady = true
+    const applyInitialView = () => {
       pdfViewer.currentScaleValue = get(defaultZoomStore)
       pdfViewer.spreadMode = SpreadMode[spreadMode.toUpperCase()]
 
@@ -666,6 +667,24 @@
         suppressScrollCollapse(1500)
         pdfViewer.currentPageNumber = initialPage
         nudgeLanding()
+      }
+    }
+
+    resizeObserver = new ResizeObserver(([entry]) => {
+      if (initialViewPending && entry.contentRect.width > 0) {
+        initialViewPending = false
+        applyInitialView()
+      }
+    })
+    resizeObserver.observe(viewerContainer)
+
+    eventBus.on('pagesinit', () => {
+      pagesReady = true
+
+      if (viewerContainer.clientWidth > 0) {
+        applyInitialView()
+      } else {
+        initialViewPending = true
       }
     })
 
@@ -776,6 +795,7 @@
   })
 
   onDestroy(() => {
+    resizeObserver?.disconnect()
     presentation.destroy()
     loadingTask?.destroy()
     mediaQuery?.removeEventListener('change', onMediaChange)
