@@ -180,6 +180,7 @@
     defaultZoomStore,
     showProgressOnCoversStore,
     useLegacyReaderStore,
+    nativeReaderSupported,
     collapsibleToolbarStore,
     openInNewTabStore,
   } from '../../../stores/reader'
@@ -350,11 +351,19 @@
           <div class="meta">
             <div class="title">Use legacy reader</div>
             <div class="description">
-              Open documents with the previous PDF reader. This preference is saved locally in your browser.
+              {#if nativeReaderSupported}
+                Open documents with the previous PDF reader. This preference is saved locally in your browser.
+              {:else}
+                This browser does not support the integrated reader, documents will open in the legacy reader.
+              {/if}
             </div>
           </div>
           <div class="control">
-            <Toggle bind:checked="{$useLegacyReaderStore}" ariaLabel="Use legacy reader" />
+            {#if nativeReaderSupported}
+              <Toggle bind:checked="{$useLegacyReaderStore}" ariaLabel="Use legacy reader" />
+            {:else}
+              <Toggle checked="{true}" disabled="{true}" ariaLabel="Use legacy reader" />
+            {/if}
           </div>
         </div>
       </div>

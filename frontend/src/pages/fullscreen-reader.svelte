@@ -17,7 +17,7 @@
   import NativePdf from '../ui/components/pdf/NativePdf.svelte'
   import queryString from 'query-string'
   import { fileUrl } from '../utils/api'
-  import { loadPageProgress, savePageProgress, useLegacyReaderStore } from '../stores/reader'
+  import { loadPageProgress, savePageProgress, legacyReaderActiveStore } from '../stores/reader'
 
   let location = useLocation()
 
@@ -43,7 +43,7 @@
 </script>
 
 <main>
-  {#if $useLegacyReaderStore}
+  {#if $legacyReaderActiveStore}
     <IframePdf file="{fileUrl(file)}" bind:page="{currentPage}" showBackButton="{false}" />
   {:else}
     <NativePdf file="{fileUrl(file)}" fileId="{file}" bind:page="{currentPage}" mode="{mode}" />
