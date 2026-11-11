@@ -708,7 +708,7 @@
     loadingTask = pdfjsLib.getDocument({
       url: file,
       httpHeaders: authHeaders(),
-      wasmUrl: routeUrl('static/pdfjs-v6/wasm/'),
+      wasmUrl: routeUrl('static/pdfjs-6.5.438/wasm/'),
       cMapUrl: routeUrl('static/pdfjs-5.5.207/web/cmaps/'),
       cMapPacked: true,
       standardFontDataUrl: routeUrl('static/pdfjs-5.5.207/web/standard_fonts/'),
