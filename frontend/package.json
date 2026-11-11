@@ -29,6 +29,7 @@
   "dependencies": {
     "@iconify/svelte": "^3.1.6",
     "@macfja/svelte-persistent-store": "^2.4.1",
+    "@sec-ant/readable-stream": "0.7.1",
     "@zerodevx/svelte-toast": "^0.9.5",
     "firebase": "^9.23.0",
     "lodash": "^4.17.21",
