@@ -15,7 +15,7 @@
     const toolbar: HTMLDivElement | null = doc.querySelector('.toolbar')
     if (!toolbar) return
 
-    const toolbarViewerLeft = toolbar.querySelector('#toolbarViewerLeft')
+    const toolbarViewerLeft: HTMLDivElement | null = toolbar.querySelector('#toolbarViewerLeft')
     if (!toolbarViewerLeft) return
 
     const toolbarHeight = toolbar.offsetHeight
@@ -69,6 +69,7 @@
     const mql = window.matchMedia('(max-width: 45rem)')
     const sync = () => {
       container.style.display = mql.matches ? 'none' : ''
+      toolbarViewerLeft.style.marginInlineStart = mql.matches ? '' : '0'
     }
 
     sync()

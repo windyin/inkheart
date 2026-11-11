@@ -71,7 +71,7 @@
   }
 
   const handleIframeLoad = () => {
-    darkSchemeRule = findDarkSchemeRule()
+    darkSchemeRules = findDarkSchemeRules()
     applyTheme()
     injectToolbarControls()
     pdfload()
@@ -110,28 +110,56 @@
     )
   }
 
+  const configureViewer = (event: CustomEvent<{ source: Window }>) => {
+    if (event.detail?.source !== iframe?.contentWindow) {
+      return
+    }
+
+    const options = (event.detail.source as any).PDFViewerApplicationOptions
+    options.set('isEvalSupported', false)
+    options.set('enableScripting', false)
+  }
+
+  document.addEventListener('webviewerloaded', configureViewer)
+
   onDestroy(() => {
+    document.removeEventListener('webviewerloaded', configureViewer)
     injectedControls.forEach((component) => component.$destroy())
   })
 
-  let darkSchemeRule: CSSMediaRule | undefined
+  let darkSchemeRules: CSSMediaRule[] = []
 
-  const findDarkSchemeRule = () => {
+  const findDarkSchemeRules = () => {
     const frameWindow = iframe.contentWindow as Window & typeof globalThis
+    const found: CSSMediaRule[] = []
 
-    for (const sheet of Array.from(iframe.contentDocument.styleSheets)) {
-      for (const rule of Array.from(sheet.cssRules)) {
+    const collect = (rules: CSSRuleList) => {
+      for (const rule of Array.from(rules)) {
         if (rule instanceof frameWindow.CSSMediaRule && rule.media.mediaText.includes('prefers-color-scheme: dark')) {
-          return rule
+          found.push(rule)
+        } else if (rule instanceof frameWindow.CSSGroupingRule) {
+          collect(rule.cssRules)
         }
       }
     }
+
+    for (const sheet of Array.from(iframe.contentDocument.styleSheets)) {
+      collect(sheet.cssRules)
+    }
+
+    return found
   }
 
   const applyTheme = () => {
-    if (!darkSchemeRule) return
+    if (!iframe?.contentDocument) {
+      return
+    }
 
-    darkSchemeRule.media.mediaText = $activeTheme === 'dark' ? 'all' : 'not all'
+    iframe.contentDocument.documentElement.style.colorScheme = $activeTheme
+
+    for (const rule of darkSchemeRules) {
+      rule.media.mediaText = $activeTheme === 'dark' ? 'all' : 'not all'
+    }
   }
 </script>
 
