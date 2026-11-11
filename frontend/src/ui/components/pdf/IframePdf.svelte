@@ -71,6 +71,7 @@
   }
 
   const handleIframeLoad = () => {
+    darkSchemeRule = findDarkSchemeRule()
     applyTheme()
     injectToolbarControls()
     pdfload()
@@ -113,62 +114,24 @@
     injectedControls.forEach((component) => component.$destroy())
   })
 
-  const applyTheme = () => {
-    if (!iframe?.contentDocument) return
+  let darkSchemeRule: CSSMediaRule | undefined
 
-    const isDark = $activeTheme === 'dark'
+  const findDarkSchemeRule = () => {
+    const frameWindow = iframe.contentWindow as Window & typeof globalThis
 
-    const existingStyle = iframe.contentDocument.getElementById('pdf-theme-override')
-
-    // Only inject new styles if dark mode is requested
-    if (isDark) {
-      const styleElement = iframe.contentDocument.createElement('style')
-      styleElement.id = 'pdf-theme-override'
-      styleElement.textContent = `
-        :root {
-          --main-color: rgba(249, 249, 250, 1) !important;
-          --body-bg-color: rgba(42, 42, 46, 1) !important;
-          --progressBar-color: rgba(0, 96, 223, 1) !important;
-          --progressBar-bg-color: rgba(40, 40, 43, 1) !important;
-          --progressBar-blend-color: rgba(20, 68, 133, 1) !important;
-          --scrollbar-color: rgba(121, 121, 123, 1) !important;
-          --scrollbar-bg-color: rgba(35, 35, 39, 1) !important;
-          --toolbar-icon-bg-color: rgba(255, 255, 255, 1) !important;
-          --toolbar-icon-hover-bg-color: rgba(255, 255, 255, 1) !important;
-          --sidebar-narrow-bg-color: rgba(42, 42, 46, 0.9) !important;
-          --sidebar-toolbar-bg-color: rgba(50, 50, 52, 1) !important;
-          --toolbar-bg-color: rgba(56, 56, 61, 1) !important;
-          --toolbar-border-color: rgba(12, 12, 13, 1) !important;
-          --button-hover-color: rgba(102, 102, 103, 1) !important;
-          --toggled-btn-color: rgba(255, 255, 255, 1) !important;
-          --toggled-btn-bg-color: rgba(0, 0, 0, 0.3) !important;
-          --toggled-hover-active-btn-color: rgba(0, 0, 0, 0.4) !important;
-          --dropdown-btn-bg-color: rgba(74, 74, 79, 1) !important;
-          --separator-color: rgba(0, 0, 0, 0.3) !important;
-          --field-color: rgba(250, 250, 250, 1) !important;
-          --field-bg-color: rgba(64, 64, 68, 1) !important;
-          --field-border-color: rgba(115, 115, 115, 1) !important;
-          --treeitem-color: rgba(255, 255, 255, 0.8) !important;
-          --treeitem-hover-color: rgba(255, 255, 255, 0.9) !important;
-          --treeitem-selected-color: rgba(255, 255, 255, 0.9) !important;
-          --treeitem-selected-bg-color: rgba(255, 255, 255, 0.25) !important;
-          --sidebaritem-bg-color: rgba(255, 255, 255, 0.15) !important;
-          --doorhanger-bg-color: rgba(74, 74, 79, 1) !important;
-          --doorhanger-border-color: rgba(39, 39, 43, 1) !important;
-          --doorhanger-hover-color: rgba(249, 249, 250, 1) !important;
-          --doorhanger-hover-bg-color: rgba(93, 94, 98, 1) !important;
-          --doorhanger-separator-color: rgba(92, 92, 97, 1) !important;
-          --dialog-button-bg-color: rgba(92, 92, 97, 1) !important;
-          --dialog-button-hover-bg-color: rgba(115, 115, 115, 1) !important;
-          --loading-icon: url(images/loading-dark.svg) !important;
+    for (const sheet of Array.from(iframe.contentDocument.styleSheets)) {
+      for (const rule of Array.from(sheet.cssRules)) {
+        if (rule instanceof frameWindow.CSSMediaRule && rule.media.mediaText.includes('prefers-color-scheme: dark')) {
+          return rule
         }
-      `
-      iframe.contentDocument.head.appendChild(styleElement)
-    } else {
-      if (existingStyle) {
-        existingStyle.remove()
       }
     }
+  }
+
+  const applyTheme = () => {
+    if (!darkSchemeRule) return
+
+    darkSchemeRule.media.mediaText = $activeTheme === 'dark' ? 'all' : 'not all'
   }
 </script>
 
