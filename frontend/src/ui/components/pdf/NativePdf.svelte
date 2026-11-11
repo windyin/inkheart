@@ -709,9 +709,9 @@
       url: file,
       httpHeaders: authHeaders(),
       wasmUrl: routeUrl('static/pdfjs-v6/wasm/'),
-      cMapUrl: routeUrl('static/pdfjs/web/cmaps/'),
+      cMapUrl: routeUrl('static/pdfjs-5.5.207/web/cmaps/'),
       cMapPacked: true,
-      standardFontDataUrl: routeUrl('static/pdfjs/web/standard_fonts/'),
+      standardFontDataUrl: routeUrl('static/pdfjs-5.5.207/web/standard_fonts/'),
     })
 
     loadingTask.onProgress = ({ loaded, total }: { loaded: number; total: number }) => {
