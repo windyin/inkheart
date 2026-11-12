@@ -4,8 +4,6 @@ use std::{
     sync::{mpsc, Arc, Mutex},
 };
 
-use firebase_admin_auth_rs::jwk_auth::JwkAuth;
-
 use crate::{
     config::Config,
     indexer::{
@@ -13,6 +11,7 @@ use crate::{
         LookupMap,
     },
     pdfium::bindings::BindingsWrapper,
+    server::auth::JwkAuth,
     user_settings::UserSettings,
 };
 

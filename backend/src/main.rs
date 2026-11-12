@@ -8,10 +8,9 @@ mod user_settings;
 use std::{path::Path, sync::Arc};
 
 use config::Config;
-use firebase_admin_auth_rs::jwk_auth::JwkAuth;
 
 use indexer::{start_scheduled_indexer, text_search, LookupMap};
-use server::{start_server, state::AppData};
+use server::{auth::JwkAuth, start_server, state::AppData};
 
 use crate::{pdfium::bindings::init_pdfium, server::state::AppState};
 
@@ -27,7 +26,7 @@ async fn main() -> std::io::Result<()> {
     let pdfium = init_pdfium();
 
     let auth = match config.firebase_project_id.clone() {
-        Some(project_id) => Some(JwkAuth::new(project_id).await),
+        Some(project_id) => Some(JwkAuth::new(&project_id)),
         None => None,
     };
 
