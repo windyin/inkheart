@@ -10,22 +10,7 @@ echo "========================================="
 echo "Building ARM64 Image"
 echo "========================================="
 echo "Commit SHA: $CI_COMMIT_SHA"
-echo ""
-echo "   NOTE: Building via QEMU emulation"
-echo "   First build without cache: ~50-60 minutes"
-echo "   With cache: ~25-30 minutes"
 echo "========================================="
-
-echo ""
-echo "=== Installing QEMU for ARM64 Emulation ==="
-echo ""
-
-docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
-
-if [ $? -ne 0 ]; then
-    echo "WARNING: QEMU installation returned non-zero exit code"
-    echo "Continuing anyway - runner may already have QEMU installed"
-fi
 
 echo ""
 echo "=== Building ARM64 Rust Layer ==="

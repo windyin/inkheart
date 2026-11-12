@@ -118,19 +118,21 @@ build-arm64:
   stage: build
   needs: []
   timeout: 4h
+  tags:
+    - saas-linux-small-arm64
   script:
     - ./ci-cd/build-arm64.cicd.sh
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: never
+    - if: $BUILD_ARM64 == "true"
+      when: always
     - if: $CI_PIPELINE_SOURCE != "push"
       when: never
     - if: $CI_COMMIT_REF_NAME != "main"
       when: never
     - changes:
         - VERSION
-      when: always
-    - if: $BUILD_ARM64 == "true"
       when: always
     - when: never
   artifacts:
