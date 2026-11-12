@@ -23,13 +23,13 @@ FROM chef AS test
 
 COPY --from=planner /inkheart/recipe.json recipe.json
 
-RUN cargo chef cook --recipe-path recipe.json
+RUN cargo chef cook --locked --recipe-path recipe.json
 
 COPY ["VERSION", "../"]
 
 COPY ./backend .
 
-RUN cargo test --no-run
+RUN cargo test --locked --no-run
 
 CMD ["cargo", "test"]
 
@@ -48,14 +48,14 @@ RUN echo "Building on $BUILDPLATFORM for $TARGETPLATFORM"
 COPY --from=planner /inkheart/recipe.json recipe.json
 
 # Let cargo auto-detect the target instead of hardcoding x86_64
-RUN cargo chef cook --release --recipe-path recipe.json
+RUN cargo chef cook --release --locked --recipe-path recipe.json
 
 COPY ["VERSION", "../"]
 
 COPY ["./backend", "./"]
 
 # Build without explicit --target flag (cargo will use native target)
-RUN cargo build --release
+RUN cargo build --release --locked
 
 ####################################################################################################
 ## Vite Builder
