@@ -528,7 +528,7 @@
       return
     }
 
-    triggerDownload(new Blob([attachment.content]), attachment.filename)
+    triggerDownload(new Blob([attachment.content as Uint8Array<ArrayBuffer>]), attachment.filename)
   }
 
   const applyLayerConfig = (config: any) => {
@@ -598,7 +598,7 @@
     }
 
     const data = await pdfDocument.getData()
-    triggerDownload(new Blob([data], { type: 'application/pdf' }), `${docTitle || fileId || 'document'}.pdf`)
+    triggerDownload(new Blob([data as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), `${docTitle || fileId || 'document'}.pdf`)
   }
 
   const openEmbed = () => {

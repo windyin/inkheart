@@ -15,7 +15,6 @@
   import { useLocation } from 'svelte-navigator'
   import IframePdf from '../ui/components/pdf/IframePdf.svelte'
   import NativePdf from '../ui/components/pdf/NativePdf.svelte'
-  import queryString from 'query-string'
   import { fileUrl } from '../utils/api'
   import { loadPageProgress, savePageProgress, legacyReaderActiveStore } from '../stores/reader'
 
@@ -29,7 +28,7 @@
     return matches ? matches[1] : null
   }
 
-  let page: string = (queryString.parse($location.search)['page'] as string) || getHashValue('page') || ''
+  let page: string = new URLSearchParams($location.search).get('page') || getHashValue('page') || ''
 
   // Load saved progress if no explicit page in URL
   const savedPage = page ? null : loadPageProgress(file)

@@ -2,7 +2,6 @@
   import LegacyReaderNotice from '../ui/components/onboarding/LegacyReaderNotice.svelte'
   import { useLocation } from 'svelte-navigator'
   import { get } from 'svelte/store'
-  import queryString from 'query-string'
   import { nativeReaderSupported, legacyReaderNoticeShownStore, openInNewTabStore } from '../stores/reader'
   import { openOrActivate, openPreview, setEntryPage } from '../stores/tabs'
 
@@ -21,7 +20,7 @@
     return matches ? matches[1] : null
   }
 
-  let page: string = (queryString.parse($location.search)['page'] as string) || getHashValue('page') || ''
+  let page: string = new URLSearchParams($location.search).get('page') || getHashValue('page') || ''
 
   const entryFileId = file
   const entryPage = parseInt(page) || null
