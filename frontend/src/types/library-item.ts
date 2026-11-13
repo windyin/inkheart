@@ -13,7 +13,7 @@ interface LibraryItem {
   children: LibraryItem[]
   last_modified: number
   created: number
-  pages?: number
+  pages?: number | null
   ancestors?: AncestorRecord[]
 }
 
@@ -30,7 +30,7 @@ interface FullTextResult {
   cover_name: string
   is_dir: boolean
   match_count: number
-  pages?: number
+  pages?: number | null
 }
 
 export type { LibraryItem, SearchResultItem, FullTextResult, AncestorRecord }

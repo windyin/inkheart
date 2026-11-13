@@ -39,16 +39,10 @@ pub async fn get_collections(
     data: web::Data<AppState>,
     _user: FirebaseUser,
 ) -> io::Result<impl Responder> {
-    let (collections, lookup) = {
-        let state = data.lock().map_err(|_| io::ErrorKind::Other)?;
-        let lookup = state.lookup_table.clone();
-        drop(state);
-
-        let config_dir = data.get_config_dir()?;
-        let collections = CollectionsConfig::load(&config_dir)
-            .map_err(|e| io::Error::new(io::ErrorKind::Other, e))?;
-        (collections, lookup)
-    };
+    let lookup = data.get_lookup()?;
+    let config_dir = data.get_config_dir()?;
+    let collections = CollectionsConfig::load(&config_dir)
+        .map_err(|e| io::Error::new(io::ErrorKind::Other, e))?;
 
     let enriched = collections.enrich_with_lookup(&lookup);
 

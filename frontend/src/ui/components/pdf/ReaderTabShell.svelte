@@ -1,5 +1,6 @@
 <style>
   .reader-tab-shell {
+    position: relative;
     height: 100%;
   }
 
@@ -15,6 +16,7 @@
   import { openTabs, activeTabId, type TabEntry } from '../../../stores/tabs'
   import { setReaderContext, clearReaderContext } from '../../../stores/reader-context'
   import { navigateBack } from '../../../lib/app-history'
+  import { legacyReaderActiveStore } from '../../../stores/reader'
 
   const location = useLocation()
 
@@ -42,6 +44,14 @@
   // Tabs mount only while visible, since pdf.js sizes pages from its container.
   $: if (onReader) {
     mountActiveTab($activeTabId, $openTabs)
+  }
+
+  let mountedReaderIsLegacy = $legacyReaderActiveStore
+
+  // Unmount hidden tabs to prevent zero-size reader loads.
+  $: if ($legacyReaderActiveStore !== mountedReaderIsLegacy) {
+    mountedReaderIsLegacy = $legacyReaderActiveStore
+    mountedIds = onReader && $activeTabId ? mountedIds.filter((id) => id === $activeTabId) : []
   }
 
   $: activeTab = $openTabs.find((tab) => tab.fileId === $activeTabId) ?? null

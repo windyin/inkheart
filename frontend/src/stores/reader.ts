@@ -1,5 +1,5 @@
 import { persist, createLocalStorage } from '@macfja/svelte-persistent-store'
-import { writable, get } from 'svelte/store'
+import { writable, derived, get } from 'svelte/store'
 
 type PageSpreadMode = 'none' | 'odd' | 'even'
 
@@ -114,6 +114,12 @@ const showProgressOnCoversStore = persist<boolean>(writable(true), createLocalSt
 
 const useLegacyReaderStore = persist<boolean>(writable(false), createLocalStorage(), 'useLegacyReader')
 
+const nativeReaderSupported = 'transferToFixedLength' in ArrayBuffer.prototype
+
+const legacyReaderActiveStore = derived(useLegacyReaderStore, (useLegacy) => useLegacy || !nativeReaderSupported)
+
+const legacyReaderNoticeShownStore = persist<boolean>(writable(false), createLocalStorage(), 'legacyReaderNoticeShown')
+
 const collapsibleToolbarStore = persist<boolean>(writable(true), createLocalStorage(), 'readerCollapsibleToolbar')
 
 const openInNewTabStore = persist<boolean>(writable(false), createLocalStorage(), 'readerOpenInNewTab')
@@ -185,6 +191,9 @@ export {
   documentCardModeStore,
   showProgressOnCoversStore,
   useLegacyReaderStore,
+  nativeReaderSupported,
+  legacyReaderActiveStore,
+  legacyReaderNoticeShownStore,
   collapsibleToolbarStore,
   openInNewTabStore,
 }

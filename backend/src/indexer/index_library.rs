@@ -38,12 +38,18 @@ pub fn scan_library(state: AppState) -> Result<(), String> {
     println!("Running indexer...");
 
     let (mut lookup, cover_root, pdfium, cover_width) = update_lookup_table(&state)?;
-    let config_dir = state.get_config_dir().map_err(|e| e.to_string())?;
+    let config = state.get_config().map_err(|e| e.to_string())?;
 
-    reconcile_pins(&config_dir, &lookup);
+    reconcile_pins(&config.config_dir, &lookup);
     extract_covers(&mut lookup, &cover_root, &pdfium, cover_width);
     fill_page_counts(&mut lookup, &pdfium);
-    queue_text_indexing(&state, &lookup, &config_dir);
+    queue_text_indexing(&state, &lookup, &config.config_dir);
+
+    if config.index_snapshot_enabled
+        && let Err(e) = lookup.save_snapshot(&config.config_dir, &config.media_root)
+    {
+        eprintln!("Failed to save index snapshot: {}", e);
+    }
 
     if let Err(e) = state.set_lookup(lookup) {
         eprintln!("Failed to save lookup table: {}", e);
@@ -58,24 +64,35 @@ pub fn scan_library(state: AppState) -> Result<(), String> {
 fn update_lookup_table(
     state: &AppState,
 ) -> Result<(LookupMap, String, Arc<BindingsWrapper>, i32), String> {
-    let mut data = state
-        .lock()
+    let config = state
+        .get_config()
+        .map_err(|e| format!("Failed to acquire lock: {}", e))?;
+    let pdfium = state
+        .get_pdfium()
+        .map_err(|e| format!("Failed to acquire lock: {}", e))?;
+    let previous = state
+        .get_lookup()
         .map_err(|e| format!("Failed to acquire lock: {}", e))?;
 
     println!("Update lookup table...");
 
-    let lookup_table = LookupMap::from_dir(Path::new(&data.config.media_root));
-    let cover_root = data.config.cover_root.clone();
-    let cover_width = data.config.cover_width as i32;
-    let pdfium = data.pdfium.clone();
+    let mut lookup_table = LookupMap::from_dir(Path::new(&config.media_root));
 
-    data.lookup_table = lookup_table.clone();
+    reuse_page_counts(&mut lookup_table, &previous);
+    copy_page_counts_to_children(&mut lookup_table);
 
-    drop(data);
+    state
+        .set_lookup(lookup_table.clone())
+        .map_err(|e| format!("Failed to acquire lock: {}", e))?;
 
     println!("Lookup table updated...");
 
-    Ok((lookup_table, cover_root, pdfium, cover_width))
+    Ok((
+        lookup_table,
+        config.cover_root,
+        pdfium,
+        config.cover_width as i32,
+    ))
 }
 
 fn reconcile_pins(config_dir: &str, lookup: &LookupMap) {
@@ -150,28 +167,48 @@ fn extract_covers(
 
 // Get page counts for basic metadata.
 fn fill_page_counts(lookup: &mut LookupMap, pdfium: &Arc<BindingsWrapper>) {
-    let mut counts: HashMap<String, u32> = HashMap::new();
+    for (_, item) in lookup.get_map().iter_mut() {
+        if item.is_dir || item.pages.is_some() {
+            continue;
+        }
 
-    // first pass: count pages for all non-directory items
+        match count_pdf_pages(&item.file_path, pdfium.clone()) {
+            Ok(pages) => {
+                item.pages = Some(pages);
+            }
+            Err(e) => {
+                eprintln!("Failed to count pages for '{}': {}", item.file_path, e);
+            }
+        }
+    }
+
+    copy_page_counts_to_children(lookup);
+}
+
+fn reuse_page_counts(lookup: &mut LookupMap, previous: &LookupMap) {
+    let previous = previous.get_map_ref();
+
     for (id, item) in lookup.get_map().iter_mut() {
         if item.is_dir {
             continue;
         }
 
-        let file_path = item.file_path.clone();
-
-        match count_pdf_pages(&file_path, pdfium.clone()) {
-            Ok(pages) => {
-                item.pages = Some(pages);
-                counts.insert(id.clone(), pages);
-            }
-            Err(e) => {
-                eprintln!("Failed to count pages for '{}': {}", file_path, e);
-            }
+        if let Some(record) = previous.get(id)
+            && record.last_modified == item.last_modified
+        {
+            item.pages = record.pages;
         }
     }
+}
 
-    // apply page counts to directory children
+fn copy_page_counts_to_children(lookup: &mut LookupMap) {
+    let counts: HashMap<String, u32> = lookup
+        .get_map_ref()
+        .iter()
+        .filter(|(_, item)| !item.is_dir)
+        .filter_map(|(id, item)| item.pages.map(|pages| (id.clone(), pages)))
+        .collect();
+
     for (_, item) in lookup.get_map().iter_mut() {
         if !item.is_dir {
             continue;
@@ -182,5 +219,110 @@ fn fill_page_counts(lookup: &mut LookupMap, pdfium: &Arc<BindingsWrapper>) {
                 child.pages = Some(*pages);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+    use tempfile::TempDir;
+
+    fn library() -> (TempDir, LookupMap) {
+        let tmp = TempDir::new().unwrap();
+        fs::create_dir(tmp.path().join("shelf")).unwrap();
+        fs::write(tmp.path().join("shelf").join("a.pdf"), b"").unwrap();
+        fs::write(tmp.path().join("shelf").join("b.pdf"), b"").unwrap();
+
+        let lookup = LookupMap::from_dir(tmp.path());
+
+        (tmp, lookup)
+    }
+
+    fn id_of(lookup: &LookupMap, filename: &str) -> String {
+        lookup
+            .get_map_ref()
+            .values()
+            .find(|item| item.filename == filename)
+            .unwrap()
+            .id
+            .clone()
+    }
+
+    fn pages_of(lookup: &LookupMap, filename: &str) -> Option<u32> {
+        let id = id_of(lookup, filename);
+
+        lookup.get_map_ref().get(&id).unwrap().pages
+    }
+
+    #[test]
+    fn reuses_count_for_unchanged_file() {
+        let (_tmp, mut lookup) = library();
+        let mut previous = lookup.clone();
+        let id = id_of(&previous, "a.pdf");
+        previous.get_map().get_mut(&id).unwrap().pages = Some(12);
+
+        reuse_page_counts(&mut lookup, &previous);
+
+        assert_eq!(pages_of(&lookup, "a.pdf"), Some(12));
+        assert_eq!(pages_of(&lookup, "b.pdf"), None);
+    }
+
+    #[test]
+    fn skips_count_for_changed_file() {
+        let (_tmp, mut lookup) = library();
+        let mut previous = lookup.clone();
+        let id = id_of(&previous, "a.pdf");
+        let record = previous.get_map().get_mut(&id).unwrap();
+        record.pages = Some(12);
+        record.last_modified += 1;
+
+        reuse_page_counts(&mut lookup, &previous);
+
+        assert_eq!(pages_of(&lookup, "a.pdf"), None);
+    }
+
+    #[test]
+    fn skips_count_for_new_file() {
+        let (_tmp, mut lookup) = library();
+        let mut previous = lookup.clone();
+        let id = id_of(&previous, "a.pdf");
+        previous.get_map().remove(&id);
+
+        reuse_page_counts(&mut lookup, &previous);
+
+        assert_eq!(pages_of(&lookup, "a.pdf"), None);
+    }
+
+    #[test]
+    fn keeps_failed_count_missing() {
+        let (_tmp, mut lookup) = library();
+        let previous = lookup.clone();
+
+        reuse_page_counts(&mut lookup, &previous);
+
+        assert_eq!(pages_of(&lookup, "a.pdf"), None);
+    }
+
+    #[test]
+    fn copies_reused_counts_to_children() {
+        let (_tmp, mut lookup) = library();
+        let mut previous = lookup.clone();
+        let id = id_of(&previous, "a.pdf");
+        previous.get_map().get_mut(&id).unwrap().pages = Some(12);
+
+        reuse_page_counts(&mut lookup, &previous);
+        copy_page_counts_to_children(&mut lookup);
+
+        let shelf = id_of(&lookup, "shelf");
+        let children = &lookup.get_map_ref().get(&shelf).unwrap().children;
+        let a = children.iter().find(|child| child.id == id).unwrap();
+        let b = children
+            .iter()
+            .find(|child| child.filename == "b.pdf")
+            .unwrap();
+
+        assert_eq!(a.pages, Some(12));
+        assert_eq!(b.pages, None);
     }
 }

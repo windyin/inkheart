@@ -4,8 +4,6 @@ use std::{
     sync::{mpsc, Arc, Mutex},
 };
 
-use firebase_admin_auth_rs::jwk_auth::JwkAuth;
-
 use crate::{
     config::Config,
     indexer::{
@@ -13,11 +11,12 @@ use crate::{
         LookupMap,
     },
     pdfium::bindings::BindingsWrapper,
+    server::auth::JwkAuth,
     user_settings::UserSettings,
 };
 
 pub struct AppData {
-    pub lookup_table: LookupMap,
+    pub lookup_table: Arc<LookupMap>,
     pub config: Config,
     pub auth: Option<JwkAuth>,
     pub pdfium: Arc<BindingsWrapper>,
@@ -70,7 +69,7 @@ impl AppState {
         Ok(())
     }
 
-    pub fn get_lookup(&self) -> io::Result<LookupMap> {
+    pub fn get_lookup(&self) -> io::Result<Arc<LookupMap>> {
         let data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
         Ok(data.lookup_table.clone())
     }
@@ -127,7 +126,7 @@ impl AppState {
 
     pub fn set_lookup(&self, lookup: LookupMap) -> io::Result<()> {
         let mut data = self.0.lock().map_err(|_| io::ErrorKind::Other)?;
-        data.lookup_table = lookup;
+        data.lookup_table = Arc::new(lookup);
         Ok(())
     }
 }

@@ -5,13 +5,12 @@ mod server;
 mod telemetry;
 mod user_settings;
 
-use std::path::Path;
+use std::{path::Path, sync::Arc};
 
 use config::Config;
-use firebase_admin_auth_rs::jwk_auth::JwkAuth;
 
 use indexer::{start_scheduled_indexer, text_search, LookupMap};
-use server::{start_server, state::AppData};
+use server::{auth::JwkAuth, start_server, state::AppData};
 
 use crate::{pdfium::bindings::init_pdfium, server::state::AppState};
 
@@ -27,12 +26,21 @@ async fn main() -> std::io::Result<()> {
     let pdfium = init_pdfium();
 
     let auth = match config.firebase_project_id.clone() {
-        Some(project_id) => Some(JwkAuth::new(project_id).await),
+        Some(project_id) => Some(JwkAuth::new(&project_id)),
         None => None,
     };
 
+    let snapshot = if config.index_snapshot_enabled {
+        LookupMap::load_snapshot(&config.config_dir, &config.media_root)
+    } else {
+        None
+    };
+
+    let lookup_table =
+        snapshot.unwrap_or_else(|| LookupMap::from_dir(Path::new(&config.media_root)));
+
     let state = AppState::new(AppData {
-        lookup_table: LookupMap::from_dir(&Path::new(&config.media_root.clone())),
+        lookup_table: Arc::new(lookup_table),
         config: config.clone(),
         auth,
         pdfium: pdfium.clone(),

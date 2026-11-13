@@ -167,7 +167,7 @@
   export let title = ''
   export let small = false
   export let itemId = ''
-  export let pages: number | undefined = undefined
+  export let pages: number | null | undefined = undefined
   export let showCollectionButton = false
   export let collectionButtonMode: 'toggle' | 'popover' = 'toggle'
   export let onShowModal: (() => void) | null = null
@@ -180,7 +180,7 @@
   $: isDone = hasProgress && (savedPage ?? 0) >= totalPages
   $: progressPct = hasProgress ? Math.min(100, Math.round(((savedPage ?? 0) / totalPages) * 100)) : 0
 
-  $: pageLabel = pages === undefined ? '' : hasProgress && !isDone ? `p.${savedPage} / ${totalPages}` : `${totalPages} pages`
+  $: pageLabel = pages == null ? '' : hasProgress && !isDone ? `p.${savedPage} / ${totalPages}` : `${totalPages} pages`
 
   let containerElement: HTMLDivElement
   let isVisible = false

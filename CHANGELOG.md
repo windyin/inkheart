@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.1] - Factor (2026-11-12)
+
+### Added
+
+- Optional index snapshot for faster startup (`INDEX_SNAPSHOT_ENABLED`)
+- Multiple open documents in the legacy reader
+
+### Changed
+
+- Browsers without support for the integrated reader fall back to the legacy reader
+- Faster library scans and lower memory use
+- PDF.js, PDFium and dependency updates, including security fixes
+
+### Fixed
+
+- Integrated reader failing to load on iOS
+- Missing page count no longer shows as "0 pages"
+- Legacy reader theme now matches the app theme setting
+- Manual re-index no longer blocks while running
+
 ## [1.5.0] - Factor (2026-10-30)
 
 ### Added

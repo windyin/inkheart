@@ -216,12 +216,13 @@
   import { get } from 'svelte/store'
   import { navigateBack } from '../../../lib/app-history'
   import Icon from '@iconify/svelte'
-  import * as pdfjsLib from 'pdfjs-dist/build/pdf.mjs'
+  import '@sec-ant/readable-stream/polyfill/asyncIterator'
+  import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs'
 
   // needs to be set on globalThis so that pdfjs-dist can find it when it loads the worker
   ;(globalThis as unknown as { pdfjsLib: typeof pdfjsLib }).pdfjsLib = pdfjsLib
 
-  import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+  import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
   import './reader/pdf-viewer.curated.css'
 
   import ReaderBar from './reader/ReaderBar.svelte'
@@ -255,7 +256,7 @@
   export let mode: 'reader' | 'fullscreen' | 'embed' = 'reader'
   export let onTitleResolved: (title: string) => void = () => {}
 
-  type ViewerModule = typeof import('pdfjs-dist/web/pdf_viewer.mjs')
+  type ViewerModule = typeof import('pdfjs-dist/legacy/web/pdf_viewer.mjs')
 
   let viewerContainer: HTMLDivElement
   let handleEl: HTMLDivElement | undefined
@@ -321,6 +322,8 @@
   let initialPage = page
   let initialPositionSettled = false
   let pagesReady = false
+  let initialViewPending = false
+  let resizeObserver: ResizeObserver | null = null
 
   const settleInitialPosition = () => {
     if (initialPositionSettled || !initialPage || initialPage <= 1 || !pdfViewer) {
@@ -525,7 +528,7 @@
       return
     }
 
-    triggerDownload(new Blob([attachment.content]), attachment.filename)
+    triggerDownload(new Blob([attachment.content as Uint8Array<ArrayBuffer>]), attachment.filename)
   }
 
   const applyLayerConfig = (config: any) => {
@@ -595,7 +598,7 @@
     }
 
     const data = await pdfDocument.getData()
-    triggerDownload(new Blob([data], { type: 'application/pdf' }), `${docTitle || fileId || 'document'}.pdf`)
+    triggerDownload(new Blob([data as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), `${docTitle || fileId || 'document'}.pdf`)
   }
 
   const openEmbed = () => {
@@ -626,7 +629,7 @@
 
     pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
 
-    const viewerModule: ViewerModule = await import('pdfjs-dist/web/pdf_viewer.mjs')
+    const viewerModule: ViewerModule = await import('pdfjs-dist/legacy/web/pdf_viewer.mjs')
     const { EventBus, PDFLinkService, PDFFindController, PDFViewer } = viewerModule
     ScrollMode = viewerModule.ScrollMode
     SpreadMode = viewerModule.SpreadMode
@@ -656,8 +659,7 @@
 
     linkService.setViewer(pdfViewer)
 
-    eventBus.on('pagesinit', () => {
-      pagesReady = true
+    const applyInitialView = () => {
       pdfViewer.currentScaleValue = get(defaultZoomStore)
       pdfViewer.spreadMode = SpreadMode[spreadMode.toUpperCase()]
 
@@ -665,6 +667,24 @@
         suppressScrollCollapse(1500)
         pdfViewer.currentPageNumber = initialPage
         nudgeLanding()
+      }
+    }
+
+    resizeObserver = new ResizeObserver(([entry]) => {
+      if (initialViewPending && entry.contentRect.width > 0) {
+        initialViewPending = false
+        applyInitialView()
+      }
+    })
+    resizeObserver.observe(viewerContainer)
+
+    eventBus.on('pagesinit', () => {
+      pagesReady = true
+
+      if (viewerContainer.clientWidth > 0) {
+        applyInitialView()
+      } else {
+        initialViewPending = true
       }
     })
 
@@ -707,10 +727,10 @@
     loadingTask = pdfjsLib.getDocument({
       url: file,
       httpHeaders: authHeaders(),
-      wasmUrl: routeUrl('static/pdfjs-v6/wasm/'),
-      cMapUrl: routeUrl('static/pdfjs/web/cmaps/'),
+      wasmUrl: routeUrl('static/pdfjs-6.5.438/wasm/'),
+      cMapUrl: routeUrl('static/pdfjs-5.5.207/web/cmaps/'),
       cMapPacked: true,
-      standardFontDataUrl: routeUrl('static/pdfjs/web/standard_fonts/'),
+      standardFontDataUrl: routeUrl('static/pdfjs-5.5.207/web/standard_fonts/'),
     })
 
     loadingTask.onProgress = ({ loaded, total }: { loaded: number; total: number }) => {
@@ -775,6 +795,7 @@
   })
 
   onDestroy(() => {
+    resizeObserver?.disconnect()
     presentation.destroy()
     loadingTask?.destroy()
     mediaQuery?.removeEventListener('change', onMediaChange)

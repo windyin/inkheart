@@ -188,23 +188,24 @@ The configuration is cumulative, meaning that values from different configuratio
 
 ### Variables
 
-| Variable                 | Description                                                                                         | Default Value                  |
-| ------------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------ |
-| **CONFIG_PATH**          | Path to configuration file. _Only loaded from environment, ignored when read from config file_      | `"./inkheart.toml"`            |
-| **CONFIG_DIR**           | Directory for user data (pins, collections, settings). Defaults to parent directory of CONFIG_PATH. | Parent dir of CONFIG_PATH      |
-| **MEDIA_DIR**            | Directory for media files.                                                                          | `"/media"`                     |
-| **IMAGE_DIR**            | Directory for cover images.                                                                         | `"/covers"`                    |
-| **THUMBNAIL_DIR**        | Directory for thumbnails.                                                                           | `"/thumbnails"`                |
-| **BIND_ADDR**            | Address to bind the server to.                                                                      | `"127.0.0.1"`                  |
-| **BIND_PORT**            | Port to bind the server to.                                                                         | `"8080"`                       |
-| **SCAN_INTERVAL**        | Scan interval for re-indexing (in seconds).                                                         | `"600"`                        |
-| **COVER_WIDTH**          | Width in pixels for the cover images.                                                               | `900`                          |
-| **THUMBNAIL_WIDTH**      | Width in pixels for page thumbnails used in previews.                                               | `300`                          |
-| **BASE_PATH**            | Base path for serving the application (e.g., `/pdfs` for multi-SPA setups).                         | `"/"` (optional)               |
-| **TELEMETRY_ENABLED**    | Enable anonymous usage statistics. See Privacy & Telemetry section for details.                     | `true`                         |
-| **TEXT_INDEX_ENABLED**   | Enable full-text PDF content search. Extracts text from PDFs and builds a search index.             | `true`                         |
-| **FIREBASE_CONFIG_PATH** | Firebase config json for authentication.                                                            | `"./firebase.json"` (optional) |
-| **FIREBASE_WHITELIST**   | File path for the whitelist of account IDs from Firebase.                                           | none (optional)                |
+| Variable                   | Description                                                                                         | Default Value                  |
+| -------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------ |
+| **CONFIG_PATH**            | Path to configuration file. _Only loaded from environment, ignored when read from config file_      | `"./inkheart.toml"`            |
+| **CONFIG_DIR**             | Directory for user data (pins, collections, settings). Defaults to parent directory of CONFIG_PATH. | Parent dir of CONFIG_PATH      |
+| **MEDIA_DIR**              | Directory for media files.                                                                          | `"/media"`                     |
+| **IMAGE_DIR**              | Directory for cover images.                                                                         | `"/covers"`                    |
+| **THUMBNAIL_DIR**          | Directory for thumbnails.                                                                           | `"/thumbnails"`                |
+| **BIND_ADDR**              | Address to bind the server to.                                                                      | `"127.0.0.1"`                  |
+| **BIND_PORT**              | Port to bind the server to.                                                                         | `"8080"`                       |
+| **SCAN_INTERVAL**          | Scan interval for re-indexing (in seconds). Minimum 10.                                             | `"600"`                        |
+| **COVER_WIDTH**            | Width in pixels for the cover images.                                                               | `900`                          |
+| **THUMBNAIL_WIDTH**        | Width in pixels for page thumbnails used in previews.                                               | `300`                          |
+| **BASE_PATH**              | Base path for serving the application (e.g., `/pdfs` for multi-SPA setups).                         | `"/"` (optional)               |
+| **TELEMETRY_ENABLED**      | Enable anonymous usage statistics. See Privacy & Telemetry section for details.                     | `true`                         |
+| **TEXT_INDEX_ENABLED**     | Enable full-text PDF content search. Extracts text from PDFs and builds a search index.             | `true`                         |
+| **INDEX_SNAPSHOT_ENABLED** | Enable index snapshot. Use a persistent index file that speeds up boot.                             | `false`                        |
+| **FIREBASE_CONFIG_PATH**   | Firebase config json for authentication.                                                            | `"./firebase.json"` (optional) |
+| **FIREBASE_WHITELIST**     | File path for the whitelist of account IDs from Firebase.                                           | none (optional)                |
 
 ### TOML Configuration Example
 
@@ -239,6 +240,9 @@ TELEMETRY_ENABLED = true
 # Full-text search indexing (extracts text from PDFs for content search)
 TEXT_INDEX_ENABLED = true
 
+# Index snapshot (stores a persistent library index for faster startup)
+INDEX_SNAPSHOT_ENABLED = false
+
 # Firebase authentication (optional)
 FIREBASE_CONFIG_PATH = "/config/firebase.json"
 FIREBASE_WHITELIST = "/config/whitelist.cfg"
@@ -257,6 +261,10 @@ The application extracts the first page of each file found in the media director
 ### Full-text search index
 
 When `TEXT_INDEX_ENABLED` is on (default), the application also extracts text from every page of every PDF and builds a search index stored in `CONFIG_DIR/text_index/`. The first scan of a large library can take a while; subsequent scans only re-process files whose modification time has changed. PDF outline entries (bookmarks) and ALL CAPS headings detected in body text are weighted higher in search ranking. Set `TEXT_INDEX_ENABLED=false` to disable text extraction entirely if filename search is sufficient for your needs.
+
+### Index snapshot
+
+For large libraries or slow drives, the application can store the library index in a persistent file to quickly load the library on startup. The index snapshot is saved on each scheduled scan, and is stored in `CONFIG_DIR/index_snapshot.json`. The startup scan still runs and detects any changes to the library on disk. Enable with `INDEX_SNAPSHOT_ENABLED=true`.
 
 ## Authentication
 

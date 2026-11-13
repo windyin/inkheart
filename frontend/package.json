@@ -10,34 +10,34 @@
     "check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^3.0.2",
-    "@tsconfig/svelte": "^4.0.0",
-    "@zerodevx/svelte-toast": "^0.9.5",
-    "firebase": "^9.23.0",
-    "lodash": "^4.17.21",
-    "postcss": "^8.4.33",
-    "postcss-custom-media": "^9.1.5",
-    "postcss-inject": "^1.0.2",
-    "svelte-check": "^3.6.3",
-    "tslib": "^2.6.2",
-    "typescript": "^5.3.3",
-    "vite": "^5.0.12"
+    "@sveltejs/vite-plugin-svelte": "3.1.2",
+    "@tsconfig/svelte": "4.0.1",
+    "@zerodevx/svelte-toast": "0.9.6",
+    "firebase": "13.2.0",
+    "lodash": "4.18.1",
+    "postcss": "8.5.32",
+    "postcss-custom-media": "9.1.5",
+    "postcss-inject": "1.0.2",
+    "svelte-check": "3.8.6",
+    "tslib": "2.9.1",
+    "typescript": "5.9.3",
+    "vite": "5.4.21"
   },
   "overrides": {
     "rollup": "^4.24.0"
   },
   "dependencies": {
-    "@iconify/svelte": "^3.1.6",
-    "@macfja/svelte-persistent-store": "^2.4.1",
-    "@zerodevx/svelte-toast": "^0.9.5",
-    "firebase": "^9.23.0",
-    "lodash": "^4.17.21",
-    "pdfjs-dist": "^6.1.200",
-    "query-string": "^8.1.0",
-    "svelte": "^4.2.9",
-    "svelte-hamburgers": "^4.2.0",
-    "svelte-loading-spinners": "^0.3.4",
-    "svelte-media-queries": "^1.6.2",
-    "svelte-navigator": "github:Nystik-gh/svelte-navigator"
+    "@iconify/svelte": "3.1.6",
+    "@macfja/svelte-persistent-store": "2.4.2",
+    "@sec-ant/readable-stream": "0.7.1",
+    "@zerodevx/svelte-toast": "0.9.6",
+    "firebase": "13.2.0",
+    "lodash": "4.18.1",
+    "pdfjs-dist": "6.5.438",
+    "svelte": "4.2.20",
+    "svelte-hamburgers": "4.2.1",
+    "svelte-loading-spinners": "0.3.6",
+    "svelte-media-queries": "1.6.2",
+    "svelte-navigator": "github:Nystik-gh/svelte-navigator#a152be9aef2fffa5670e433bc9118f36d9cd4b2f"
   }
 }
