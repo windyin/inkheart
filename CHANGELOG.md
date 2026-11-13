@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [1.5.1] - Factor (2026-11-12)
+## [1.5.1] - Factor (2026-11-13)
 
 ### Added
 
