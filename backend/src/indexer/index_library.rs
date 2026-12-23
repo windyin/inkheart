@@ -41,7 +41,8 @@ pub fn scan_library(state: AppState) -> Result<(), String> {
     let config = state.get_config().map_err(|e| e.to_string())?;
 
     reconcile_pins(&config.config_dir, &lookup);
-    extract_covers(&mut lookup, &cover_root, &pdfium, cover_width);
+    load_lazy_page_counts(&mut lookup, &config.config_dir);
+    extract_covers(&mut lookup, &cover_root, &pdfium, cover_width, &config.config_dir);
     if config.page_count_enabled {
         fill_page_counts(&mut lookup, &pdfium);
     } else {
@@ -123,13 +124,28 @@ fn extract_covers(
     cover_root: &str,
     pdfium: &Arc<BindingsWrapper>,
     cover_width: i32,
+    config_dir: &str,
 ) {
+    // Skip files whose cover extraction already failed at the same
+    // modification time; retry only when the file changes. Without
+    // this, a corrupt PDF is reopened on every scan.
+    let failures_path = Path::new(config_dir).join("cover_failures.json");
+    let mut failures: HashMap<String, u64> = std::fs::read_to_string(&failures_path)
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default();
+    let mut skipped = 0;
     let mut failed_pdfs = Vec::new();
     let mut success_count = 0;
     let total_items = lookup.get_map().len();
 
-    for (_, item) in lookup.get_map() {
+    let mut cover_pages: Vec<(String, u32)> = Vec::new();
+    for (id, item) in lookup.get_map() {
         if !item.is_dir {
+            if failures.get(id) == Some(&item.last_modified) {
+                skipped += 1;
+                continue;
+            }
             match extract_pdf_cover(
                 &cover_root.to_string(),
                 &item.cover_name,
@@ -138,7 +154,11 @@ fn extract_covers(
                 Some(&item.cover_name_legacy),
                 cover_width,
             ) {
-                Ok(_) => {
+                Ok(pages) => {
+                    failures.remove(id);
+                    if let Some(pages) = pages {
+                        cover_pages.push((id.clone(), pages));
+                    }
                     success_count += 1;
 
                     if success_count % 10 == 0 {
@@ -150,10 +170,25 @@ fn extract_covers(
                 }
                 Err(e) => {
                     eprintln!("Failed to extract cover from '{}': {}", item.file_path, e);
+                    failures.insert(id.clone(), item.last_modified);
                     failed_pdfs.push((item.file_path.clone(), e));
                 }
             }
         }
+    }
+
+    for (id, pages) in cover_pages {
+        if let Some(item) = lookup.get_map().get_mut(&id) {
+            item.pages = Some(pages);
+        }
+    }
+    copy_page_counts_to_children(lookup);
+
+    if skipped > 0 {
+        println!("Skipped {} previously failed covers.", skipped);
+    }
+    if let Ok(text) = serde_json::to_string(&failures) {
+        let _ = std::fs::write(&failures_path, text);
     }
 
     println!("\n=== Indexer Results ===");
@@ -328,5 +363,27 @@ mod tests {
 
         assert_eq!(a.pages, Some(12));
         assert_eq!(b.pages, None);
+    }
+}
+
+/// Page counts captured lazily when a document was opened for a
+/// thumbnail (reader preview) are stored in page_counts.json in the
+/// config dir; merge them here so they survive restarts via snapshot.
+fn load_lazy_page_counts(lookup: &mut LookupMap, config_dir: &str) {
+    let path = Path::new(config_dir).join("page_counts.json");
+    let Ok(text) = std::fs::read_to_string(&path) else { return };
+    let Ok(map) = serde_json::from_str::<HashMap<String, u32>>(&text) else { return };
+    let mut merged = 0;
+    for (id, pages) in map {
+        if let Some(item) = lookup.get_map().get_mut(&id)
+            && item.pages.is_none()
+        {
+            item.pages = Some(pages);
+            merged += 1;
+        }
+    }
+    if merged > 0 {
+        println!("Merged {} lazily captured page counts.", merged);
+        copy_page_counts_to_children(lookup);
     }
 }

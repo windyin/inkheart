@@ -53,7 +53,7 @@ pub async fn multihandler(
         title = record.title.clone();
         let page = info.page.map(|n| cmp::max(n - 1, 0)).unwrap_or(0);
 
-        let filename = extract_pdf_thumbnail(
+        let thumb = extract_pdf_thumbnail(
             &config.thumbnail_root.clone(),
             &id,
             page,
@@ -64,7 +64,23 @@ pub async fn multihandler(
         .await
         .ok();
 
-        img = match filename {
+        // Lazy page count: the PDF was already opened for the
+        // thumbnail, so persist its page count for the next scan.
+        if let Some((_, Some(pages))) = &thumb
+            && record.pages.is_none()
+        {
+            let path = std::path::Path::new(&config.config_dir).join("page_counts.json");
+            let mut map: std::collections::HashMap<String, u32> = std::fs::read_to_string(&path)
+                .ok()
+                .and_then(|t| serde_json::from_str(&t).ok())
+                .unwrap_or_default();
+            map.insert(id.clone(), *pages);
+            if let Ok(text) = serde_json::to_string(&map) {
+                let _ = fs::write(&path, text);
+            }
+        }
+
+        img = match thumb.map(|(f, _)| f) {
             Some(f) => {
                 format!("/thumbnail/{}", f)
             }

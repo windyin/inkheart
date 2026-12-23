@@ -14,7 +14,7 @@ pub fn extract_pdf_cover(
     pdfium: Arc<BindingsWrapper>,
     legacy_cover_name: Option<&String>,
     width: i32,
-) -> Result<(), String> {
+) -> Result<Option<u32>, String> {
     let new_cover_file = std::path::Path::new(cover_path).join(cover_name);
 
     if let Some(legacy_name) = legacy_cover_name {
@@ -25,14 +25,14 @@ pub fn extract_pdf_cover(
             // Rename (move) legacy cover to new cover name
             std::fs::rename(&legacy_cover_file, &new_cover_file)
                 .map_err(|e| format!("Failed to rename legacy cover: {}", e))?;
-            return Ok(());
+            return Ok(None);
         }
     }
 
-    // If no legacy cover or it does not exist, extract as usual
-    extract_pdf_page(file_path, &new_cover_file, 0, width, width * 2, pdfium)?;
-
-    Ok(())
+    // If no legacy cover or it does not exist, extract as usual.
+    // Page count comes free from the same open; return it so the
+    // indexer never has to reopen the file just to count pages.
+    extract_pdf_page(file_path, &new_cover_file, 0, width, width * 2, pdfium)
 }
 
 pub async fn extract_pdf_thumbnail(
@@ -42,15 +42,15 @@ pub async fn extract_pdf_thumbnail(
     file_path: &String,
     pdfium: Arc<BindingsWrapper>,
     width: i32,
-) -> Result<String, String> {
+) -> Result<(String, Option<u32>), String> {
     // Check if the thumbnail image already exists in the root dir for covers
     let filename = format!("{id}-{page_index}.jpg");
     let cover_file = std::path::Path::new(thumbnail_path).join(&filename);
     println!("Extracting thumbnail");
 
-    extract_pdf_page(file_path, &cover_file, page_index, width, width * 2, pdfium)?;
+    let pages = extract_pdf_page(file_path, &cover_file, page_index, width, width * 2, pdfium)?;
 
-    Ok(filename)
+    Ok((filename, pages))
 }
 
 fn extract_pdf_page(
@@ -60,9 +60,9 @@ fn extract_pdf_page(
     width: i32,
     height: i32,
     pdfium: Arc<BindingsWrapper>,
-) -> Result<(), String> {
+) -> Result<Option<u32>, String> {
     if output.exists() {
-        return Ok(());
+        return Ok(None);
     }
 
     println!("Extracting page {} from {}", page_index, file_path);
@@ -72,7 +72,7 @@ fn extract_pdf_page(
         return Err(format!("File not found: {}", file_path));
     }
 
-    pdfium.with_pdfium(|p| -> Result<(), String> {
+    let pages = pdfium.with_pdfium(|p| -> Result<u32, String> {
         let document = p
             .load_pdf_from_file(Path::new(file_path), None)
             .map_err(|e| format!("Failed to load PDF '{}': {:?}", file_path, e))?;
@@ -106,10 +106,10 @@ fn extract_pdf_page(
             .save_with_format(output, image::ImageFormat::Jpeg)
             .map_err(|e| format!("Failed to save image to {:?}: {}", output, e))?;
 
-        Ok(())
+        Ok(page_count as u32)
     })?;
 
-    Ok(())
+    Ok(Some(pages))
 }
 
 pub fn count_pdf_pages(file_path: &String, pdfium: Arc<BindingsWrapper>) -> Result<u32, String> {
