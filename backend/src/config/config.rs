@@ -25,6 +25,7 @@ pub struct Config {
     pub telemetry_enabled: bool,
     pub text_index_enabled: bool,
     pub index_snapshot_enabled: bool,
+    pub page_count_enabled: bool,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -63,6 +64,8 @@ pub struct ConfigToml {
     pub text_index_enabled: Option<bool>,
     #[serde(alias = "INDEX_SNAPSHOT_ENABLED")]
     pub index_snapshot_enabled: Option<bool>,
+    #[serde(alias = "PAGE_COUNT_ENABLED")]
+    pub page_count_enabled: Option<bool>,
 }
 
 impl Source for Config {
@@ -137,6 +140,10 @@ impl Config {
             .and_then(|s| s.to_string_lossy().parse().ok())
             .unwrap_or(false);
 
+        let page_count_enabled = env::var_os("PAGE_COUNT_ENABLED")
+            .and_then(|s| s.to_string_lossy().parse().ok())
+            .unwrap_or(true);
+
         let config_dir = env::var_os("CONFIG_DIR")
             .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or_else(|| {
@@ -167,6 +174,7 @@ impl Config {
             telemetry_enabled,
             text_index_enabled,
             index_snapshot_enabled,
+            page_count_enabled,
         };
 
         // Try to load Firebase Project ID from config file

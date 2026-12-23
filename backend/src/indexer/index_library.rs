@@ -42,7 +42,11 @@ pub fn scan_library(state: AppState) -> Result<(), String> {
 
     reconcile_pins(&config.config_dir, &lookup);
     extract_covers(&mut lookup, &cover_root, &pdfium, cover_width);
-    fill_page_counts(&mut lookup, &pdfium);
+    if config.page_count_enabled {
+        fill_page_counts(&mut lookup, &pdfium);
+    } else {
+        println!("Page counting disabled by configuration; skipping.");
+    }
     queue_text_indexing(&state, &lookup, &config.config_dir);
 
     if config.index_snapshot_enabled
